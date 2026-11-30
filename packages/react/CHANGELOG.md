@@ -1,3 +1,14 @@
+## 1.2.2 (2026-11-30)
+
+### 🩹 Fixes
+
+- The repository moved to `github.com/vivo-us/kosmeo-ui`: the package's `repository`, `homepage` and `bugs` links point there. Nothing else changes; the package name stays `@kosmeo-ui/react`. ([#28](https://github.com/vivo-us/kosmeo-ui/pull/28), [#27](https://github.com/vivo-us/kosmeo-ui/issues/27))
+
+### ❤️ Thank You
+
+- Aaron Leman
+- Claude Opus 5.5
+
 ## 1.2.1 (2026-10-29)
 
 ### 🩹 Fixes
