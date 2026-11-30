@@ -10,14 +10,14 @@
     "css-variables",
     "dark-mode"
   ],
-  "homepage": "https://github.com/kosmeo-ui/kosmeo-ui/tree/master/packages/react#readme",
+  "homepage": "https://github.com/vivo-us/kosmeo-ui/tree/master/packages/react#readme",
   "bugs": {
-    "url": "https://github.com/kosmeo-ui/kosmeo-ui/issues"
+    "url": "https://github.com/vivo-us/kosmeo-ui/issues"
   },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kosmeo-ui/kosmeo-ui.git",
+    "url": "git+https://github.com/vivo-us/kosmeo-ui.git",
     "directory": "packages/react"
   },
   "type": "module",

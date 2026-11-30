@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/kosmeo-ui/kosmeo-ui/master/assets/kosmeo-banner.png" alt="Kosmeo — React UI components" width="720">
+  <img src="https://raw.githubusercontent.com/vivo-us/kosmeo-ui/master/assets/kosmeo-banner.png" alt="Kosmeo — React UI components" width="720">
 </p>
 
 # @kosmeo-ui/react
@@ -10,7 +10,7 @@ standard list-page pattern: cursor-paginated fetching, sorting, filters and bulk
 component.
 
 The component catalog with key props is in
-[`.claude/skills/ui/SKILL.md`](https://github.com/kosmeo-ui/kosmeo-ui/blob/master/.claude/skills/ui/SKILL.md).
+[`.claude/skills/ui/SKILL.md`](https://github.com/vivo-us/kosmeo-ui/blob/master/.claude/skills/ui/SKILL.md).
 
 ## Install
 
