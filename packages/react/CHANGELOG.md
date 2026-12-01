@@ -1,3 +1,30 @@
+# 2.0.0 (2026-12-01)
+
+### 🩹 Fixes
+
+- The package no longer ships `.js.map` files. They pointed at `src/`, which the package stopped shipping, so bundlers warned about missing sources for every module. ([#35](https://github.com/vivo-us/kosmeo-ui/pull/35), [#31](https://github.com/vivo-us/kosmeo-ui/issues/31), [#32](https://github.com/vivo-us/kosmeo-ui/issues/32))
+- The package follows the VIVO coding standards' publishing rules. It no longer ships `src/` or declaration maps, so Go to Definition in an app opens the `.d.ts` files. `axios` is no longer a peer dependency: the list hooks still take the app's own `AxiosInstance`, so apps that use them already have it. `@fortawesome/fontawesome-svg-core`, which the package only uses for types, is no longer a direct dependency; `@fortawesome/react-fontawesome` still brings it in as its peer. The package declares `engines.node` `>=22`, its tarball carries `NOTICE`, and its author is VIVO. ([#31](https://github.com/vivo-us/kosmeo-ui/pull/31), [#30](https://github.com/vivo-us/kosmeo-ui/issues/30), [#4](https://github.com/vivo-us/kosmeo-ui/issues/4), [#3](https://github.com/vivo-us/kosmeo-ui/issues/3))
+
+### ⚠️  Breaking Changes
+
+- The list components and hooks speak the VIVO API standard's pagination and filtering (standards 5.15): `limit`, `cursor`, `sort`, `sortDir`, `filter[...]`, `includeArchived` and `includeTotal` in, `{ data, hasMore, limit, nextCursor, prevCursor, total? }` out. No offsets. ([#33](https://github.com/vivo-us/kosmeo-ui/pull/33), [#5](https://github.com/vivo-us/kosmeo-ui/issues/5), [#30](https://github.com/vivo-us/kosmeo-ui/issues/30), [#32](https://github.com/vivo-us/kosmeo-ui/issues/32), [#31](https://github.com/vivo-us/kosmeo-ui/issues/31))
+
+  To migrate:
+
+  - **`InfiniteScroll`** takes a required `onLoadMore` and an optional `isLoadingMore`, and no longer sends `offset`. `onQueryChange` now fires only when sort, filters or page size change. Pass `onLoadMore={list.loadMore}` and `isLoadingMore={list.isLoadingMore}` from `useInfiniteCursor`.
+  - **`useInfiniteCursor`** returns `loadMore` and `isLoadingMore`. `total` is undefined unless you pass `includeTotal: true` to a list that offers it. Calling `onQueryChange` again with the same query no longer loads the next page. It also lifts the "Archived" filter to `includeArchived`, and takes an array `queryKey`.
+  - **`useInfiniteArchivableCursor`** is removed; use `useInfiniteCursor`, which now does the same.
+  - **`useInfinite`** (offset pagination) is removed; use `useInfiniteCursor` against a cursor endpoint.
+  - **`usePaginated`** pages by cursor: `nextCursor` forward, `prevCursor` back. It returns `hasNextPage` and `hasPreviousPage`, and `total` and `pageCount` only with `includeTotal: true` (asked on the first page, for a list that offers it). `setPage` goes to the next page, the previous one or the first: no jumping ahead. Pass `hasNextPage` to `Pagination` as well as `pageCount` and `total`.
+  - **`Pagination`** given `hasNextPage` shows Previous, "Page N" ("of M" with `pageCount`) and Next for a cursor list; without it, numbered pages with `pageCount` are unchanged.
+  - **`SearchType`** and the filters' `searchType` are removed. They held Prisma operators that were never sent.
+  - New exported types: `CursorPage` and `ListParams`.
+
+### ❤️ Thank You
+
+- Aaron Leman
+- Claude Opus 5.5
+
 ## 1.2.2 (2026-11-30)
 
 ### 🩹 Fixes
