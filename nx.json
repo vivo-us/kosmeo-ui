@@ -8,7 +8,7 @@
       "default",
       "!{projectRoot}/**/*.spec.ts",
       "!{projectRoot}/**/*.test.ts",
-      "!{projectRoot}/**/__tests__/**",
+      "!{projectRoot}/src/tests/**",
       "!{projectRoot}/vitest.*.ts",
       "!{projectRoot}/tsconfig.spec.json"
     ]

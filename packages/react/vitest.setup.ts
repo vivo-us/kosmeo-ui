@@ -1,7 +1,7 @@
 import { cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
-import { server } from "./src/hooks/__tests__/server.js";
+import { server } from "./src/tests/support/server.js";
 
 // jsdom doesn't lay out, so it has no scrollIntoView, and its ranges can't
 // be measured (ProseMirror measures them when RichTextEditor takes focus).
