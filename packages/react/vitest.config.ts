@@ -12,6 +12,10 @@ export default defineConfig({
     include: ["src/**/__tests__/**/*.test.{ts,tsx}"],
     setupFiles: ["./vitest.polyfills.ts", "./vitest.setup.ts"],
     restoreMocks: true,
+    typecheck: {
+      include: ["src/**/__tests__/**/*.test-d.{ts,tsx}"],
+      tsconfig: "./tsconfig.spec.json",
+    },
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],

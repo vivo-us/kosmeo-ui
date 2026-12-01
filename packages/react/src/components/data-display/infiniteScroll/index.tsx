@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LoadingOverlay from "../../feedback/loadingOverlay/index.js";
 import * as pendingChangesUtil from "./utils/hasPendingChanges.js";
 import generateQueryString from "./utils/generateQueryString.js";
@@ -7,10 +8,10 @@ import Button from "../../buttons/button/index.js";
 import Col from "../../layout/col/index.js";
 import Filters from "./filters/index.js";
 import Header from "./header/index.js";
+import type { ReactNode } from "react";
 import Table from "./table/index.js";
 import Tags from "./tags/index.js";
 import "./styles.css";
-import type { ReactNode } from "react";
 import type {
   TableColumn,
   InfiniteScrollMenu,
@@ -18,7 +19,6 @@ import type {
   InfiniteScrollMenuLimitOption,
   TableRow,
 } from "./types.js";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const DEFAULT_LIMIT_OPTIONS: InfiniteScrollMenuLimitOption[] = [
   { value: 25, selected: true },

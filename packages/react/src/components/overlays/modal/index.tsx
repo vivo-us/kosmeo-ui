@@ -1,11 +1,11 @@
 "use client";
 
+import React, { useEffect, useId, useRef, useState } from "react";
 import useFocusTrap from "../../../hooks/useFocusTrap.js";
 import Button from "../../buttons/button/index.js";
+import type { PropsWithChildren } from "react";
 import Portal from "../portal/index.js";
 import "./styles.css";
-import type { PropsWithChildren } from "react";
-import React, { useEffect, useId, useRef, useState } from "react";
 
 export type ModalSize = "sm" | "md" | "lg" | "full";
 

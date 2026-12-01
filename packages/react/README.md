@@ -20,8 +20,7 @@ npm install @kosmeo-ui/react
 
 Peer dependencies: `react` and `react-dom` 19, and `@tanstack/react-query` 5. The app and the
 library must share one copy of react-query; under Vite, add it to `resolve.dedupe` with React. The
-infinite-list hooks take an `AxiosInstance`, so `axios` is an optional peer — install it if you use
-them.
+list hooks take the app's own `AxiosInstance`, so an app that uses them already has `axios`.
 
 Components import their own stylesheets, so the app's bundler must handle CSS imports from
 `node_modules` — Vite, Next.js and webpack with `css-loader` all do.
@@ -92,10 +91,10 @@ variables.
 `ThemeProvider` does the overriding from React, with each token named in camelCase
 (`primaryColor` for `--k-primary-color`) and typed:
 
-```tsx
-import { ThemeProvider, type Theme } from "@kosmeo-ui/react";
+```ts
+import type { Theme } from "@kosmeo-ui/react";
 
-const theme: Theme = {
+export const theme: Theme = {
   light: {
     primaryColor: "#0f766e",
     primaryColorText: "#0f766e",
@@ -107,6 +106,10 @@ const theme: Theme = {
     backgroundColor: "#0b1513",
   },
 };
+```
+
+```tsx
+import { ThemeProvider } from "@kosmeo-ui/react";
 
 <ThemeProvider theme={theme}>
   <App />

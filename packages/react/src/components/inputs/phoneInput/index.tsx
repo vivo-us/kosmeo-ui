@@ -4,11 +4,11 @@ import { faCaretDown, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import useOutsideClick from "../../../hooks/useOutsideClick.js";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { CountryCode } from "libphonenumber-js";
 import type { PropsWithSize } from "../../types.js";
 import type { ReactNode } from "react";
 import Input from "../input/index.js";
 import "./styles.css";
-import type { CountryCode } from "libphonenumber-js";
 import {
   AsYouType,
   getCountries,
