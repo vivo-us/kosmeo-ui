@@ -4,50 +4,57 @@
 
 # kosmeo-ui
 
-UI packages for React apps.
-κοσμέω — "I arrange, I adorn".
+UI packages for VIVO's React apps: the components, theming and list hooks that every VIVO service
+UI is built from. κοσμέω — "I arrange, I adorn".
 
-| Package | What it is |
-|---------|-----------|
-| [`@kosmeo-ui/react`](packages/react) | React 19 component library, themed with CSS variables (light/dark via `data-theme` on `<html>`) |
+## Packages
 
-## Development
+| Package                              | Published | Description                                                                                     |
+| ------------------------------------ | --------- | ----------------------------------------------------------------------------------------------- |
+| [`@kosmeo-ui/react`](packages/react) | npm       | React 19 component library, themed with CSS variables (light/dark via `data-theme` on `<html>`) |
+| [`@kosmeo-ui/demo`](apps/demo)       | No        | Demo app: every component on mocked data, run with `npm run demo`                               |
+
+## Getting started
 
 ```sh
-npm install
+npm install @kosmeo-ui/react
+```
+
+Then import the stylesheet once, in the app's entry point:
+
+```tsx
+import "@kosmeo-ui/react/styles.css";
+```
+
+The [package README](packages/react/README.md) covers peer dependencies, components and theming.
+
+### Developing
+
+```sh
+npm ci
 npm run build                 # every package, through Nx
 npm run check                 # type-check
 npm run demo                  # demo app (apps/demo) on the Vite dev server
 ```
 
-Before committing:
+`apps/` holds the demo app and `assets/` the logos. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
+checks to run before a pull request and how releases work.
 
-```sh
-npm run format && npm run sort-imports && npm run lint
-```
+## Documentation
 
-CI checks all three, then type-checks and builds.
+- [`@kosmeo-ui/react`](packages/react/README.md): install, components and theming.
+- [Changelog](packages/react/CHANGELOG.md) for `@kosmeo-ui/react`.
+- [CONTRIBUTING.md](CONTRIBUTING.md): development, releases and the logos.
 
-## Releasing
+## Current state
 
-Packages are versioned with Nx version plans. Every PR that changes a released package needs one:
-
-```sh
-npm run version-plan          # writes .nx/version-plans/<name>.md — commit it
-```
-
-After a PR with plans merges, CI opens (or updates) a `release/version-bump` PR that applies them:
-new versions in each `package.json` and a `CHANGELOG.md` per package. Merging that PR runs
-`publish.yml`, which publishes every version npm doesn't have yet and tags it `<package>@<version>`.
-The same workflow can be started by hand (Actions → Publish to npm → Run workflow), which is how
-the first release goes out.
-
-## Logos
-
-`assets/` holds the banner, the mark (SVG, plus PNG at 256 and 512 px for npm and GitHub avatars)
-and a favicon SVG drawn with heavier lines for 16–32 px. They're generated, not drawn, so edit the
-generator rather than the files.
+- `@kosmeo-ui/react` 1.x: layout, form, input, button, overlay, feedback, data-display and
+  navigation components, light and dark themes, and list hooks for `InfiniteScroll` and
+  `Pagination`.
+- Not yet: `InfiniteScroll` and `useInfiniteCursor` don't speak the VIVO API standard's list
+  parameters (`limit`, `cursor`, `sortDir`, `includeArchived`); they still send `sort`, `offset`
+  and `filter[...]` parameters ([#30](https://github.com/vivo-us/kosmeo-ui/issues/30)).
 
 ## License
 
-[Apache-2.0](LICENSE)
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

@@ -1,0 +1,9 @@
+kosmeo-ui
+Copyright 2026 VIVO
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+@kosmeo-ui/react depends on Font Awesome Free (@fortawesome/free-solid-svg-icons and
+@fortawesome/free-regular-svg-icons), Copyright Fonticons, Inc. (https://fontawesome.com).
+Its icons are licensed under the Creative Commons Attribution 4.0 International license
+(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) and its code under the MIT license.

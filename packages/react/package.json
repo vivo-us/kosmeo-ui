@@ -15,6 +15,7 @@
     "url": "https://github.com/vivo-us/kosmeo-ui/issues"
   },
   "license": "Apache-2.0",
+  "author": "VIVO",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vivo-us/kosmeo-ui.git",

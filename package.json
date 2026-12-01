@@ -2,7 +2,7 @@
   "name": "kosmeo-ui",
   "version": "0.1.0",
   "description": "kosmeo UI packages — React components themed with CSS variables, light and dark",
-  "author": "Aaron Leman",
+  "author": "VIVO",
   "license": "Apache-2.0",
   "private": true,
   "workspaces": [

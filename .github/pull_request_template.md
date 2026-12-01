@@ -8,9 +8,11 @@
 
 ## Version Plan
 
-Every PR to master must include a version plan file. Run `npm run version-plan` to create one, then commit the generated file in `.nx/version-plans/`.
+A change to `@kosmeo-ui/react` needs a version plan: run `npm run version-plan` and commit the file
+it writes in `.nx/version-plans/`. Other changes (the demo app, CI, docs) need none; CI's
+version-plan check says which.
 
-- [ ] Version plan included
+- [ ] Version plan included, or not needed
 
 ## Testing
 
