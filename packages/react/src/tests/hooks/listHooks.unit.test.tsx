@@ -1,18 +1,15 @@
 import type { InfiniteScrollMenu } from "../../components/data-display/infiniteScroll/types.js";
-import useInfiniteArchivableCursor from "../../hooks/useInfiniteArchivableCursor.js";
 import InfiniteScroll from "../../components/data-display/infiniteScroll/index.js";
 import { render, renderHook, screen, waitFor } from "@testing-library/react";
+import type { UseInfiniteReturn } from "../../hooks/useInfiniteCursor.js";
 import { api, createWrapper, serve } from "../support/queryWrapper.js";
-import type { UseInfiniteReturn } from "../../hooks/useInfinite.js";
 import useInfiniteCursor from "../../hooks/useInfiniteCursor.js";
-import useInfinite from "../../hooks/useInfinite.js";
 import { describe, expect, it } from "vitest";
 import type { AxiosInstance } from "axios";
 
 type Person = { id: number; name: string };
 
 const ada = [{ id: 1, name: "Ada" }];
-const offsetPage = () => ({ data: ada, total: 1, hasMore: false });
 const cursorPage = () => ({
   data: ada,
   hasMore: false,
@@ -27,33 +24,10 @@ const hooks: [
   string,
 ][] = [
   [
-    "useInfinite",
-    offsetPage,
-    (axios) =>
-      useInfinite<Person>({
-        axiosInstance: axios,
-        endpoint: "/people",
-        queryKey: "people",
-      }),
-    "?limit=25&offset=0",
-  ],
-  [
     "useInfiniteCursor",
     cursorPage,
     (axios, enabled) =>
       useInfiniteCursor<Person>({
-        axiosInstance: axios,
-        endpoint: "/people",
-        queryKey: "people",
-        enabled,
-      }),
-    "?limit=25",
-  ],
-  [
-    "useInfiniteArchivableCursor",
-    cursorPage,
-    (axios, enabled) =>
-      useInfiniteArchivableCursor<Person>({
         axiosInstance: axios,
         endpoint: "/people",
         queryKey: "people",
@@ -98,6 +72,7 @@ const renderList = (
         hasMore={list.hasMore}
         isLoading={list.isLoading}
         onQueryChange={list.onQueryChange}
+        onLoadMore={list.loadMore}
         onReload={list.reload}
       />
     );
@@ -163,7 +138,7 @@ describe.each(hooks)("%s", (_, respond, useList, defaultSearch) => {
   });
 });
 
-describe.each(hooks.slice(1))("%s, disabled", (_, __, useList) => {
+describe.each(hooks)("%s, disabled", (_, __, useList) => {
   it("is not loading from its first render", () => {
     const loading: boolean[] = [];
 

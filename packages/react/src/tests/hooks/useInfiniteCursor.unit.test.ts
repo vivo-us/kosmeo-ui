@@ -43,15 +43,14 @@ describe("useInfiniteCursor", () => {
 
     await waitFor(() => expect(result.current.data).toHaveLength(3));
     expect(result.current.hasMore).toBe(true);
-    expect(result.current.total).toBe(0);
     expect(requests.map((url) => url.search)).toEqual(["?limit=3"]);
   });
 
-  it("fetches the next page when the same query is asked for again", async () => {
+  it("loads the next page with the last page's cursor, dropping repeats", async () => {
     const { result, requests } = setup();
     await waitFor(() => expect(result.current.data).toHaveLength(3));
 
-    act(() => result.current.onQueryChange("limit=3&offset=3"));
+    act(() => result.current.loadMore());
 
     await waitFor(() =>
       expect(result.current.data.map((r) => r.id)).toEqual([1, 2, 3, 4, 5])
@@ -60,14 +59,40 @@ describe("useInfiniteCursor", () => {
     expect(requests.at(-1)?.search).toBe("?limit=3&cursor=p2");
   });
 
-  it("starts over when the query changes, dropping any offset", async () => {
+  it("reports a later page loading as isLoadingMore, not isLoading", async () => {
+    let release!: () => void;
+    const { result } = setup(async (url) => {
+      if (url.searchParams.has("cursor"))
+        await new Promise<void>((resolve) => (release = resolve));
+      return twoPages(url);
+    });
+    await waitFor(() => expect(result.current.data).toHaveLength(3));
+
+    act(() => result.current.loadMore());
+
+    await waitFor(() => expect(result.current.isLoadingMore).toBe(true));
+    expect(result.current.isLoading).toBe(false);
+    act(() => release());
+  });
+
+  it("fetches nothing when the same query is sent again", async () => {
     const { result, requests } = setup();
     await waitFor(() => expect(result.current.data).toHaveLength(3));
 
-    act(() => result.current.onQueryChange("limit=3&offset=0&sort=name"));
+    act(() => result.current.onQueryChange("limit=3"));
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(requests).toHaveLength(1);
+  });
+
+  it("starts the list again when the query changes", async () => {
+    const { result, requests } = setup();
+    await waitFor(() => expect(result.current.data).toHaveLength(3));
+
+    act(() => result.current.onQueryChange("limit=3&sort=name&sortDir=asc"));
 
     await waitFor(() =>
-      expect(requests.at(-1)?.search).toBe("?limit=3&sort=name")
+      expect(requests.at(-1)?.search).toBe("?limit=3&sort=name&sortDir=asc")
     );
   });
 
@@ -80,11 +105,11 @@ describe("useInfiniteCursor", () => {
       return twoPages(url);
     });
     await waitFor(() => expect(result.current.data).toHaveLength(3));
-    act(() => result.current.onQueryChange("limit=3&offset=3"));
+    act(() => result.current.loadMore());
     await waitFor(() => expect(requests).toHaveLength(2));
 
     // Scroll events keep asking while the next page is still loading.
-    act(() => result.current.onQueryChange("limit=3&offset=3"));
+    act(() => result.current.loadMore());
     act(() => release());
 
     await waitFor(() => expect(result.current.data).toHaveLength(5));
@@ -97,12 +122,82 @@ describe("useInfiniteCursor", () => {
 
     // No re-render between the two calls, so neither sees the other's request.
     act(() => {
-      result.current.onQueryChange("limit=3&offset=3");
-      result.current.onQueryChange("limit=3&offset=3");
+      result.current.loadMore();
+      result.current.loadMore();
     });
 
     await waitFor(() => expect(result.current.data).toHaveLength(5));
     expect(requests).toHaveLength(2);
+  });
+
+  describe("includeTotal", () => {
+    it("asks the first page for the total and returns it", async () => {
+      const requests = serve("/rows", (url) => ({
+        ...twoPages(url),
+        ...(url.searchParams.has("includeTotal") && { total: 5 }),
+      }));
+      const { result } = renderHook(
+        () =>
+          useInfiniteCursor<Row>({
+            axiosInstance: api(),
+            endpoint: "/rows",
+            queryKey: "rows",
+            initialLimit: 3,
+            includeTotal: true,
+          }),
+        { wrapper: createWrapper() }
+      );
+      await waitFor(() => expect(result.current.data).toHaveLength(3));
+
+      act(() => result.current.loadMore());
+
+      await waitFor(() => expect(result.current.data).toHaveLength(5));
+      expect(requests.map((url) => url.search)).toEqual([
+        "?limit=3&includeTotal=true",
+        "?limit=3&cursor=p2",
+      ]);
+      expect(result.current.total).toBe(5);
+    });
+
+    it("has no total without it", async () => {
+      const { result } = setup();
+
+      await waitFor(() => expect(result.current.data).toHaveLength(3));
+
+      expect(result.current.total).toBeUndefined();
+    });
+  });
+
+  describe("includeArchived", () => {
+    it("lifts the Archived filter to its own includeArchived parameter", async () => {
+      const { result, requests } = setup();
+      await waitFor(() => expect(result.current.data).toHaveLength(3));
+
+      act(() =>
+        result.current.onQueryChange(
+          "limit=3&filter%5BincludeArchived%5D=true&filter%5BincludeArchived_op%5D=equals"
+        )
+      );
+
+      await waitFor(() =>
+        expect(requests.at(-1)?.search).toBe("?limit=3&includeArchived=true")
+      );
+    });
+
+    it("leaves it out when archived rows aren't asked for", async () => {
+      const { result, requests } = setup();
+      await waitFor(() => expect(result.current.data).toHaveLength(3));
+
+      act(() =>
+        result.current.onQueryChange(
+          "limit=3&sort=name&filter%5BincludeArchived%5D=false"
+        )
+      );
+
+      await waitFor(() =>
+        expect(requests.at(-1)?.search).toBe("?limit=3&sort=name")
+      );
+    });
   });
 
   describe("when a request fails", () => {
@@ -134,7 +229,7 @@ describe("useInfiniteCursor", () => {
       );
       await waitFor(() => expect(result.current.data).toHaveLength(3));
 
-      act(() => result.current.onQueryChange("limit=3&offset=3"));
+      act(() => result.current.loadMore());
 
       await waitFor(() => expect(result.current.error).not.toBeNull());
       expect(result.current.data).toHaveLength(3);

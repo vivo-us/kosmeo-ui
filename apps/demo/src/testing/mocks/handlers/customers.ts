@@ -39,9 +39,9 @@ export const customersHandlers = [
     await networkDelay();
     const params = new URL(request.url).searchParams;
     const limit = Number(params.get("limit") ?? 10);
-    // Cursor paging (InfiniteScroll) and offset paging (Pagination) share
-    // this endpoint; the mock's cursor is just an offset.
-    const start = Number(params.get("cursor") ?? params.get("offset") ?? 0);
+    // The mock's cursor is just the next row's position; a real API's is
+    // opaque and signed (standards 5.15).
+    const start = Number(params.get("cursor") ?? 0);
     const sort = params.get("sort");
     const dir = params.get("sortDir") === "asc" ? 1 : -1;
 
@@ -57,10 +57,11 @@ export const customersHandlers = [
     const next = start + limit;
     return HttpResponse.json({
       data: rows.slice(start, next),
-      total: rows.length,
       hasMore: next < rows.length,
       limit,
       nextCursor: next < rows.length ? String(next) : null,
+      prevCursor: start > 0 ? String(Math.max(0, start - limit)) : null,
+      ...(params.get("includeTotal") === "true" && { total: rows.length }),
     });
   }),
 

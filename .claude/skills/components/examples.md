@@ -471,12 +471,19 @@ interface ServiceRow {
 }
 
 export const ServiceList = ({ axios }: { axios: AxiosInstance }) => {
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteCursor<ServiceRow>({
-      axiosInstance: axios,
-      endpoint: "/v1/services",
-      queryKey: "services",
-    });
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteCursor<ServiceRow>({
+    axiosInstance: axios,
+    endpoint: "/v1/services",
+    queryKey: "services",
+  });
 
   const columns: TableColumn<ServiceRow>[] = useMemo(
     () => [
@@ -522,7 +529,9 @@ export const ServiceList = ({ axios }: { axios: AxiosInstance }) => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         onReload={reload}
         columns={columns}
         hideSelectColumn

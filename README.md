@@ -48,12 +48,15 @@ checks to run before a pull request and how releases work.
 
 ## Current state
 
-- `@kosmeo-ui/react` 1.x: layout, form, input, button, overlay, feedback, data-display and
+- `@kosmeo-ui/react` 2.x: layout, form, input, button, overlay, feedback, data-display and
   navigation components, light and dark themes, and list hooks for `InfiniteScroll` and
   `Pagination`.
-- Not yet: `InfiniteScroll` and `useInfiniteCursor` don't speak the VIVO API standard's list
-  parameters (`limit`, `cursor`, `sortDir`, `includeArchived`); they still send `sort`, `offset`
-  and `filter[...]` parameters ([#30](https://github.com/vivo-us/kosmeo-ui/issues/30)).
+- `InfiniteScroll`, `useInfiniteCursor` and `usePaginated` speak the VIVO API standard's
+  pagination and filtering (standards 5.15): `limit`, `cursor`, `sort`, `sortDir`, `filter[...]`
+  and `includeArchived`, against `{ data, hasMore, limit, nextCursor, prevCursor }` responses, with
+  `total` where a list offers `includeTotal`.
+- Not yet: the client doesn't enforce the standard's filter limits (500 characters a value, 100
+  values per `in`, 20 clauses); the API refuses a query over them.
 
 ## License
 

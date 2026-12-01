@@ -1,19 +1,17 @@
 "use client";
 
+import { listParams, type CursorPage, type ListParams } from "./listParams.js";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import type { AxiosInstance } from "axios";
 
-interface OffsetPageResponse<T> {
-  data: T[];
-  total: number;
-}
-
-type QueryParams = Record<string, string | number | boolean | undefined>;
-
 interface UsePaginatedOptions {
   axiosInstance: AxiosInstance;
-  /** API endpoint to fetch from (e.g., "/v1/projects"). It takes `limit` and `offset` and returns `{ data, total }`. */
+  /**
+   * API endpoint to fetch from (e.g., "/v1/projects"). It takes `limit` and
+   * `cursor` and returns `{ data, hasMore, limit, nextCursor, prevCursor }`
+   * (standards 5.15).
+   */
   endpoint: string;
   /** Query key for React Query caching. */
   queryKey: string;
@@ -21,20 +19,36 @@ interface UsePaginatedOptions {
   orgId?: string | null;
   /** Initial page size (default: 10). */
   initialPageSize?: number;
-  /** Extra query params such as filters and sort. Changing them returns to page 1. */
-  params?: QueryParams;
+  /**
+   * Extra query params: `sort`, `sortDir`, TableFilters' `filter[...]`
+   * params. Changing them returns to page 1.
+   */
+  params?: ListParams;
+  /**
+   * Asks the first page for `total` (`includeTotal=true`), for a page count
+   * and a "51–75 of 240" summary. Only for a list that offers it: one too big
+   * to count answers 400.
+   */
+  includeTotal?: boolean;
   enabled?: boolean;
 }
 
 export interface UsePaginatedReturn<T> {
   /** The current page's rows. */
   data: T[];
-  /** Total matching rows across all pages. */
-  total: number;
   /** Current page, starting at 1. */
   page: number;
   pageSize: number;
-  pageCount: number;
+  /** Rows the filters match across every page, with `includeTotal`. */
+  total?: number;
+  /** Pages at the current page size, with `includeTotal`. */
+  pageCount?: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  /**
+   * Goes to the next page, the previous one, or back to the first. A cursor
+   * only leads to the page beside it, so there is no jumping ahead.
+   */
   setPage: (page: number) => void;
   /** Changes the page size and returns to page 1. */
   setPageSize: (pageSize: number) => void;
@@ -46,10 +60,18 @@ export interface UsePaginatedReturn<T> {
   refetch: () => void;
 }
 
+interface Position {
+  page: number;
+  /** Reads this page; the first page needs none. */
+  cursor?: string;
+}
+
 /**
- * One page at a time from an offset endpoint (`limit` + `offset` in,
- * `{ data, total }` out), for `Pagination`. The previous page stays on screen
- * while the next one loads. Use `useInfiniteCursor` for `InfiniteScroll`.
+ * One page at a time from a cursor-paginated endpoint, for `Pagination`'s
+ * Previous/Next mode: `nextCursor` leads on and `prevCursor` back. With
+ * `includeTotal`, the first page's `total` gives a page count. The previous
+ * page stays on screen while the next one loads. Use `useInfiniteCursor` for
+ * `InfiniteScroll`.
  */
 const usePaginated = <T>(
   options: UsePaginatedOptions
@@ -61,45 +83,83 @@ const usePaginated = <T>(
     orgId,
     initialPageSize = 10,
     params,
+    includeTotal = false,
     enabled = true,
   } = options;
 
-  const [page, setPage] = useState(1);
+  const [position, setPosition] = useState<Position>({ page: 1 });
   const [pageSize, setPageSizeState] = useState(initialPageSize);
+  const [total, setTotal] = useState<number | undefined>(undefined);
 
-  // New filters or sort make the old page number meaningless.
+  // A cursor is only valid with the sort and filters that produced it.
   const paramsKey = JSON.stringify(params ?? {});
   const [prevParamsKey, setPrevParamsKey] = useState(paramsKey);
   if (paramsKey !== prevParamsKey) {
     setPrevParamsKey(paramsKey);
-    setPage(1);
+    setPosition({ page: 1 });
+    setTotal(undefined);
   }
 
-  const query = useQuery<OffsetPageResponse<T>, Error>({
-    queryKey: [`${queryKey}-paged`, orgId ?? null, paramsKey, page, pageSize],
+  const { cursor } = position;
+  // The standard asks for the total on the first page only.
+  const askTotal = includeTotal && cursor === undefined;
+  const query = useQuery<CursorPage<T>, Error>({
+    queryKey: [
+      `${queryKey}-paged`,
+      orgId ?? null,
+      paramsKey,
+      pageSize,
+      cursor ?? null,
+      askTotal,
+    ],
     enabled,
     placeholderData: keepPreviousData,
-    queryFn: async () => {
-      const res = await axiosInstance.get<OffsetPageResponse<T>>(endpoint, {
-        params: { ...params, limit: pageSize, offset: (page - 1) * pageSize },
+    queryFn: async ({ signal }) => {
+      const res = await axiosInstance.get<CursorPage<T>>(endpoint, {
+        params: {
+          ...listParams(params ?? {}),
+          limit: pageSize,
+          ...(cursor && { cursor }),
+          ...(askTotal && { includeTotal: "true" }),
+        },
+        signal,
       });
       return res.data;
     },
   });
 
-  const total = query.data?.total ?? 0;
-  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const loaded = query.data && !query.isPlaceholderData ? query.data : null;
 
-  // Rows deleted from the last page can leave it empty; step back.
   useEffect(() => {
-    if (query.data && !query.isPlaceholderData && page > pageCount) {
-      setPage(pageCount);
+    if (loaded?.total !== undefined) setTotal(loaded.total);
+  }, [loaded]);
+
+  // Rows deleted from the last page can leave it empty, with no row for a
+  // prevCursor to start from: start again from the first page.
+  useEffect(() => {
+    if (loaded && loaded.data.length === 0 && position.page > 1) {
+      setPosition({ page: 1 });
     }
-  }, [query.data, query.isPlaceholderData, page, pageCount]);
+  }, [loaded, position.page]);
+
+  const nextCursor = loaded?.hasMore ? loaded.nextCursor : null;
+  const prevCursor = loaded?.prevCursor ?? null;
+
+  const setPage = useCallback(
+    (target: number) => {
+      const { page } = position;
+      if (target === 1 && page !== 1) setPosition({ page: 1 });
+      else if (target === page + 1 && nextCursor)
+        setPosition({ page: target, cursor: nextCursor });
+      else if (target === page - 1 && prevCursor)
+        setPosition({ page: target, cursor: prevCursor });
+    },
+    [position, nextCursor, prevCursor]
+  );
 
   const setPageSize = useCallback((size: number) => {
     setPageSizeState(size);
-    setPage(1);
+    setPosition({ page: 1 });
   }, []);
 
   const { refetch } = query;
@@ -107,10 +167,15 @@ const usePaginated = <T>(
 
   return {
     data: query.data?.data ?? [],
-    total,
-    page,
+    page: position.page,
     pageSize,
-    pageCount,
+    total,
+    pageCount:
+      total === undefined
+        ? undefined
+        : Math.max(1, Math.ceil(total / pageSize)),
+    hasNextPage: nextCursor !== null,
+    hasPreviousPage: position.page > 1 && prevCursor !== null,
     setPage,
     setPageSize,
     isLoading: query.isLoading,

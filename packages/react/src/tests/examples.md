@@ -156,15 +156,32 @@ expect(onChange).toHaveBeenCalledWith([banana]);
 `packages/react/src/tests/hooks/usePaginated.unit.test.ts`
 
 `serve` answers GET `/rows` the way the real endpoint does, from the `limit` and
-`offset` axios actually sent; `api()` is a real `AxiosInstance`.
+`cursor` axios actually sent; `api()` is a real `AxiosInstance`.
 
 ```ts
-/** The page of `total` rows that `url`'s limit and offset ask for. */
+/**
+ * The cursor page of `total` rows that `url` asks for. A cursor is
+ * `from-<index>`, the position of the page's first row, so `nextCursor` and
+ * `prevCursor` read the pages either side. `total` comes with
+ * `includeTotal=true`.
+ */
 const page = (url: URL, total = 23) => {
   const limit = Number(url.searchParams.get("limit"));
-  const offset = Number(url.searchParams.get("offset"));
-  const rows = Array.from({ length: total }, (_, i) => ({ id: i + 1 }));
-  return { data: rows.slice(offset, offset + limit), total };
+  const cursor = url.searchParams.get("cursor");
+  const start = cursor ? Number(cursor.replace("from-", "")) : 0;
+  const rows = Array.from({ length: total }, (_, i) => ({ id: i + 1 })).slice(
+    start,
+    start + limit
+  );
+  const hasMore = start + limit < total;
+  return {
+    data: rows,
+    hasMore,
+    limit,
+    nextCursor: hasMore ? `from-${start + limit}` : null,
+    prevCursor: start > 0 ? `from-${Math.max(0, start - limit)}` : null,
+    ...(url.searchParams.get("includeTotal") === "true" && { total }),
+  };
 };
 
 const setup = (params?: Record<string, string>) =>
@@ -179,15 +196,21 @@ const setup = (params?: Record<string, string>) =>
     { wrapper: createWrapper(), initialProps: { params } }
   );
 
-it("requests limit and offset with the extra params", async () => {
+/** Renders the hook and waits for its first page. */
+const loaded = async (params?: Record<string, string>) => {
+  const hook = setup(params);
+  await waitFor(() => expect(hook.result.current.hasNextPage).toBe(true));
+  return hook;
+};
+
+it("requests the next page with nextCursor and the extra params", async () => {
   const requests = serve("/rows", (url) => page(url));
-  const { result } = setup({ sort: "name" });
-  await waitFor(() => expect(result.current.isLoading).toBe(false));
+  const { result } = await loaded({ sort: "name" });
 
-  act(() => result.current.setPage(3));
+  act(() => result.current.setPage(2));
 
-  await waitFor(() => expect(result.current.data[0]?.id).toBe(21));
-  expect(requests.at(-1)?.search).toBe("?sort=name&limit=10&offset=20");
+  await waitFor(() => expect(result.current.data[0]?.id).toBe(11));
+  expect(requests.at(-1)?.search).toBe("?sort=name&limit=10&cursor=from-10");
 });
 ```
 
@@ -224,7 +247,7 @@ screen" promise lives.
 const serveDeferred = () => {
   let release!: () => void;
   serve("/rows", async (url) => {
-    if (Number(url.searchParams.get("offset")) > 0)
+    if (url.searchParams.has("cursor"))
       await new Promise<void>((resolve) => (release = resolve));
     return page(url);
   });
@@ -233,8 +256,7 @@ const serveDeferred = () => {
 
 it("shows the next page once it arrives", async () => {
   const server = serveDeferred();
-  const { result } = setup();
-  await waitFor(() => expect(result.current.isLoading).toBe(false));
+  const { result } = await loaded();
   act(() => result.current.setPage(2));
   await waitFor(() => expect(result.current.isFetching).toBe(true));
 

@@ -64,6 +64,11 @@
   text-align: center;
 }
 
+.k-pagination-current {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .k-pagination-page-size {
   display: flex;
   align-items: center;
@@ -78,7 +83,8 @@
 }
 
 .k-pagination-sm .k-pagination-button,
-.k-pagination-sm .k-pagination-gap {
+.k-pagination-sm .k-pagination-gap,
+.k-pagination-sm .k-pagination-current {
   min-width: 2rem;
   height: 2rem;
   padding: 0 0.5rem;
@@ -89,7 +95,8 @@
 }
 
 .k-pagination-md .k-pagination-button,
-.k-pagination-md .k-pagination-gap {
+.k-pagination-md .k-pagination-gap,
+.k-pagination-md .k-pagination-current {
   min-width: 2.25rem;
   height: 2.25rem;
   padding: 0 0.625rem;
@@ -100,13 +107,15 @@
 }
 
 .k-pagination-lg .k-pagination-button,
-.k-pagination-lg .k-pagination-gap {
+.k-pagination-lg .k-pagination-gap,
+.k-pagination-lg .k-pagination-current {
   min-width: 2.75rem;
   height: 2.75rem;
   padding: 0 0.75rem;
 }
 
-.k-pagination-gap {
+.k-pagination-gap,
+.k-pagination-current {
   display: inline-flex;
   align-items: center;
   justify-content: center;
