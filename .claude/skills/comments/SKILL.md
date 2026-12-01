@@ -14,8 +14,8 @@ existing over-commenting throughout that file (see [Cleanup](#cleanup-when-editi
 
 ## The one rule
 
-**A comment must be additive at the point where it sits.** It explains *why this
-specific line is the way it is* — a non-obvious constraint, a counter-intuitive
+**A comment must be additive at the point where it sits.** It explains _why this
+specific line is the way it is_ — a non-obvious constraint, a counter-intuitive
 choice, a gotcha, a reason the easy thing wasn't done. It does not narrate, it
 does not summarize, it does not document the system.
 
@@ -26,7 +26,7 @@ does not summarize, it does not document the system.
    belongs in `docs/`, not inline. The code already shows the flow.
 2. **Doc-block summaries on functions.** Do not add a `/** ... */` block that
    restates what a function does or walks through its steps. Only write a doc
-   block when the *contract* is genuinely non-obvious (a surprising precondition,
+   block when the _contract_ is genuinely non-obvious (a surprising precondition,
    an invariant the caller must uphold, units/ownership that aren't in the types).
    A short, readable function needs no block at all.
 3. **Cross-system comparisons.** "the dev analogue of the Helm Job", "mirrors
@@ -35,14 +35,14 @@ does not summarize, it does not document the system.
    "This is the single source of truth" — these decay and aren't checkable.
 5. **Records of changes made.** "Changed from X to Y", "Refactored to...",
    "Previously this used...". Git history is the changelog. **One exception:**
-   a comment explaining a shim/quirk kept *for backwards compatibility* — that's
+   a comment explaining a shim/quirk kept _for backwards compatibility_ — that's
    additive, because it explains why dead-looking code must stay.
 6. **Restating the obvious.** `// loop over services`, `// import helper`,
    `// set the port`.
 
 ## Do write these
 
-- A non-obvious *why*: `// --no-deps so compose doesn't start peer services mid-bootstrap`
+- A non-obvious _why_: `// --no-deps so compose doesn't start peer services mid-bootstrap`
 - A constraint that isn't visible locally: `// A block body: a function returned from beforeEach runs as cleanup.`
 - A gotcha or footgun: `// isAxiosError, not instanceof: the app may bring its own copy of axios`
 - A backwards-compat reason to keep something: `// kept for v1 clients that still send the legacy field`

@@ -54,7 +54,12 @@ package root: `import { Button } from "@kosmeo-ui/react"`.
 ## Usage
 
 ```typescript
-import { Button, Modal, InfiniteScroll, useInfiniteCursor } from "@kosmeo-ui/react";
+import {
+  Button,
+  Modal,
+  InfiniteScroll,
+  useInfiniteCursor,
+} from "@kosmeo-ui/react";
 import type { Variant, Size, InfiniteScrollMenu } from "@kosmeo-ui/react";
 
 // Required in app entry point:
@@ -86,7 +91,15 @@ import "@kosmeo-ui/react/styles.css";
 ## Shared Types
 
 ```typescript
-type Variant = "primary" | "secondary" | "light" | "danger" | "warning" | "success" | "custom" | "link";
+type Variant =
+  | "primary"
+  | "secondary"
+  | "light"
+  | "danger"
+  | "warning"
+  | "success"
+  | "custom"
+  | "link";
 type Size = "sm" | "md" | "lg";
 type FlexAlign = "start" | "center" | "end" | "baseline" | "stretch";
 type FlexJustify = "start" | "center" | "end" | "between" | "around";

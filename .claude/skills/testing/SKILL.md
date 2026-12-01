@@ -155,15 +155,15 @@ it.
 `packages/react/vitest.config.ts` and `vitest.setup.ts` handle these for every file.
 MUST NOT repeat them per test:
 
-| setting | effect |
-| --- | --- |
-| `environment: "jsdom"` | no `// @vitest-environment` pragma |
-| `pool: "vmThreads"` | each file gets its own module registry and DOM |
-| `restoreMocks: true` | `vi.spyOn` spies are restored after each test |
-| `setupFiles` → `vitest.polyfills.ts` | the web streams msw needs, which the jsdom environment lacks |
-| `setupFiles` → `vitest.setup.ts` | the msw server (`hooks/__tests__/server.ts`): no handlers, unhandled requests fail the test, handlers reset after each test; jest-dom matchers; Testing Library `cleanup()` and `localStorage.clear()` after each test; stubs for `scrollIntoView` and `Range` measurements, which jsdom lacks |
-| `console.error` guard | any `console.error` a test has not mocked fails that test, so React warnings (a controlled field with no `onChange`, a hydration mismatch, nested buttons) cannot pile up unnoticed |
-| `process.env.TZ = "America/Los_Angeles"` | the whole run is in one zone west of UTC, set before any worker starts, so date code that slips into UTC fails here (and in CI, which runs in UTC) instead of only for users in the Americas |
+| setting                                  | effect                                                                                                                                                                                                                                                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `environment: "jsdom"`                   | no `// @vitest-environment` pragma                                                                                                                                                                                                                                                             |
+| `pool: "vmThreads"`                      | each file gets its own module registry and DOM                                                                                                                                                                                                                                                 |
+| `restoreMocks: true`                     | `vi.spyOn` spies are restored after each test                                                                                                                                                                                                                                                  |
+| `setupFiles` → `vitest.polyfills.ts`     | the web streams msw needs, which the jsdom environment lacks                                                                                                                                                                                                                                   |
+| `setupFiles` → `vitest.setup.ts`         | the msw server (`hooks/__tests__/server.ts`): no handlers, unhandled requests fail the test, handlers reset after each test; jest-dom matchers; Testing Library `cleanup()` and `localStorage.clear()` after each test; stubs for `scrollIntoView` and `Range` measurements, which jsdom lacks |
+| `console.error` guard                    | any `console.error` a test has not mocked fails that test, so React warnings (a controlled field with no `onChange`, a hydration mismatch, nested buttons) cannot pile up unnoticed                                                                                                            |
+| `process.env.TZ = "America/Los_Angeles"` | the whole run is in one zone west of UTC, set before any worker starts, so date code that slips into UTC fails here (and in CI, which runs in UTC) instead of only for users in the Americas                                                                                                   |
 
 CSS is not loaded: `import "./styles.css"` is a no-op under Vitest, so `toBeVisible`
 sees only `hidden`, inline styles and detached nodes, never class-based `display`.
@@ -218,7 +218,7 @@ input with a generated id, otherwise in the component's own test file. Use
 
 - **Fake timers** — `vi.useFakeTimers({ shouldAdvanceTime: true })` in `beforeEach`,
   `vi.useRealTimers()` in `afterEach`, `userEvent.setup({ advanceTimers:
-  vi.advanceTimersByTime })`, and advance with
+vi.advanceTimersByTime })`, and advance with
   `await act(() => vi.advanceTimersByTimeAsync(ms))`. Without `shouldAdvanceTime`
   every user-event call hangs: Testing Library waits on a real `setTimeout(0)` and only
   fast-forwards it under Jest.
@@ -277,7 +277,7 @@ Pick cases from the code's shape, not from typical inputs:
   entry or indexes beyond it (a page past the last; a highlight past a shorter list).
 - **Only inputs real callers can produce.** Check the call sites and where their values
   come from — a prop an app passes, a browser API, an API response. A field typed
-  `string` can hold anything, so the type does not define the range. If a caller *can*
+  `string` can hold anything, so the type does not define the range. If a caller _can_
   pass it, it is a case.
 - **Timing-dependent behaviour** (debounces, pending requests, the first render before
   an effect) gets a case that acts while the work is still in flight — that is where
@@ -296,7 +296,7 @@ config first.
 ## Naming and tables
 
 - Name a test for the behaviour a user sees: `"keeps focus in the search box when an
-  option is clicked"`, not `"calls preventDefault on mousedown"`.
+option is clicked"`, not `"calls preventDefault on mousedown"`.
 - Several inputs with the same act and assertion are one `it.each` table, not several
   `expect`s in one test.
 - Use `%s` in a table title for ordinary strings. Use `%j` when a case is an empty

@@ -506,7 +506,9 @@ export const ServiceList = ({ axios }: { axios: AxiosInstance }) => {
         { type: "SEARCH", title: "Slug", dataKey: "slug" },
       ],
       sort: {
-        sortDataKeys: [{ dataKey: "name", displayName: "Name", selected: true }],
+        sortDataKeys: [
+          { dataKey: "name", displayName: "Name", selected: true },
+        ],
         sortDirection: "asc",
       },
     }),

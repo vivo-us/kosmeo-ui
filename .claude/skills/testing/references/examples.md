@@ -92,9 +92,7 @@ test beside it.
 it("cancels the click", async () => {
   const user = userEvent.setup();
   const onClick = vi.fn();
-  render(
-    <Checkbox label="Agree" checked={false} readOnly onClick={onClick} />
-  );
+  render(<Checkbox label="Agree" checked={false} readOnly onClick={onClick} />);
 
   await user.click(screen.getByRole("checkbox", { name: "Agree" }));
 
@@ -351,18 +349,18 @@ afterEach(() => vi.unstubAllGlobals());
 
 ## Anti-patterns and their replacements
 
-| instead of | write |
-| --- | --- |
-| `await userEvent.click(el)` | `const user = userEvent.setup()` … `await user.click(el)` |
-| `import userEvent from "@testing-library/user-event"` | `import { userEvent } from "@testing-library/user-event"` |
-| `fireEvent.mouseDown(el)` | `await user.pointer({ keys: "[MouseLeft>]", target: el })` |
-| `fireEvent.keyDown(input, { key: "Enter" })` | `await user.click(input)` … `await user.keyboard("{Enter}")` |
-| `expect(getByRole("button")).toBeInTheDocument()` | `expect(getByRole("button")).toBeVisible()` |
-| `expect(queryByText("x")).not.toBeVisible()` | `expect(queryByText("x")).not.toBeInTheDocument()` |
-| `expect(button.className).toBe("k-button k-button-primary …")` | `expect(button).toHaveClass("k-button k-button-primary …", { exact: true })` |
-| `getByText("Apple", { selector: ".k-chip" }).parentElement` | `within(screen.getByRole("combobox")).getByText("Apple")` |
-| `container.querySelector("[contenteditable]")` | `screen.getByRole("textbox", { name: "Notes" })` |
-| `vi.mock("../../../hooks/useListKeyboard.js")` | render the real hook through a harness |
+| instead of                                                            | write                                                                                 |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `await userEvent.click(el)`                                           | `const user = userEvent.setup()` … `await user.click(el)`                             |
+| `import userEvent from "@testing-library/user-event"`                 | `import { userEvent } from "@testing-library/user-event"`                             |
+| `fireEvent.mouseDown(el)`                                             | `await user.pointer({ keys: "[MouseLeft>]", target: el })`                            |
+| `fireEvent.keyDown(input, { key: "Enter" })`                          | `await user.click(input)` … `await user.keyboard("{Enter}")`                          |
+| `expect(getByRole("button")).toBeInTheDocument()`                     | `expect(getByRole("button")).toBeVisible()`                                           |
+| `expect(queryByText("x")).not.toBeVisible()`                          | `expect(queryByText("x")).not.toBeInTheDocument()`                                    |
+| `expect(button.className).toBe("k-button k-button-primary …")`        | `expect(button).toHaveClass("k-button k-button-primary …", { exact: true })`          |
+| `getByText("Apple", { selector: ".k-chip" }).parentElement`           | `within(screen.getByRole("combobox")).getByText("Apple")`                             |
+| `container.querySelector("[contenteditable]")`                        | `screen.getByRole("textbox", { name: "Notes" })`                                      |
+| `vi.mock("../../../hooks/useListKeyboard.js")`                        | render the real hook through a harness                                                |
 | `vi.mock("axios")`, or `{ get: vi.fn() } as unknown as AxiosInstance` | `api()` plus `serve("/rows", (url) => page(url))`, asserting on the returned requests |
-| `expect(isDisabled)` … click … `expect(onClick)` in one test | two tests: "is disabled", "does not call onClick when disabled" |
-| asserting the current wrong output | assert the right output; fix the bug in its own `fix(react):` commit |
+| `expect(isDisabled)` … click … `expect(onClick)` in one test          | two tests: "is disabled", "does not call onClick when disabled"                       |
+| asserting the current wrong output                                    | assert the right output; fix the bug in its own `fix(react):` commit                  |

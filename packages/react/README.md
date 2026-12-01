@@ -29,7 +29,12 @@ Components import their own stylesheets, so the app's bundler must handle CSS im
 ## Usage
 
 ```typescript
-import { Button, Modal, InfiniteScroll, useInfiniteCursor } from "@kosmeo-ui/react";
+import {
+  Button,
+  Modal,
+  InfiniteScroll,
+  useInfiniteCursor,
+} from "@kosmeo-ui/react";
 import type { Variant, Size, TableColumn } from "@kosmeo-ui/react";
 
 // Required in app entry point:
@@ -63,7 +68,15 @@ import "@kosmeo-ui/react/styles.css";
 ## Shared Types
 
 ```typescript
-type Variant = "primary" | "secondary" | "light" | "danger" | "warning" | "success" | "custom" | "link";
+type Variant =
+  | "primary"
+  | "secondary"
+  | "light"
+  | "danger"
+  | "warning"
+  | "success"
+  | "custom"
+  | "link";
 type Size = "sm" | "md" | "lg";
 ```
 
@@ -83,8 +96,16 @@ variables.
 import { ThemeProvider, type Theme } from "@kosmeo-ui/react";
 
 const theme: Theme = {
-  light: { primaryColor: "#0f766e", primaryColorText: "#0f766e", backgroundColor: "#f6faf9" },
-  dark: { primaryColor: "#2dd4bf", primaryColorText: "#5eead4", backgroundColor: "#0b1513" },
+  light: {
+    primaryColor: "#0f766e",
+    primaryColorText: "#0f766e",
+    backgroundColor: "#f6faf9",
+  },
+  dark: {
+    primaryColor: "#2dd4bf",
+    primaryColorText: "#5eead4",
+    backgroundColor: "#0b1513",
+  },
 };
 
 <ThemeProvider theme={theme}>
