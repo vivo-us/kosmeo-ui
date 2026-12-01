@@ -15,14 +15,14 @@ npm run demo   # the demo app (apps/demo) on the Vite dev server
    hyphenated description (`feature/42-date-range-input`). Title the PR as a Conventional Commits
    header, e.g. `feat(react): add DateRangeInput` (standard 2.4). CI's PR Labels check fails a PR
    that breaks either rule.
-2. Make the change with tests in a `__tests__` folder beside the code.
+2. Make the change with tests in `packages/react/src/tests/`, mirroring `src/` (the `test` skill).
 3. If it changes `@kosmeo-ui/react`, add a version plan: `npm run version-plan`, and commit the
    file it writes in `.nx/version-plans/`. A breaking change is `major`.
 4. Run the checks CI runs:
 
    ```sh
    npm run format && npm run sort-imports && npm run lint && npm run check \
-     && npm run license:check && npm run build && npm test && npm run test:types \
+     && npm run license:check && npm run build && npm run test:unit && npm run test:types \
      && npm run pack:check && npm run readme:check
    ```
 

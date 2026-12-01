@@ -10,7 +10,7 @@ standard list-page pattern: cursor-paginated fetching, sorting, filters and bulk
 component.
 
 The component catalog with key props is in
-[`.claude/skills/ui/SKILL.md`](https://github.com/vivo-us/kosmeo-ui/blob/master/.claude/skills/ui/SKILL.md).
+[`.claude/skills/components/SKILL.md`](https://github.com/vivo-us/kosmeo-ui/blob/master/.claude/skills/components/SKILL.md).
 
 ## Install
 

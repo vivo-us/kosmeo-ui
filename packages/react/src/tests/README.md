@@ -1,12 +1,7 @@
----
-name: testing
-description: How to write tests for @kosmeo-ui/react (packages/react) — Vitest, React Testing Library, user-event and jest-dom on jsdom; where tests live, queries and assertions, harnesses for controlled components, testing data hooks against msw, server-render and hydration checks, fake timers, choosing cases, and proving a test can fail. Use when adding, writing, reviewing or fixing a test or a .test.ts or .test.tsx file in packages/react — testing a component, hook or util, faking an API response, or when a test is flaky, hangs, cannot find an element, or turns up a bug.
-paths:
-  - packages/react/**/__tests__/**
-  - packages/react/vitest.*
----
-
 # Testing @kosmeo-ui/react
+
+The full rules for this package's tests. The `test` skill has the layout and commands every VIVO
+repository shares, and points here.
 
 The suite is Vitest + React Testing Library + `@testing-library/user-event` +
 `@testing-library/jest-dom`, on jsdom. Run it with:
@@ -17,11 +12,11 @@ npx vitest run src/components/inputs/select   # one folder, from packages/react
 npm run test:watch -w @kosmeo-ui/react        # watch mode
 ```
 
-Use Node 22 (`nvm use`): `.npmrc` sets `engine-strict=true`, so `npm install` fails with
-`notsup` on any other version.
+Use Node 26 for development (`nvm use`, from `.nvmrc`). `.npmrc` sets `engine-strict=true`, so
+`npm install` fails with `notsup` below Node 22.
 
 A util test needs only this file. Before writing a component or hook test, read
-[references/examples.md](references/examples.md) — worked examples from the real suite.
+[examples.md](examples.md) — worked examples from the real suite.
 
 ## Rules for every test
 
@@ -115,26 +110,27 @@ These apply whenever a test renders. A util test renders nothing and skips them.
 
 ## Where tests live
 
-In a `__tests__/` folder inside the component's or hook's folder, named after the unit,
-importing it relatively with the full `.js` extension (ESM, `NodeNext`):
+In `src/tests/`, mirroring `src/`: a source path tells you which test covers it, and a test's path
+tells you what it covers. A test is named after the unit, `<base>.unit.test.ts`, and imports it
+relatively with the full `.js` extension (ESM, `NodeNext`):
 
 ```
-src/components/buttons/button/__tests__/button.test.tsx     import Button from "../index.js";
-src/components/navigation/pagination/__tests__/utils.test.ts import { pageRange } from "../utils.js";
-src/hooks/__tests__/usePaginated.test.ts                    import usePaginated from "../usePaginated.js";
+src/tests/components/buttons/button/button.unit.test.tsx      import Button from "../../../../components/buttons/button/index.js";
+src/tests/components/navigation/pagination/utils.unit.test.ts import { pageRange } from "../../../../components/navigation/pagination/utils.js";
+src/tests/hooks/usePaginated.unit.test.ts                     import usePaginated from "../../hooks/usePaginated.js";
 ```
 
-`.test.ts` for plain functions, `.test.tsx` when the file contains JSX. Shared helpers
-sit beside the tests that use them and are not named `.test.*`
-(`hooks/__tests__/queryWrapper.tsx`, `components/inputs/__tests__/hydration.tsx`).
-`__tests__/` is excluded from the build, `dist/` and the published tarball, and
+`.ts` for plain functions, `.tsx` when the file contains JSX. Shared helpers are in
+`src/tests/support/` and are not named `.test.*` (`support/queryWrapper.tsx`,
+`support/hydration.tsx`). Type tests (`*.test-d.ts(x)`, `npm run test:types`) pin the public
+types. `src/tests/` is excluded from the build, `dist/` and the published tarball, and
 type-checked by `tsconfig.spec.json`.
 
 A util test in full:
 
 ```ts
 import { describe, expect, it } from "vitest";
-import { pageRange } from "../utils.js";
+import { pageRange } from "../../../../components/navigation/pagination/utils.js";
 
 describe("pageRange", () => {
   it.each([
@@ -155,15 +151,15 @@ it.
 `packages/react/vitest.config.ts` and `vitest.setup.ts` handle these for every file.
 MUST NOT repeat them per test:
 
-| setting                                  | effect                                                                                                                                                                                                                                                                                         |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `environment: "jsdom"`                   | no `// @vitest-environment` pragma                                                                                                                                                                                                                                                             |
-| `pool: "vmThreads"`                      | each file gets its own module registry and DOM                                                                                                                                                                                                                                                 |
-| `restoreMocks: true`                     | `vi.spyOn` spies are restored after each test                                                                                                                                                                                                                                                  |
-| `setupFiles` → `vitest.polyfills.ts`     | the web streams msw needs, which the jsdom environment lacks                                                                                                                                                                                                                                   |
-| `setupFiles` → `vitest.setup.ts`         | the msw server (`hooks/__tests__/server.ts`): no handlers, unhandled requests fail the test, handlers reset after each test; jest-dom matchers; Testing Library `cleanup()` and `localStorage.clear()` after each test; stubs for `scrollIntoView` and `Range` measurements, which jsdom lacks |
-| `console.error` guard                    | any `console.error` a test has not mocked fails that test, so React warnings (a controlled field with no `onChange`, a hydration mismatch, nested buttons) cannot pile up unnoticed                                                                                                            |
-| `process.env.TZ = "America/Los_Angeles"` | the whole run is in one zone west of UTC, set before any worker starts, so date code that slips into UTC fails here (and in CI, which runs in UTC) instead of only for users in the Americas                                                                                                   |
+| setting                                  | effect                                                                                                                                                                                                                                                                                       |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `environment: "jsdom"`                   | no `// @vitest-environment` pragma                                                                                                                                                                                                                                                           |
+| `pool: "vmThreads"`                      | each file gets its own module registry and DOM                                                                                                                                                                                                                                               |
+| `restoreMocks: true`                     | `vi.spyOn` spies are restored after each test                                                                                                                                                                                                                                                |
+| `setupFiles` → `vitest.polyfills.ts`     | the web streams msw needs, which the jsdom environment lacks                                                                                                                                                                                                                                 |
+| `setupFiles` → `vitest.setup.ts`         | the msw server (`tests/support/server.ts`): no handlers, unhandled requests fail the test, handlers reset after each test; jest-dom matchers; Testing Library `cleanup()` and `localStorage.clear()` after each test; stubs for `scrollIntoView` and `Range` measurements, which jsdom lacks |
+| `console.error` guard                    | any `console.error` a test has not mocked fails that test, so React warnings (a controlled field with no `onChange`, a hydration mismatch, nested buttons) cannot pile up unnoticed                                                                                                          |
+| `process.env.TZ = "America/Los_Angeles"` | the whole run is in one zone west of UTC, set before any worker starts, so date code that slips into UTC fails here (and in CI, which runs in UTC) instead of only for users in the Americas                                                                                                 |
 
 CSS is not loaded: `import "./styles.css"` is a no-op under Vitest, so `toBeVisible`
 sees only `hidden`, inline styles and detached nodes, never class-based `display`.
@@ -182,7 +178,7 @@ faked timers, and cleanup stops working in whichever file runs next.
   `useOutsideClick`, `useListKeyboard`) gets a tiny harness component that renders the
   elements it works on, and the test drives that harness with `user`.
 - **Data hooks** (`usePaginated`, `useInfinite`, `useInfiniteCursor`) use
-  `hooks/__tests__/queryWrapper.tsx`:
+  `tests/support/queryWrapper.tsx`:
   - `createWrapper()` — a fresh `QueryClient` with retries off, as `renderHook`'s
     `wrapper`.
   - `api()` — a real `AxiosInstance` (`axios.create()`), as an app passes one in.
@@ -193,7 +189,7 @@ faked timers, and cleanup stops working in whichever file runs next.
     `requests.at(-1)?.search` or `requests` length, not on a spy.
   - The server starts empty, so each test serves exactly the endpoints it expects;
     any other request fails the test. Use `server.use(...)` from
-    `hooks/__tests__/server.ts` directly for anything `serve` doesn't cover.
+    `tests/support/server.ts` directly for anything `serve` doesn't cover.
   - **A request that waits** — for loading states and in-flight behaviour: `respond`
     awaits a promise the test resolves (`let release!: () => void` …
     `act(() => release())`). See the examples.
@@ -203,9 +199,9 @@ faked timers, and cleanup stops working in whichever file runs next.
 
 Every component is `"use client"` but is still server-rendered by Next.js, so a
 component that reads `window`, generates ids or depends on a third-party editor gets a
-hydration test — a row in `components/inputs/__tests__/generatedIds.test.tsx` for an
+hydration test — a row in `tests/components/inputs/generatedIds.unit.test.tsx` for an
 input with a generated id, otherwise in the component's own test file. Use
-`components/inputs/__tests__/hydration.tsx`:
+`tests/support/hydration.tsx`:
 
 - `serverRender(element)` — `renderToString` into a container attached to the
   document; torn down after the test.
@@ -320,7 +316,7 @@ A test that fails against current code because the code is wrong is the suite wo
 ## Finishing a test
 
 Run these on every test file you wrote, in this order, whether or not you are
-committing — from the repo root, with Node 22:
+committing — from the repo root:
 
 ```bash
 npx prettier --write <file>

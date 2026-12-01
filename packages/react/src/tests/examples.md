@@ -18,7 +18,7 @@ Taken from the real suite. Open the source file for the full version.
 
 ## Util — `it.each` tables and boundaries
 
-`packages/react/src/components/navigation/pagination/__tests__/utils.test.ts`
+`packages/react/src/tests/components/navigation/pagination/utils.unit.test.ts`
 
 ```ts
 it.each([
@@ -46,7 +46,7 @@ boundary is the pair of rows, one table each side of it.
 
 ## Component — a controlled component through a harness
 
-`packages/react/src/components/inputs/searchList/__tests__/searchList.test.tsx`
+`packages/react/src/tests/components/inputs/searchList/searchList.unit.test.tsx`
 
 SearchList is controlled: the parent feeds the pick back as `value`. The harness plays
 that parent, so closing after a pick behaves as it does in an app.
@@ -82,7 +82,7 @@ const Harness = ({
 
 ## Component — a cancelled click
 
-`packages/react/src/components/inputs/checkbox/__tests__/checkbox.test.tsx`
+`packages/react/src/tests/components/inputs/checkbox/checkbox.unit.test.tsx`
 
 jsdom toggles a cancelled checkbox back instead of restoring it, so the read-only test
 asserts the cancellation, not the checked state. "Does not call onChange" is its own
@@ -104,7 +104,7 @@ it("cancels the click", async () => {
 
 ## Component — a pointer drag
 
-`packages/react/src/components/overlays/modal/__tests__/modal.test.tsx`
+`packages/react/src/tests/components/overlays/modal/modal.unit.test.tsx`
 
 A press that starts inside the dialog and is released over the backdrop (a text
 selection dragged out) must not close the modal. `user.pointer` presses, moves and
@@ -135,7 +135,7 @@ it("ignores a drag that starts in the dialog and ends on the backdrop", async ()
 
 ## Component — a mouse-only control
 
-`packages/react/src/components/inputs/multiSelect/__tests__/multiSelect.test.tsx`
+`packages/react/src/tests/components/inputs/multiSelect/multiSelect.unit.test.tsx`
 
 MultiSelect's chip × buttons are `aria-hidden` with `tabIndex={-1}` (a combobox cannot
 contain controls; keyboard users deselect from the listbox). They keep an `aria-label`,
@@ -153,7 +153,7 @@ expect(onChange).toHaveBeenCalledWith([banana]);
 
 ## Hook — a data hook against msw
 
-`packages/react/src/hooks/__tests__/usePaginated.test.ts`
+`packages/react/src/tests/hooks/usePaginated.unit.test.ts`
 
 `serve` answers GET `/rows` the way the real endpoint does, from the `limit` and
 `offset` axios actually sent; `api()` is a real `AxiosInstance`.
@@ -248,7 +248,7 @@ The `waitFor`s before the act are arrangement: they wait for the state the act n
 
 ## Hydration — server render, then hydrate
 
-`packages/react/src/components/inputs/__tests__/generatedIds.test.tsx`, with the helpers
+`packages/react/src/tests/components/inputs/generatedIds.unit.test.tsx`, with the helpers
 in `hydration.tsx` beside it.
 
 ```tsx
@@ -281,7 +281,7 @@ the allowed `querySelector` exceptions.
 
 ## Fake timers — a debounced search
 
-`packages/react/src/components/inputs/searchList/__tests__/searchList.test.tsx`
+`packages/react/src/tests/components/inputs/searchList/searchList.unit.test.tsx`
 
 ```tsx
 type User = ReturnType<typeof userEvent.setup>;
@@ -318,7 +318,7 @@ the debounce fires is how a test passes against broken code.
 
 ## A browser API jsdom lacks — `IntersectionObserver`
 
-`packages/react/src/components/inputs/typeahead/__tests__/typeahead.test.tsx`
+`packages/react/src/tests/components/inputs/typeahead/typeahead.unit.test.tsx`
 
 The stub keeps the component's callback, so the test can say when the end of the list
 scrolls into view.
