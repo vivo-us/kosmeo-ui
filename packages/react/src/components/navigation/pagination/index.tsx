@@ -14,8 +14,14 @@ import {
 export interface PaginationProps extends PropsWithSize {
   /** Current page, starting at 1. */
   page: number;
-  /** Total number of pages. */
-  pageCount: number;
+  /**
+   * Total number of pages, for numbered pages. Leave it out for a
+   * cursor-paginated list, which has no total: Pagination then shows
+   * Previous, the current page and Next, enabled by `hasNextPage`.
+   */
+  pageCount?: number;
+  /** Whether there is a page after this one, when there is no `pageCount`. */
+  hasNextPage?: boolean;
   onPageChange: (page: number) => void;
   /** Total item count. With `pageSize`, shows a "51–75 of 240" summary. */
   total?: number;
@@ -33,6 +39,7 @@ export interface PaginationProps extends PropsWithSize {
 const Pagination = ({
   page,
   pageCount,
+  hasNextPage = false,
   onPageChange,
   total,
   pageSize,
@@ -43,7 +50,10 @@ const Pagination = ({
   "aria-label": ariaLabel = "Pagination",
 }: PaginationProps) => {
   const pageSizeId = useId();
-  const lastPage = Math.max(pageCount, 1);
+  const numbered = pageCount !== undefined;
+  const lastPage = numbered
+    ? Math.max(pageCount, 1)
+    : Math.max(page, 1) + (hasNextPage ? 1 : 0);
   const current = Math.min(Math.max(page, 1), lastPage);
 
   const goTo = (target: number) => {
@@ -79,25 +89,31 @@ const Pagination = ({
             <FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" />
           </button>
         </li>
-        {pageRange(current, lastPage, siblingCount).map((item) =>
-          typeof item === "number" ? (
-            <li key={item}>
-              <button
-                type="button"
-                className={`k-pagination-button${item === current ? " k-pagination-button-current" : ""}`}
-                onClick={() => goTo(item)}
-                aria-label={`Page ${item}`}
-                aria-current={item === current ? "page" : undefined}
-              >
-                {item}
-              </button>
-            </li>
-          ) : (
-            <li key={item} className="k-pagination-gap" aria-hidden="true">
-              …
-            </li>
-          )
+        {!numbered && (
+          <li className="k-pagination-current" aria-current="page">
+            Page {current}
+          </li>
         )}
+        {numbered &&
+          pageRange(current, lastPage, siblingCount).map((item) =>
+            typeof item === "number" ? (
+              <li key={item}>
+                <button
+                  type="button"
+                  className={`k-pagination-button${item === current ? " k-pagination-button-current" : ""}`}
+                  onClick={() => goTo(item)}
+                  aria-label={`Page ${item}`}
+                  aria-current={item === current ? "page" : undefined}
+                >
+                  {item}
+                </button>
+              </li>
+            ) : (
+              <li key={item} className="k-pagination-gap" aria-hidden="true">
+                …
+              </li>
+            )
+          )}
         <li>
           <button
             type="button"

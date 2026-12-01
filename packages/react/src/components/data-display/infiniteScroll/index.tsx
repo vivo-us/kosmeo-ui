@@ -39,13 +39,18 @@ interface InfiniteScrollProps<TData> {
   data: TData[];
   /** Indicates if there are more items to load */
   hasMore: boolean;
-  /** Indicates if data is currently being loaded */
+  /** True while the first page is loading */
   isLoading: boolean;
+  /** True while a later page is loading */
+  isLoadingMore?: boolean;
   /**
-   * Callback function that returns a query string to be attached to the URL when fetching data.
-   * Called whenever filters, sort, or limit options change.
+   * Called with the first page's query string (`limit`, `sort`, `sortDir`,
+   * `filter[...]`) whenever filters, sort or page size change. The list starts
+   * again from its first page.
    */
   onQueryChange: (queryString: string) => void;
+  /** Called to load the next page, on scrolling near the end or the "Fetch Next Page" button. */
+  onLoadMore: () => void;
   /** Function that is called to reload the data */
   onReload: () => void;
   /** NOTE: Only columns OR dataComponent is allowed */
@@ -142,38 +147,20 @@ const InfiniteScroll = <TData extends object>(
     return rows.length === selectedRows.size;
   }, [rows, selectedRows]);
 
-  const getQueryString = useCallback(
-    (isNextPage: boolean = false): string => {
-      return generateQueryString({
-        filters,
-        limitOptions,
-        sortBy,
-        sortDirection,
-        dataLength: props.data.length,
-        isNextPage,
-      });
-    },
-    [filters, limitOptions, sortBy, sortDirection, props.data.length]
-  );
+  const isBusy = props.isLoading || !!props.isLoadingMore;
 
   const handleScroll = useCallback(
     (e: React.UIEvent<HTMLDivElement, UIEvent>) => {
-      if (!infiniteScrollTableRef.current || !props.hasMore || props.isLoading)
-        return;
+      if (!infiniteScrollTableRef.current || !props.hasMore || isBusy) return;
       const { scrollHeight, clientHeight } = infiniteScrollTableRef.current;
       const hasVerticalScrollbar = scrollHeight > clientHeight;
       if (!hasVerticalScrollbar) return;
       if (e.target instanceof Element === false) return;
       const scrollPosition = e.target.scrollHeight - e.target.scrollTop;
       if (scrollPosition > SCROLL_THRESHOLD + e.target.clientHeight) return;
-      props.onQueryChange(getQueryString(true));
+      props.onLoadMore();
     },
-    [props.hasMore, props.isLoading, props.onQueryChange, getQueryString]
-  );
-
-  const handleNextPageClick = useCallback(
-    () => props.onQueryChange(getQueryString(true)),
-    [props.onQueryChange, getQueryString]
+    [props.hasMore, isBusy, props.onLoadMore]
   );
 
   const handleRowSelect = useCallback((index: number) => {
@@ -237,8 +224,6 @@ const InfiniteScroll = <TData extends object>(
       limitOptions,
       sortBy,
       sortDirection,
-      dataLength: 0,
-      isNextPage: false,
     });
     props.onQueryChange(queryString);
   }, [
@@ -410,11 +395,11 @@ const InfiniteScroll = <TData extends object>(
         {!props.hideNextPageButton && props.data.length > 0 && (
           <div className="k-infinite-scroll-next-page-container">
             <Button
-              disabled={!props.hasMore || props.isLoading}
-              onClick={handleNextPageClick}
+              disabled={!props.hasMore || isBusy}
+              onClick={() => props.onLoadMore()}
             >
               {props.hasMore
-                ? props.isLoading
+                ? isBusy
                   ? "Loading..."
                   : "Fetch Next Page"
                 : "No More Pages"}

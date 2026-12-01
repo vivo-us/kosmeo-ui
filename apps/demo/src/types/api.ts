@@ -23,13 +23,7 @@ export interface Customer {
 
 export type CustomerInput = Omit<Customer, "id" | "status" | "mrr">;
 
-/** The cursor-paginated list shape `useInfiniteCursor` expects. */
-export interface CursorPage<T> {
-  data: T[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-}
+export type { CursorPage } from "@kosmeo-ui/react";
 
 export interface Stats {
   total: number;

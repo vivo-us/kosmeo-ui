@@ -177,13 +177,13 @@ faked timers, and cleanup stops working in whichever file runs next.
   `act(() => result.current.setPage(2))`. A hook that needs DOM (`useFocusTrap`,
   `useOutsideClick`, `useListKeyboard`) gets a tiny harness component that renders the
   elements it works on, and the test drives that harness with `user`.
-- **Data hooks** (`usePaginated`, `useInfinite`, `useInfiniteCursor`) use
+- **Data hooks** (`usePaginated`, `useInfiniteCursor`) use
   `tests/support/queryWrapper.tsx`:
   - `createWrapper()` — a fresh `QueryClient` with retries off, as `renderHook`'s
     `wrapper`.
   - `api()` — a real `AxiosInstance` (`axios.create()`), as an app passes one in.
   - `serve(path, respond)` — an msw handler for GET `path`. `respond(url)` returns the
-    JSON body, built from the requested `limit`, `offset` or `cursor` like the real
+    JSON body, built from the requested `limit` and `cursor` like the real
     endpoint, or a `Response` (`HttpResponse.json(null, { status: 500 })`,
     `HttpResponse.error()`). It returns the requested `URL`s in order: assert on
     `requests.at(-1)?.search` or `requests` length, not on a spy.

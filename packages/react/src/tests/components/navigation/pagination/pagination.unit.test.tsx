@@ -119,4 +119,46 @@ describe("Pagination", () => {
 
     expect(onPageSizeChange).toHaveBeenCalledWith(50);
   });
+
+  describe("without a pageCount (a cursor-paginated list)", () => {
+    it("shows the current page with no page buttons", () => {
+      render(<Pagination page={2} hasNextPage onPageChange={() => {}} />);
+
+      expect(screen.getByText("Page 2")).toHaveAttribute(
+        "aria-current",
+        "page"
+      );
+      expect(
+        screen.queryByRole("button", { name: /^Page / })
+      ).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ["Previous page", 1],
+      ["Next page", 3],
+    ])("reports the page %s goes to from page 2", async (name, expected) => {
+      const user = userEvent.setup();
+      const onPageChange = vi.fn();
+      render(<Pagination page={2} hasNextPage onPageChange={onPageChange} />);
+
+      await user.click(screen.getByRole("button", { name }));
+
+      expect(onPageChange).toHaveBeenCalledExactlyOnceWith(expected);
+    });
+
+    it.each<[string, number, boolean]>([
+      ["Previous page", 1, true],
+      ["Next page", 2, false],
+    ])("disables %s on page %i (hasNextPage %s)", (name, page, hasNextPage) => {
+      render(
+        <Pagination
+          page={page}
+          hasNextPage={hasNextPage}
+          onPageChange={() => {}}
+        />
+      );
+
+      expect(screen.getByRole("button", { name })).toBeDisabled();
+    });
+  });
 });

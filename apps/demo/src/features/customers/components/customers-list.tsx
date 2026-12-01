@@ -39,7 +39,15 @@ const plural = (n: number) => `${n} customer${n === 1 ? "" : "s"}`;
 export const CustomersList = () => {
   const navigate = useNavigate();
   const [pendingDelete, setPendingDelete] = useState<TableRow<Customer>[]>([]);
-  const { data, hasMore, isLoading, onQueryChange, reload } = useCustomers();
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useCustomers();
 
   const deleteCustomers = useDeleteCustomers({
     mutationConfig: {
@@ -60,7 +68,9 @@ export const CustomersList = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         onReload={reload}
         onRowClick={(c) => navigate(paths.app.customer.getHref(c.id))}
         onAddNew={() => navigate(paths.app.newCustomer.getHref())}

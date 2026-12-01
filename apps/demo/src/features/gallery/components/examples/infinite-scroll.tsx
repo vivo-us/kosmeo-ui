@@ -75,13 +75,20 @@ const columns: TableColumn<Customer>[] = [
 // Filters apply as they change by default; applyMode="manual" adds an Apply
 // button and waits for it.
 export const InfiniteScrollExample = () => {
-  const { data, hasMore, isLoading, onQueryChange, reload } =
-    useInfiniteCursor<Customer>({
-      axiosInstance: api,
-      endpoint: "/customers",
-      queryKey: "gallery-customers",
-      initialLimit: 5,
-    });
+  const {
+    data,
+    hasMore,
+    isLoading,
+    isLoadingMore,
+    onQueryChange,
+    loadMore,
+    reload,
+  } = useInfiniteCursor<Customer>({
+    axiosInstance: api,
+    endpoint: "/customers",
+    queryKey: "gallery-customers",
+    initialLimit: 5,
+  });
   const [manual, setManual] = useState(false);
 
   return (
@@ -98,7 +105,9 @@ export const InfiniteScrollExample = () => {
         data={data}
         hasMore={hasMore}
         isLoading={isLoading}
+        isLoadingMore={isLoadingMore}
         onQueryChange={onQueryChange}
+        onLoadMore={loadMore}
         onReload={reload}
         hideSelectColumn
       />

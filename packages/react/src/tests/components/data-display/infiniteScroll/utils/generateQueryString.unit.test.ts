@@ -75,7 +75,6 @@ const query = (
         limitOptions: limits(25),
         sortBy: [],
         sortDirection: "desc",
-        dataLength: 0,
         ...params,
       })
     )
@@ -85,45 +84,34 @@ describe("generateQueryString", () => {
   it("uses the selected limit", () => {
     expect(query({ limitOptions: limits(50) })).toEqual({
       limit: "50",
-      offset: "0",
     });
   });
 
   it("falls back to a limit of 10 when no limit is selected", () => {
     expect(query({ limitOptions: limits() })).toEqual({
       limit: "10",
-      offset: "0",
     });
   });
 
-  it("starts at offset 0 for a fresh query, whatever is loaded", () => {
-    expect(query({ dataLength: 40 })).toEqual({ limit: "25", offset: "0" });
-  });
-
-  it("starts the next page after the loaded rows", () => {
-    expect(query({ dataLength: 40, isNextPage: true })).toEqual({
-      limit: "25",
-      offset: "40",
-    });
+  it("sends no offset: later pages are read by cursor", () => {
+    expect(query()).toEqual({ limit: "25" });
   });
 
   it("sorts by the selected key in the given direction", () => {
     expect(
       query({ sortBy: sortKeys("createdAt"), sortDirection: "asc" })
-    ).toEqual({ limit: "25", offset: "0", sort: "createdAt", sortDir: "asc" });
+    ).toEqual({ limit: "25", sort: "createdAt", sortDir: "asc" });
   });
 
   it("leaves out sort and direction when no key is selected", () => {
     expect(query({ sortBy: sortKeys(), sortDirection: "asc" })).toEqual({
       limit: "25",
-      offset: "0",
     });
   });
 
   it("filters a search with contains", () => {
     expect(query({ filters: [search("ann")] })).toEqual({
       limit: "25",
-      offset: "0",
       "filter[name]": "ann",
       "filter[name_op]": "contains",
     });
@@ -132,7 +120,6 @@ describe("generateQueryString", () => {
   it.each([[undefined], [""]])("leaves out a search of %j", (value) => {
     expect(query({ filters: [search(value)] })).toEqual({
       limit: "25",
-      offset: "0",
     });
   });
 
@@ -145,7 +132,6 @@ describe("generateQueryString", () => {
   ])("filters a range from %j to %j", (start, end, expected) => {
     expect(query({ filters: [range(start, end)] })).toEqual({
       limit: "25",
-      offset: "0",
       ...expected,
     });
   });
@@ -153,7 +139,6 @@ describe("generateQueryString", () => {
   it("leaves out a cleared range bound", () => {
     expect(query({ filters: [range("", 10)] })).toEqual({
       limit: "25",
-      offset: "0",
       "filter[price_lte]": "10",
     });
   });
@@ -161,7 +146,6 @@ describe("generateQueryString", () => {
   it("filters a single select by its option's id, with no operator", () => {
     expect(query({ filters: [select([2])] })).toEqual({
       limit: "25",
-      offset: "0",
       "filter[status]": "2",
     });
   });
@@ -172,7 +156,6 @@ describe("generateQueryString", () => {
   ])("filters a multi select of %j with in", (ids, expected) => {
     expect(query({ filters: [select(ids, true)] })).toEqual({
       limit: "25",
-      offset: "0",
       ...expected,
       "filter[status_op]": "in",
     });
@@ -181,14 +164,12 @@ describe("generateQueryString", () => {
   it("leaves out a select with nothing selected", () => {
     expect(query({ filters: [select([], true)] })).toEqual({
       limit: "25",
-      offset: "0",
     });
   });
 
   it("filters a list with in", () => {
     expect(query({ filters: [list("a1,b2")] })).toEqual({
       limit: "25",
-      offset: "0",
       "filter[sku]": "a1,b2",
       "filter[sku_op]": "in",
     });
@@ -197,7 +178,6 @@ describe("generateQueryString", () => {
   it("leaves out an empty list", () => {
     expect(query({ filters: [list("")] })).toEqual({
       limit: "25",
-      offset: "0",
     });
   });
 
@@ -214,12 +194,9 @@ describe("generateQueryString", () => {
         filters,
         limitOptions: limits(100),
         sortBy: sortKeys("name"),
-        dataLength: 100,
-        isNextPage: true,
       })
     ).toEqual({
       limit: "100",
-      offset: "100",
       sort: "name",
       sortDir: "desc",
       "filter[name]": "ann",
@@ -238,10 +215,7 @@ describe("generateQueryString", () => {
         limitOptions: limits(25),
         sortBy: [],
         sortDirection: "desc",
-        dataLength: 0,
       })
-    ).toBe(
-      "limit=25&offset=0&filter%5Bname%5D=a%26b&filter%5Bname_op%5D=contains"
-    );
+    ).toBe("limit=25&filter%5Bname%5D=a%26b&filter%5Bname_op%5D=contains");
   });
 });

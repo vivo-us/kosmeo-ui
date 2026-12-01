@@ -34,9 +34,9 @@ src/
 │   │                           # Sidebar (+ SidebarNavGroup, SidebarNavLink)
 │   └── theme/                  # ThemeProvider (+ tokens.ts, every theme token)
 └── hooks/
-    ├── useInfinite.ts          # Infinite scroll data fetching (React Query)
-    ├── useInfiniteCursor.ts    # Cursor-based infinite scroll
-    ├── usePaginated.ts         # Offset pages with a total, for Pagination
+    ├── listParams.ts           # CursorPage, and the standard's list params from a menu query
+    ├── useInfiniteCursor.ts    # Cursor-based infinite scroll, for InfiniteScroll
+    ├── usePaginated.ts         # Cursor pages, Previous/Next, for Pagination
     ├── useLocalStorage.tsx     # Typed localStorage hook with cross-tab sync
     ├── useFloatingPosition.ts  # Anchor-relative positioning, side-aware, viewport clamp
     ├── useOutsideClick.ts      # Click-outside detection

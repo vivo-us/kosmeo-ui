@@ -32,7 +32,6 @@ export type InfiniteScrollMenuGeneratedFilter =
 interface BaseFilter {
   title: string;
   dataKey: DataKey;
-  searchType?: SearchType[];
 }
 
 interface GeneratedBaseFilter extends BaseFilter {
@@ -72,36 +71,6 @@ export interface ListFilter extends BaseFilter {
 }
 
 export interface GeneratedListFilter extends ListFilter, GeneratedBaseFilter {}
-
-/**
- * SearchType allows a more complex search to be performed on the data.
- *
- * For example, if you want to search for a string that starts with a value, you would use the "startsWith" type.
- *
- * @example
- * const dataKey = "tasks.assignee.email"
- * const searchType = {
- *  type: "startsWith",
- *  key: "email"
- * }
- * // This will search for the email that starts with the value provided
- */
-export interface SearchType {
-  /** The Prisma search type to use */
-  type:
-    | "some"
-    | "every"
-    | "none"
-    | "in"
-    | "gte"
-    | "lte"
-    | "contains"
-    | "startsWith"
-    | "endsWith"
-    | "not";
-  /** The dataKey segment to use the type with */
-  key: string;
-}
 
 export interface InfiniteScrollMenuFilterOption {
   id: number | string;

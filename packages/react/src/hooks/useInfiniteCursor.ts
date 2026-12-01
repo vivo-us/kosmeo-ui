@@ -1,37 +1,51 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { UseInfiniteReturn } from "./useInfinite.js";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { listParams, uniqueRows, type CursorPage } from "./listParams.js";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import type { AxiosInstance } from "axios";
-
-interface CursorPageResponse<T> {
-  data: T[];
-  hasMore: boolean;
-  limit: number;
-  nextCursor: string | null;
-}
 
 interface UseInfiniteCursorOptions {
   axiosInstance: AxiosInstance;
   /** API endpoint to fetch from (e.g., "/v1/projects"). */
   endpoint: string;
-  /** Query key for React Query caching. */
-  queryKey: string;
+  /**
+   * Query key stem. A string keys the list under `${queryKey}-infinite`; an
+   * array keys it under `[...queryKey, "infinite"]`, for apps that invalidate
+   * by a multi-segment prefix.
+   */
+  queryKey: string | (string | null)[];
   /** Organization ID to scope cache keys (prevents stale cross-org data). */
   orgId?: string | null;
-  /** Initial page size (default: 25, InfiniteScroll's default). */
+  /** Page size until InfiniteScroll sends its own (default: 25, InfiniteScroll's default). */
   initialLimit?: number;
   enabled?: boolean;
 }
 
+export interface UseInfiniteReturn<T> {
+  /** Every row loaded so far, across pages. */
+  data: T[];
+  hasMore: boolean;
+  /** True until the first page arrives. */
+  isLoading: boolean;
+  /** True while a later page loads. */
+  isLoadingMore: boolean;
+  isReloading: boolean;
+  /** The failed request's error, or null; cleared once a load succeeds. */
+  error: Error | null;
+  /** Starts the list again with InfiniteScroll's sort, filters and page size. */
+  onQueryChange: (queryString: string) => void;
+  /** Loads the next page, if there is one and none is loading. */
+  loadMore: () => void;
+  reload: () => void;
+}
+
 /**
- * Cursor-paginated counterpart to `useInfinite`. Returns the same
- * `UseInfiniteReturn` shape so it's a drop-in replacement for callers that
- * have migrated their backend list endpoint to cursor pagination
- * (`{ data, hasMore, limit, nextCursor }`).
- *
- * `total` is always 0 — cursor endpoints intentionally do not expose `COUNT(*)`.
+ * A cursor-paginated list for `InfiniteScroll`, against an endpoint that
+ * takes `limit`, `cursor`, `sort`, `sortDir`, `filter[...]` and
+ * `includeArchived` and returns `{ data, hasMore, limit, nextCursor }`
+ * (standards 5.15). A cursor is only valid with the sort and filters that
+ * produced it, so a new query starts the list again from its first page.
  */
 const useInfiniteCursor = <T extends { id: number | string }>(
   options: UseInfiniteCursorOptions
@@ -51,19 +65,26 @@ const useInfiniteCursor = <T extends { id: number | string }>(
   const [queryString, setQueryString] = useState<string | null>(null);
   const lastQueryRef = useRef<string | null>(null);
 
-  const query = useInfiniteQuery<CursorPageResponse<T>, Error>({
-    queryKey: [`${queryKey}-infinite`, orgId ?? null, queryString],
+  // An array stem nests "infinite" as its own segment so prefix invalidations
+  // like `["projects", projectId]` still match.
+  const infiniteKey = Array.isArray(queryKey)
+    ? [...queryKey, "infinite", orgId ?? null, queryString]
+    : [`${queryKey}-infinite`, orgId ?? null, queryString];
+
+  const query = useInfiniteQuery<CursorPage<T>, Error>({
+    queryKey: infiniteKey,
     enabled: enabled && queryString !== null,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) =>
       last.hasMore && last.nextCursor ? last.nextCursor : undefined,
-    queryFn: async ({ pageParam }) => {
-      const params = new URLSearchParams(queryString ?? defaultQuery);
-      // Cursor mode never uses offset — strip it if a caller leaks one in.
-      params.delete("offset");
+    queryFn: async ({ pageParam, signal }) => {
+      const params = new URLSearchParams(
+        listParams(queryString ?? defaultQuery)
+      );
       if (pageParam) params.set("cursor", pageParam as string);
-      const res = await axiosInstance.get<CursorPageResponse<T>>(
-        `${endpoint}?${params.toString()}`
+      const res = await axiosInstance.get<CursorPage<T>>(
+        `${endpoint}?${params.toString()}`,
+        { signal }
       );
       return res.data;
     },
@@ -75,22 +96,18 @@ const useInfiniteCursor = <T extends { id: number | string }>(
   queryRef.current = query;
 
   const onQueryChange = useCallback((newQueryString: string) => {
-    const params = new URLSearchParams(newQueryString);
-    params.delete("offset");
-    const normalized = params.toString();
-
-    // Same filter/sort? InfiniteScroll is asking for the next page. The offset
-    // value it passes is meaningless for cursor mode — just trigger fetchNextPage.
-    if (normalized === lastQueryRef.current) {
-      const q = queryRef.current;
-      // cancelRefetch: false joins a request already in flight. The default
-      // cancels and resends it, and isFetchingNextPage can't stop that: it's
-      // read from a render, so two calls in one tick both see it false.
-      if (q.hasNextPage) q.fetchNextPage({ cancelRefetch: false });
-      return;
-    }
+    const normalized = new URLSearchParams(newQueryString).toString();
+    if (normalized === lastQueryRef.current) return;
     lastQueryRef.current = normalized;
     setQueryString(normalized);
+  }, []);
+
+  const loadMore = useCallback(() => {
+    const q = queryRef.current;
+    // cancelRefetch: false joins a request already in flight. The default
+    // cancels and resends it, and isFetchingNextPage can't stop that: it's
+    // read from a render, so two calls in one tick both see it false.
+    if (q.hasNextPage) void q.fetchNextPage({ cancelRefetch: false });
   }, []);
 
   // InfiniteScroll sends its menu's query from an effect, and a child's effects
@@ -100,40 +117,24 @@ const useInfiniteCursor = <T extends { id: number | string }>(
   }, [defaultQuery, onQueryChange]);
 
   const reload = useCallback(() => {
-    queryRef.current.refetch();
+    void queryRef.current.refetch();
   }, []);
 
-  const [allData, setAllData] = useState<T[]>([]);
+  const data = useMemo(() => uniqueRows(query.data?.pages ?? []), [query.data]);
 
-  useEffect(() => {
-    const pages = query.data?.pages ?? [];
-    const flat = pages.flatMap((p) => p.data);
-    // Dedup defensively — composite cursors on merged proxies can yield repeats.
-    const seen = new Set<string | number>();
-    const unique: T[] = [];
-    for (const item of flat) {
-      if (!seen.has(item.id)) {
-        seen.add(item.id);
-        unique.push(item);
-      }
-    }
-    setAllData(unique);
-  }, [query.data]);
-
-  const lastPage = query.data?.pages[query.data.pages.length - 1];
   // After a failure, stop offering pages: reload() retries.
-  const hasMore = query.isError
-    ? false
-    : (lastPage?.hasMore ?? query.hasNextPage ?? false);
+  const hasMore = query.isError ? false : query.hasNextPage;
 
   return {
-    data: allData,
+    data,
     hasMore,
     isLoading: query.isLoading || (enabled && queryString === null),
-    isReloading: query.isRefetching && allData.length > 0,
+    isLoadingMore: query.isFetchingNextPage,
+    isReloading:
+      query.isRefetching && !query.isFetchingNextPage && data.length > 0,
     error: query.error,
-    total: 0,
     onQueryChange,
+    loadMore,
     reload,
   };
 };

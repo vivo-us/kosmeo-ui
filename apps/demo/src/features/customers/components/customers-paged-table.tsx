@@ -41,9 +41,8 @@ export const CustomersPagedTable = () => {
 
       <Pagination
         page={customers.page}
-        pageCount={customers.pageCount}
+        hasNextPage={customers.hasNextPage}
         onPageChange={customers.setPage}
-        total={customers.total}
         pageSize={customers.pageSize}
         pageSizeOptions={[10, 25, 50]}
         onPageSizeChange={customers.setPageSize}

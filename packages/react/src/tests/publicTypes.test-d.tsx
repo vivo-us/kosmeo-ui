@@ -7,6 +7,7 @@ import type {
   usePaginated,
 } from "../index.js";
 import {
+  type CursorPage,
   type InfiniteScrollMenu,
   type Size,
   type TableColumn,
@@ -59,12 +60,25 @@ describe("list hooks", () => {
     expectTypeOf<Result["onQueryChange"]>().toEqualTypeOf<
       (queryString: string) => void
     >();
+    expectTypeOf<Result["loadMore"]>().toEqualTypeOf<() => void>();
+    expectTypeOf<Result["isLoadingMore"]>().toEqualTypeOf<boolean>();
   });
 
   it("usePaginated returns rows of the caller's type", () => {
     type Result = ReturnType<typeof usePaginated<Customer>>;
     expectTypeOf<Result>().toEqualTypeOf<UsePaginatedReturn<Customer>>();
     expectTypeOf<Result["data"]>().toEqualTypeOf<Customer[]>();
+    expectTypeOf<Result["hasNextPage"]>().toEqualTypeOf<boolean>();
+    expectTypeOf<Result["hasPreviousPage"]>().toEqualTypeOf<boolean>();
+  });
+
+  it("CursorPage is the standard's list response", () => {
+    expectTypeOf<CursorPage<Customer>>().toEqualTypeOf<{
+      data: Customer[];
+      hasMore: boolean;
+      limit: number;
+      nextCursor: string | null;
+    }>();
   });
 });
 

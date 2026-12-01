@@ -11,27 +11,18 @@ interface GenerateQueryStringParams {
   limitOptions: InfiniteScrollMenuLimitOption[];
   sortBy: InfiniteScrollMenuSortDataKey[];
   sortDirection: SortDirection;
-  dataLength: number;
-  isNextPage?: boolean;
 }
 
 const generateQueryString = (params: GenerateQueryStringParams): string => {
-  const {
-    filters,
-    limitOptions,
-    sortBy,
-    sortDirection,
-    dataLength,
-    isNextPage = false,
-  } = params;
+  const { filters, limitOptions, sortBy, sortDirection } = params;
 
   const defaultLimit = 10;
   const limit = limitOptions.find((opt) => opt.selected)?.value || defaultLimit;
-  const offset = isNextPage ? dataLength : 0;
 
+  // The first page's query. The cursor hooks add `cursor` for the pages after
+  // it (standards 5.15: no offsets).
   const queryParams = new URLSearchParams();
   queryParams.set("limit", String(limit));
-  queryParams.set("offset", String(offset));
 
   // Sort params
   const selectedSort = sortBy.find((s) => s.selected);

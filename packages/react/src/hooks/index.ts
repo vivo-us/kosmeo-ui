@@ -1,9 +1,8 @@
-export { default as useInfiniteArchivableCursor } from "./useInfiniteArchivableCursor.js";
 export {
-  default as useInfinite,
+  default as useInfiniteCursor,
   type UseInfiniteReturn,
-} from "./useInfinite.js";
-export { default as useInfiniteCursor } from "./useInfiniteCursor.js";
+} from "./useInfiniteCursor.js";
+export type { CursorPage, ListParams } from "./listParams.js";
 export {
   default as usePaginated,
   type UsePaginatedReturn,

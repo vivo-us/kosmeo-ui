@@ -1,10 +1,8 @@
-import useInfiniteArchivableCursor from "../../../../hooks/useInfiniteArchivableCursor.js";
 import InfiniteScroll from "../../../../components/data-display/infiniteScroll/index.js";
 import { api, createWrapper, serve } from "../../../support/queryWrapper.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import useInfiniteCursor from "../../../../hooks/useInfiniteCursor.js";
 import { act, render, screen, within } from "@testing-library/react";
-import useInfinite from "../../../../hooks/useInfinite.js";
 import { userEvent } from "@testing-library/user-event";
 import type { AxiosInstance } from "axios";
 import type { Mock } from "vitest";
@@ -27,6 +25,7 @@ const columns: TableColumn<Person>[] = [{ title: "Name", dataKey: "name" }];
 
 const setup = (props: Partial<Props> = {}) => {
   const onQueryChange = vi.fn();
+  const onLoadMore = vi.fn();
   const onReload = vi.fn();
   const allProps: Props = {
     menu: { title: "People" },
@@ -34,6 +33,7 @@ const setup = (props: Partial<Props> = {}) => {
     hasMore: true,
     isLoading: false,
     onQueryChange,
+    onLoadMore,
     onReload,
     columns,
     // The Apply flow these tests were written for; immediate mode is below.
@@ -43,7 +43,7 @@ const setup = (props: Partial<Props> = {}) => {
   const view = render(<InfiniteScroll<Person> {...allProps} />);
   const rerender = (next: Partial<Props>) =>
     view.rerender(<InfiniteScroll<Person> {...allProps} {...next} />);
-  return { onQueryChange, onReload, rerender };
+  return { onQueryChange, onLoadMore, onReload, rerender };
 };
 
 /** A menu with these filters, built once so re-renders keep its identity. */
@@ -200,7 +200,7 @@ describe("InfiniteScroll", () => {
     it("reports the first page at the default limit on mount", () => {
       const { onQueryChange } = setup();
 
-      expect(onQueryChange).toHaveBeenLastCalledWith("limit=25&offset=0");
+      expect(onQueryChange).toHaveBeenLastCalledWith("limit=25");
     });
 
     it("reports the menu's limit and sort on mount", () => {
@@ -222,7 +222,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "40",
-        offset: "0",
         sort: "name",
         sortDir: "asc",
       });
@@ -233,7 +232,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[status]": "2",
         "filter[price_gte]": "5",
       });
@@ -251,7 +249,7 @@ describe("InfiniteScroll", () => {
 
       rerender({ reloadData: true });
 
-      expect(onQueryChange).toHaveBeenCalledWith("limit=25&offset=0");
+      expect(onQueryChange).toHaveBeenCalledWith("limit=25");
     });
 
     it("applies a new menu's filters", () => {
@@ -261,7 +259,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[status]": "3",
       });
     });
@@ -300,7 +297,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         sort: "name",
         sortDir: "asc",
       });
@@ -346,16 +342,6 @@ describe("InfiniteScroll", () => {
 
     it.each([
       [
-        "useInfinite",
-        () => ({ data: [{ id: 1, name: "Ada" }], total: 1, hasMore: false }),
-        (axios: AxiosInstance) =>
-          useInfinite<Person>({
-            axiosInstance: axios,
-            endpoint: "/people",
-            queryKey: "people",
-          }),
-      ],
-      [
         "useInfiniteCursor",
         () => ({
           data: [{ id: 1, name: "Ada" }],
@@ -365,21 +351,6 @@ describe("InfiniteScroll", () => {
         }),
         (axios: AxiosInstance) =>
           useInfiniteCursor<Person>({
-            axiosInstance: axios,
-            endpoint: "/people",
-            queryKey: "people",
-          }),
-      ],
-      [
-        "useInfiniteArchivableCursor",
-        () => ({
-          data: [{ id: 1, name: "Ada" }],
-          hasMore: false,
-          limit: 25,
-          nextCursor: null,
-        }),
-        (axios: AxiosInstance) =>
-          useInfiniteArchivableCursor<Person>({
             axiosInstance: axios,
             endpoint: "/people",
             queryKey: "people",
@@ -400,6 +371,7 @@ describe("InfiniteScroll", () => {
               hasMore={list.hasMore}
               isLoading={list.isLoading}
               onQueryChange={list.onQueryChange}
+              onLoadMore={list.loadMore}
               onReload={list.reload}
             />
           );
@@ -442,6 +414,7 @@ describe("InfiniteScroll", () => {
             hasMore={list.hasMore}
             isLoading={list.isLoading}
             onQueryChange={list.onQueryChange}
+            onLoadMore={list.loadMore}
             onReload={() => list.reload()}
           />
         );
@@ -460,13 +433,13 @@ describe("InfiniteScroll", () => {
   });
 
   describe("next page button", () => {
-    it("reports the page after the loaded rows", async () => {
+    it("asks for the next page", async () => {
       const user = userEvent.setup();
-      const { onQueryChange } = setup();
+      const { onLoadMore } = setup();
 
       await user.click(button("Fetch Next Page"));
 
-      expect(onQueryChange).toHaveBeenLastCalledWith("limit=25&offset=3");
+      expect(onLoadMore).toHaveBeenCalledOnce();
     });
 
     it("is disabled and says so when there are no more pages", () => {
@@ -475,8 +448,11 @@ describe("InfiniteScroll", () => {
       expect(button("No More Pages")).toBeDisabled();
     });
 
-    it("is disabled while the next page loads", () => {
-      setup({ isLoading: true });
+    it.each<[string, Partial<Props>]>([
+      ["the first page", { isLoading: true }],
+      ["the next page", { isLoadingMore: true }],
+    ])("is disabled while %s loads", (_name, props) => {
+      setup(props);
 
       expect(button("Loading...")).toBeDisabled();
     });
@@ -502,76 +478,72 @@ describe("InfiniteScroll", () => {
     // Loads more within 50px of the bottom: with 1000px of content in a
     // 400px box, from a scrollTop of 550.
     it("reports the next page when scrolled to 50px from the bottom", () => {
-      const { onQueryChange } = setup();
+      const { onLoadMore } = setup();
       placeScroll(region(), {
         scrollHeight: 1000,
         clientHeight: 400,
         scrollTop: 550,
       });
-      onQueryChange.mockClear();
 
       scroll(region());
 
-      expect(onQueryChange).toHaveBeenCalledWith("limit=25&offset=3");
+      expect(onLoadMore).toHaveBeenCalledOnce();
     });
 
     it("does not load more at 51px from the bottom", () => {
-      const { onQueryChange } = setup();
+      const { onLoadMore } = setup();
       placeScroll(region(), {
         scrollHeight: 1000,
         clientHeight: 400,
         scrollTop: 549,
       });
-      onQueryChange.mockClear();
 
       scroll(region());
 
-      expect(onQueryChange).not.toHaveBeenCalled();
+      expect(onLoadMore).not.toHaveBeenCalled();
     });
 
     it("loads more when the content overflows its box by a pixel", () => {
-      const { onQueryChange } = setup();
+      const { onLoadMore } = setup();
       placeScroll(region(), {
         scrollHeight: 401,
         clientHeight: 400,
         scrollTop: 0,
       });
-      onQueryChange.mockClear();
 
       scroll(region());
 
-      expect(onQueryChange).toHaveBeenCalledWith("limit=25&offset=3");
+      expect(onLoadMore).toHaveBeenCalledOnce();
     });
 
     it("does not load more when the content fits its box", () => {
-      const { onQueryChange } = setup();
+      const { onLoadMore } = setup();
       placeScroll(region(), {
         scrollHeight: 400,
         clientHeight: 400,
         scrollTop: 0,
       });
-      onQueryChange.mockClear();
 
       scroll(region());
 
-      expect(onQueryChange).not.toHaveBeenCalled();
+      expect(onLoadMore).not.toHaveBeenCalled();
     });
 
     it.each<[string, Partial<Props>]>([
       ["there are no more pages", { hasMore: false }],
-      ["a page is loading", { isLoading: true }],
+      ["the first page is loading", { isLoading: true }],
+      ["the next page is loading", { isLoadingMore: true }],
     ])("does not load more when %s", (_name, props) => {
-      const { onQueryChange } = setup(props);
+      const { onLoadMore } = setup(props);
       placeScroll(region(), {
         scrollHeight: 1000,
         clientHeight: 400,
         scrollTop: 600,
       });
-      onQueryChange.mockClear();
 
       scroll(region());
 
-      expect(onQueryChange).not.toHaveBeenCalled();
+      expect(onLoadMore).not.toHaveBeenCalled();
     });
   });
 
@@ -595,7 +567,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         sort: "createdAt",
         sortDir: "desc",
       });
@@ -638,7 +609,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         sort: "name",
         sortDir: "desc",
       });
@@ -652,7 +622,7 @@ describe("InfiniteScroll", () => {
 
       await user.click(apply());
 
-      expect(lastQuery(onQueryChange)).toEqual({ limit: "25", offset: "0" });
+      expect(lastQuery(onQueryChange)).toEqual({ limit: "25" });
     });
 
     it("reports a picked direction on Apply", async () => {
@@ -665,7 +635,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         sort: "createdAt",
         sortDir: "asc",
       });
@@ -687,7 +656,7 @@ describe("InfiniteScroll", () => {
 
       await user.click(apply());
 
-      expect(onQueryChange).toHaveBeenLastCalledWith("limit=50&offset=0");
+      expect(onQueryChange).toHaveBeenLastCalledWith("limit=50");
     });
 
     it("keeps the size when the selected one is picked again", async () => {
@@ -721,7 +690,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[name]": "ann",
         "filter[name_op]": "contains",
       });
@@ -738,7 +706,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[name]": "ann",
         "filter[name_op]": "contains",
       });
@@ -751,7 +718,7 @@ describe("InfiniteScroll", () => {
 
       await user.click(apply());
 
-      expect(lastQuery(onQueryChange)).toEqual({ limit: "25", offset: "0" });
+      expect(lastQuery(onQueryChange)).toEqual({ limit: "25" });
     });
 
     it("gets no tag, as its box shows the value", () => {
@@ -774,7 +741,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[status]": "1",
       });
     });
@@ -789,7 +755,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[status]": "2",
       });
     });
@@ -804,7 +769,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[status]": "3",
         "filter[status_op]": "in",
       });
@@ -820,7 +784,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[status]": "1,3",
         "filter[status_op]": "in",
       });
@@ -834,7 +797,7 @@ describe("InfiniteScroll", () => {
 
       await user.click(apply());
 
-      expect(lastQuery(onQueryChange)).toEqual({ limit: "25", offset: "0" });
+      expect(lastQuery(onQueryChange)).toEqual({ limit: "25" });
     });
 
     it("hides options that do not match the option search", async () => {
@@ -880,7 +843,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         ...expected,
       });
     });
@@ -895,7 +857,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[price_gte]": "0",
       });
     });
@@ -908,7 +869,7 @@ describe("InfiniteScroll", () => {
 
       await user.click(apply());
 
-      expect(lastQuery(onQueryChange)).toEqual({ limit: "25", offset: "0" });
+      expect(lastQuery(onQueryChange)).toEqual({ limit: "25" });
     });
 
     it("drops a cleared date bound on Apply", async () => {
@@ -921,7 +882,7 @@ describe("InfiniteScroll", () => {
 
       await user.click(apply());
 
-      expect(lastQuery(onQueryChange)).toEqual({ limit: "25", offset: "0" });
+      expect(lastQuery(onQueryChange)).toEqual({ limit: "25" });
     });
 
     it("reports a date as the picked calendar day", async () => {
@@ -934,7 +895,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[createdAt_gte]": "2024-01-05",
       });
     });
@@ -952,7 +912,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[createdAt_gte]": new Date(2024, 0, 5, 13, 30).toISOString(),
       });
     });
@@ -969,7 +928,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[code_gte]": "m",
       });
     });
@@ -1002,7 +960,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[sku]": "a1,b2",
         "filter[sku_op]": "in",
       });
@@ -1018,7 +975,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[sku]": "a1",
         "filter[sku_op]": "in",
       });
@@ -1083,7 +1039,7 @@ describe("InfiniteScroll", () => {
 
       await user.click(button("Remove"));
 
-      expect(lastQuery(onQueryChange)).toEqual({ limit: "25", offset: "0" });
+      expect(lastQuery(onQueryChange)).toEqual({ limit: "25" });
     });
 
     it.each<[string, InfiniteScrollMenuFilter, string]>([
@@ -1153,7 +1109,7 @@ describe("InfiniteScroll", () => {
 
       await user.click(button("Remove"));
 
-      expect(lastQuery(onQueryChange)).toEqual({ limit: "25", offset: "0" });
+      expect(lastQuery(onQueryChange)).toEqual({ limit: "25" });
     });
 
     it.each([
@@ -1171,7 +1127,7 @@ describe("InfiniteScroll", () => {
 
       await user.click(button("Remove"));
 
-      expect(lastQuery(onQueryChange)).toEqual({ limit: "25", offset: "0" });
+      expect(lastQuery(onQueryChange)).toEqual({ limit: "25" });
     });
   });
 
@@ -1266,7 +1222,7 @@ describe("InfiniteScroll", () => {
 
       await user.click(button("Reset"));
 
-      expect(lastQuery(onQueryChange)).toEqual({ limit: "25", offset: "0" });
+      expect(lastQuery(onQueryChange)).toEqual({ limit: "25" });
     });
 
     it("stays enabled while applied filters are active, with nothing pending", async () => {
@@ -1564,7 +1520,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[status]": "1",
       });
     });
@@ -1613,7 +1568,7 @@ describe("InfiniteScroll", () => {
 
       await wait(1000);
 
-      expect(lastQuery(onQueryChange)).toEqual({ limit: "25", offset: "0" });
+      expect(lastQuery(onQueryChange)).toEqual({ limit: "25" });
     });
 
     it("applies both range bounds from the menu's Apply button", async () => {
@@ -1628,7 +1583,6 @@ describe("InfiniteScroll", () => {
 
       expect(lastQuery(onQueryChange)).toEqual({
         limit: "25",
-        offset: "0",
         "filter[price_gte]": "5",
         "filter[price_lte]": "9",
       });

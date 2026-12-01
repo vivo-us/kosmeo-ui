@@ -7,7 +7,7 @@ const QUERY_KEY = "customers";
 /** The key prefix usePaginated caches every page under. */
 export const customersPagedQueryKey = [`${QUERY_KEY}-paged`];
 
-// One page at a time from the same endpoint InfiniteScroll uses, by offset.
+// One page at a time from the same endpoint InfiniteScroll uses, by cursor.
 // `filters` are the `filter[...]` params TableFilters reports; changing them
 // returns to page 1.
 export const useCustomersPage = (filters: Record<string, string>) =>
