@@ -4,9 +4,9 @@ import { useEditor, EditorContent, useEditorState } from "@tiptap/react";
 import MandatoryAsterisk from "../../forms/requiredAsterisk/index.js";
 import IconButton from "../../buttons/iconButton/index.js";
 import Tooltip from "../../feedback/tooltip/index.js";
+import type { PropsWithSize } from "../../types.js";
 import { useState, useEffect, useId } from "react";
 import { Placeholder } from "@tiptap/extensions";
-import { PropsWithSize } from "../../types.js";
 import StarterKit from "@tiptap/starter-kit";
 import "./styles.css";
 import {

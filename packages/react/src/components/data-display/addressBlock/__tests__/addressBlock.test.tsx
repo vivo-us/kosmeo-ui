@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
-import AddressBlock, { AddressBlockAddress } from "../index.js";
+import type { AddressBlockAddress } from "../index.js";
 import { describe, expect, it } from "vitest";
+import AddressBlock from "../index.js";
 
 const full: AddressBlockAddress = {
   name: "Ada Lovelace",

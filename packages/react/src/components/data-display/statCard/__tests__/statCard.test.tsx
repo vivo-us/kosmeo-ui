@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import StatCard, { StatCardProps } from "../index.js";
 import { describe, expect, it, vi } from "vitest";
+import type { StatCardProps } from "../index.js";
+import StatCard from "../index.js";
 
 const icon = <span>★</span>;
 

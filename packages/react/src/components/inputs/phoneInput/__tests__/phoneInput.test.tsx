@@ -1,8 +1,8 @@
 import { hydrate, serverRender } from "../../__tests__/hydration.js";
 import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import type { CountryCode } from "libphonenumber-js";
 import { describe, expect, it, vi } from "vitest";
-import { CountryCode } from "libphonenumber-js";
 import PhoneInput from "../index.js";
 import { useState } from "react";
 

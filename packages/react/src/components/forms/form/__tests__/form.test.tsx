@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import Input from "../../../inputs/input/index.js";
 import { describe, expect, it, vi } from "vitest";
-import { ReactNode, useState } from "react";
+import type { ReactNode } from "react";
+import { useState } from "react";
 import Form from "../index.js";
 
 const Field = (props: {

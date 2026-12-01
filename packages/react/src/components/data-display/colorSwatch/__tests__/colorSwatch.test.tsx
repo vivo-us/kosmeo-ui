@@ -1,6 +1,7 @@
-import ColorSwatch, { ColorSwatchProps } from "../index.js";
 import { render, screen } from "@testing-library/react";
+import type { ColorSwatchProps } from "../index.js";
 import { describe, expect, it } from "vitest";
+import ColorSwatch from "../index.js";
 
 describe("ColorSwatch", () => {
   it("is an image named by its title", () => {

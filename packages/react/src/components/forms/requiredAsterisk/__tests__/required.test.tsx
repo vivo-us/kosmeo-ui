@@ -7,7 +7,7 @@ import { render, screen } from "@testing-library/react";
 import Select from "../../../inputs/select/index.js";
 import Input from "../../../inputs/input/index.js";
 import { describe, expect, it } from "vitest";
-import { ReactElement } from "react";
+import type { ReactElement } from "react";
 
 const options = [
   { value: "a", label: "A" },

@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { ReactNode, useState } from "react";
 import SearchSelect from "../index.js";
+import type { ReactNode } from "react";
+import { useState } from "react";
 
 type Fruit = { id: string; name: string };
 

@@ -1,8 +1,10 @@
-import { Mock, MockInstance, onTestFinished, vi } from "vitest";
-import { hydrateRoot, Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
+import type { Mock, MockInstance } from "vitest";
+import { hydrateRoot } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import { act } from "@testing-library/react";
-import { ReactElement } from "react";
+import { onTestFinished, vi } from "vitest";
+import type { ReactElement } from "react";
 
 const roots = new WeakMap<HTMLElement, Root>();
 

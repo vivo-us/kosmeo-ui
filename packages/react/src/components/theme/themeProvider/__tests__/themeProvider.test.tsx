@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import ThemeProvider, { ThemeTokens } from "../index.js";
 import { render, screen } from "@testing-library/react";
+import type { ThemeTokens } from "../index.js";
 import { themeTokenNames } from "../tokens.js";
+import ThemeProvider from "../index.js";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 

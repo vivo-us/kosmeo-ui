@@ -9,3 +9,5 @@ node_modules/
 .nx/workspace-data
 # Other sessions' git worktrees
 .claude/worktrees/
+.readme-examples/
+coverage/

@@ -1,11 +1,12 @@
 "use client";
 
 import { faEye, faEyeSlash, faXmark } from "@fortawesome/free-solid-svg-icons";
-import { ReactNode, useCallback, useId, useRef, useState } from "react";
 import DropdownArrowButton from "../dropdownArrowButton/index.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useCallback, useId, useRef, useState } from "react";
 import FieldShell from "../../forms/fieldShell/index.js";
-import { PropsWithSize } from "../../types.js";
+import type { PropsWithSize } from "../../types.js";
+import type { ReactNode } from "react";
 import "./styles.css";
 
 interface InputProps extends PropsWithSize {

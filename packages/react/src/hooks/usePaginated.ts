@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { AxiosInstance } from "axios";
+import type { AxiosInstance } from "axios";
 
 interface OffsetPageResponse<T> {
   data: T[];

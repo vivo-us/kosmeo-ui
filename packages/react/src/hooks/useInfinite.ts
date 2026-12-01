@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AxiosInstance } from "axios";
+import type { AxiosInstance } from "axios";
 
 interface InfiniteResponse<T> {
   data: T[];

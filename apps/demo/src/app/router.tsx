@@ -1,4 +1,5 @@
-import { QueryClient, useQueryClient } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { paths } from "@/config/paths";
@@ -12,6 +13,8 @@ import {
 // is the component, and `clientLoader` gets the QueryClient to prefetch with.
 const convert =
   (queryClient: QueryClient) =>
+  // Each route module exports its own loader and component types, which no one
+  // parameter type covers.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (m: any) => {
     const { clientLoader, default: Component, ...rest } = m;

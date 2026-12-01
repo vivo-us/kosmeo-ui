@@ -1,6 +1,6 @@
 "use client";
 
-import { InfiniteScrollMenuGeneratedFilter } from "../types.js";
+import type { InfiniteScrollMenuGeneratedFilter } from "../types.js";
 import { hasRangeValue } from "../utils/hasPendingChanges.js";
 import SelectFilterTag from "./selectFilterTag.js";
 import RangeFilterTag from "./rangeFilterTag.js";

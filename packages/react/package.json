@@ -42,6 +42,9 @@
   "publishConfig": {
     "access": "public"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc && node scripts/copy-css.js",
     "check": "tsc --noEmit && tsc -p tsconfig.spec.json",

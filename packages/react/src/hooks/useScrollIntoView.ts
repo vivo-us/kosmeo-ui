@@ -1,6 +1,7 @@
 "use client";
 
-import { RefObject, useEffect } from "react";
+import type { RefObject } from "react";
+import { useEffect } from "react";
 
 /**
  * Scrolls the element at `refs.current[index]` into view whenever `index`

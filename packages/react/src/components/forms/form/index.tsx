@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, FormEvent, ReactNode } from "react";
 import FormError from "../formActions/formError.js";
+import type { FormEvent, ReactNode } from "react";
+import { useState } from "react";
 import "./styles.css";
 
 export interface FormProps {

@@ -9,28 +9,29 @@ concurrency:
   group: version-bump-create
   cancel-in-progress: false
 
-# GITHUB_TOKEN, not a PAT. The PR it opens triggers no workflows, so the last
-# step starts the PR's required checks itself.
-permissions:
-  contents: write
-  pull-requests: write
-  # Starts CI and the version-plan check on the bump branch.
-  actions: write
-
 jobs:
   create-pr:
     if: >
       github.event.pull_request.merged == true &&
       !contains(github.event.pull_request.labels.*.name, 'automated-version-bump')
     runs-on: ubuntu-latest
+    # The built-in token pushes the bump branch and opens its PR. A PR it opens
+    # triggers no workflows, so the last step starts the PR's required checks
+    # itself. It is not left in .git/config: only the push step and the gh
+    # steps see it.
+    permissions:
+      contents: write
+      pull-requests: write
+      # Starts CI and the version-plan check on the bump branch.
+      actions: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: master
           fetch-depth: 0
           fetch-tags: true
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Check for version plans
         id: check-plans
@@ -48,7 +49,7 @@ jobs:
         if: steps.check-plans.outputs.has_plans == 'true'
         id: check-pr
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           PR_NUMBER=$(gh pr list --base master --head release/version-bump --json number -q '.[0].number' 2>/dev/null || echo "")
           if [ -n "$PR_NUMBER" ]; then
@@ -58,14 +59,16 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: steps.check-plans.outputs.has_plans == 'true'
         with:
-          node-version: 22
+          node-version-file: .nvmrc
 
+      # Nx release needs no install scripts, and skipping them keeps
+      # dependency code from running in a job that holds a write token.
       - name: Install dependencies
         if: steps.check-plans.outputs.has_plans == 'true'
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Configure git
         if: steps.check-plans.outputs.has_plans == 'true'
@@ -88,6 +91,8 @@ jobs:
       - name: Commit and push version changes
         if: steps.check-plans.outputs.has_plans == 'true'
         id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           rm -f .nx/version-plans/*.md
           git add packages/*/package.json packages/*/CHANGELOG.md package-lock.json .nx/version-plans/
@@ -97,20 +102,22 @@ jobs:
             echo "has_changes=false" >> $GITHUB_OUTPUT
           else
             git commit -m "chore(release): bump versions"
-            git push --force-with-lease origin release/version-bump
+            AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" \
+              push --force-with-lease origin release/version-bump
             echo "has_changes=true" >> $GITHUB_OUTPUT
           fi
 
       - name: Create PR if needed
         if: steps.check-plans.outputs.has_plans == 'true' && steps.commit.outputs.has_changes == 'true' && steps.check-pr.outputs.exists != 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh pr create \
             --base master \
             --head release/version-bump \
             --title "chore(release): bump versions" \
-            --body "Automated version bump based on conventional commits." \
+            --body "Automated version bump from the merged version plans." \
             --label "automated-version-bump"
           echo "Created version bump PR"
 
@@ -119,7 +126,7 @@ jobs:
       - name: Run required checks on the bump branch
         if: steps.check-plans.outputs.has_plans == 'true' && steps.commit.outputs.has_changes == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh workflow run ci.yml --ref release/version-bump
           gh workflow run version-plan-check.yml --ref release/version-bump

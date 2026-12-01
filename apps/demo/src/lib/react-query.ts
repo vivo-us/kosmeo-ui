@@ -8,6 +8,8 @@ export const queryConfig = {
   },
 } satisfies DefaultOptions;
 
+// A constraint every query function must satisfy: `unknown[]` parameters would
+// reject functions that take specific arguments.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyFn = (...args: any[]) => any;
 

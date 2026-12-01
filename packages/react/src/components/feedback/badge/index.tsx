@@ -1,7 +1,7 @@
 "use client";
 
+import type { PropsWithSize, PropsWithVariant } from "../../types.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { PropsWithSize, PropsWithVariant } from "../../types.js";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { getContrastTextColor } from "./utils.js";
 import "./styles.css";

@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import Tabs, { TabItem } from "../index.js";
+import type { TabItem } from "../index.js";
+import Tabs from "../index.js";
 
 const tabs: TabItem[] = [
   { key: "one", label: "One", content: "First panel" },

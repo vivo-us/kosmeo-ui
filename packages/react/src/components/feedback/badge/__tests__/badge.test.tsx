@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import Badge, { BadgeProps } from "../index.js";
+import type { BadgeProps } from "../index.js";
+import Badge from "../index.js";
 
 describe("Badge", () => {
   it("renders plain text, not a button, without onClick", () => {

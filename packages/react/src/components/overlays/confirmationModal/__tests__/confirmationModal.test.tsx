@@ -1,7 +1,8 @@
-import ConfirmationModal, { ConfirmationModalProps } from "../index.js";
+import type { ConfirmationModalProps } from "../index.js";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import ConfirmationModal from "../index.js";
 
 const props = (
   overrides: Partial<ConfirmationModalProps> = {}

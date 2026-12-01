@@ -1,6 +1,6 @@
 import generateQueryString from "../generateQueryString.js";
 import { describe, expect, it } from "vitest";
-import {
+import type {
   GeneratedListFilter,
   GeneratedRangeFilter,
   GeneratedSearchFilter,

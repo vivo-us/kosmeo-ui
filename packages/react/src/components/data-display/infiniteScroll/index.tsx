@@ -10,21 +10,15 @@ import Header from "./header/index.js";
 import Table from "./table/index.js";
 import Tags from "./tags/index.js";
 import "./styles.css";
-import {
+import type { ReactNode } from "react";
+import type {
   TableColumn,
   InfiniteScrollMenu,
   InfiniteScrollMenuGeneratedFilter,
   InfiniteScrollMenuLimitOption,
   TableRow,
 } from "./types.js";
-import {
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const DEFAULT_LIMIT_OPTIONS: InfiniteScrollMenuLimitOption[] = [
   { value: 25, selected: true },

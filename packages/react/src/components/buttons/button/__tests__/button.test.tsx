@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import Button, { ButtonProps } from "../index.js";
+import type { ButtonProps } from "../index.js";
 import { createRef } from "react";
+import Button from "../index.js";
 
 describe("Button", () => {
   it("defaults to type=button", () => {

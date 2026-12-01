@@ -2,14 +2,13 @@
 
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { PropsWithSize } from "../../types.js";
+import type { PropsWithSize } from "../../types.js";
 import "./styles.css";
 
 interface DropdownArrowButtonProps extends PropsWithSize {
   isOpen: boolean;
   disabled?: boolean;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onClick?: (e: React.MouseEvent<any>) => void;
+  onClick?: React.MouseEventHandler<HTMLElement>;
 }
 
 const DropdownArrowButton = ({

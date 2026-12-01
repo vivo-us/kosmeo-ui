@@ -6,7 +6,7 @@ import Dropdown from "../../../inputs/dropdown/index.js";
 import Button from "../../../buttons/button/index.js";
 import Input from "../../../inputs/input/index.js";
 import "./styles.css";
-import {
+import type {
   GeneratedListFilter,
   InfiniteScrollMenuGeneratedFilter,
 } from "../types.js";

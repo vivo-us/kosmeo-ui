@@ -1,6 +1,7 @@
 "use client";
 
-import { RefObject, useEffect } from "react";
+import type { RefObject } from "react";
+import { useEffect } from "react";
 
 /**
  * Calls `onOutside` when a mousedown event lands outside every passed-in ref.

@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import Breadcrumbs, { Breadcrumb } from "../index.js";
+import type { Breadcrumb } from "../index.js";
 import { expect, it, vi } from "vitest";
+import Breadcrumbs from "../index.js";
 
 const items: Breadcrumb[] = [
   { label: "Home", path: "/" },

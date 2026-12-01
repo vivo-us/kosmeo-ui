@@ -35,7 +35,7 @@ After a PR with version plans merges, CI opens (or updates) a `release/version-b
 applies them: new versions in each `package.json` and a `CHANGELOG.md` per package. Merging that
 PR runs `publish.yml`, which publishes every version npm doesn't have yet, with provenance through
 npm trusted publishing, and tags it `<package>@<version>`. The same workflow can be started by hand
-(Actions → Publish to npm → Run workflow) to retry a release that failed part-way.
+(Actions → Publish → Run workflow) to retry a release that failed part-way.
 
 ## Logos
 

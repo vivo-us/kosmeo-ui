@@ -2,7 +2,7 @@
 
 import Spinner from "../../feedback/spinner/index.js";
 import Centered from "../centered/index.js";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import "./styles.css";
 
 export type PageGap = "none" | "sm" | "md";

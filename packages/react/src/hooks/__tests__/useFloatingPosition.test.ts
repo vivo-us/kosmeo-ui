@@ -1,5 +1,6 @@
-import useFloatingPosition, { FloatingSide } from "../useFloatingPosition.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { FloatingSide } from "../useFloatingPosition.js";
+import useFloatingPosition from "../useFloatingPosition.js";
 import { act, renderHook } from "@testing-library/react";
 
 const rect = (left: number, top: number, width: number, height: number) =>

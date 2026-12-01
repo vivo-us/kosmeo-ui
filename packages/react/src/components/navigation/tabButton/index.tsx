@@ -1,6 +1,6 @@
 "use client";
 
-import { PropsWithSize, PropsWithVariant } from "../../types.js";
+import type { PropsWithSize, PropsWithVariant } from "../../types.js";
 import "./styles.css";
 
 interface TabButtonProps extends PropsWithSize, PropsWithVariant {

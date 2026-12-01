@@ -1,10 +1,11 @@
 "use client";
 
-import { ReactNode, SetStateAction, useCallback, useId, useState } from "react";
+import type { InfiniteScrollMenuGeneratedFilter } from "../types.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { InfiniteScrollMenuGeneratedFilter } from "../types.js";
 import { filterParams } from "../utils/generateQueryString.js";
 import { faFilter } from "@fortawesome/free-solid-svg-icons";
+import type { ReactNode, SetStateAction } from "react";
+import { useCallback, useId, useState } from "react";
 import SelectFilter from "./selectFilter.js";
 import SearchFilter from "./searchFilter.js";
 import RangeFilter from "./rangeFilter.js";

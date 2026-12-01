@@ -5,7 +5,7 @@ import {
   hasPendingChanges,
   hasTypedFilterChanges,
 } from "../hasPendingChanges.js";
-import {
+import type {
   GeneratedListFilter,
   GeneratedRangeFilter,
   GeneratedSearchFilter,

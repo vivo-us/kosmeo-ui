@@ -1,7 +1,8 @@
 "use client";
 
-import { ChangeEvent, useId } from "react";
+import type { ChangeEvent } from "react";
 import Input from "../input/index.js";
+import { useId } from "react";
 import "./styles.css";
 
 export interface ColorPickerProps {

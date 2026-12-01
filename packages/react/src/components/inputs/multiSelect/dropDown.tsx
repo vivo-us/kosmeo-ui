@@ -3,7 +3,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import IconButton from "../../buttons/iconButton/index.js";
 import Tooltip from "../../feedback/tooltip/index.js";
-import { PropsWithSize } from "../../types.js";
+import type { PropsWithSize } from "../../types.js";
 import Input from "../input/index.js";
 import { itemKeys } from "./utils.js";
 import {

@@ -2,13 +2,9 @@ import { Link, MemoryRouter, Route, Routes } from "react-router";
 import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { ReactNode } from "react";
-import Table, {
-  TableCellButton,
-  TableCellLink,
-  TableColumn,
-  TableProps,
-} from "../index.js";
+import type { ReactNode } from "react";
+import type { TableColumn, TableProps } from "../index.js";
+import Table, { TableCellButton, TableCellLink } from "../index.js";
 
 interface Person {
   name: string;

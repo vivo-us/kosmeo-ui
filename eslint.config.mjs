@@ -20,6 +20,9 @@ export default tseslint.config(
     ignores: [
       "**/dist/",
       "**/node_modules/",
+      "**/coverage/",
+      ".nx/",
+      ".readme-examples/",
       "apps/demo/public/mockServiceWorker.js",
     ],
   },
@@ -38,6 +41,11 @@ export default tseslint.config(
         { allowInterfaces: "always" },
       ],
       "@typescript-eslint/no-namespace": "off",
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { prefer: "type-imports", fixStyle: "separate-type-imports" },
+      ],
+      "@typescript-eslint/no-explicit-any": "error",
     },
   },
   // The demo app follows bulletproof-react's architecture rules.

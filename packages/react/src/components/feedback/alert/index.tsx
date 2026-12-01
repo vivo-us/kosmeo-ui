@@ -1,7 +1,7 @@
 "use client";
 
+import type { PropsWithSize, PropsWithVariant } from "../../types.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { PropsWithSize, PropsWithVariant } from "../../types.js";
 import Button from "../../buttons/button/index.js";
 import "./styles.css";
 import {

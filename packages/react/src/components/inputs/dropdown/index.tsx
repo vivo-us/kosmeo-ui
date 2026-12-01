@@ -1,17 +1,15 @@
 "use client";
 
+import type { PropsWithSize, PropsWithVariant } from "../../types.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { PropsWithSize, PropsWithVariant } from "../../types.js";
 import useOutsideClick from "../../../hooks/useOutsideClick.js";
 import IconButton from "../../buttons/iconButton/index.js";
-import { ReactNode, useRef, useState } from "react";
 import Button from "../../buttons/button/index.js";
+import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import "./styles.css";
-import {
-  faCaretDown,
-  faCaretUp,
-  IconDefinition,
-} from "@fortawesome/free-solid-svg-icons";
+import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import { faCaretDown, faCaretUp } from "@fortawesome/free-solid-svg-icons";
 
 export interface DropdownProps extends PropsWithSize, PropsWithVariant {
   children: ReactNode;

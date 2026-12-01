@@ -6,10 +6,10 @@ import FileUpload from "../fileUpload/index.js";
 import { describe, expect, it } from "vitest";
 import TextArea from "../textArea/index.js";
 import Checkbox from "../checkbox/index.js";
+import type { ReactElement } from "react";
 import Select from "../select/index.js";
 import Switch from "../switch/index.js";
 import Input from "../input/index.js";
-import { ReactElement } from "react";
 
 type Field = [string, () => ReactElement];
 

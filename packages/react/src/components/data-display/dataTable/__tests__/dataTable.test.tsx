@@ -1,10 +1,12 @@
 import { TableCellButton, TableCellLink } from "../../table/index.js";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
 import { render, screen, within } from "@testing-library/react";
-import { ComponentProps, ReactNode, useRef } from "react";
 import { userEvent } from "@testing-library/user-event";
+import type { ComponentProps, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import DataTable, {
+import DataTable from "../index.js";
+import { useRef } from "react";
+import type {
   DataTableProps,
   TableColumn,
   TableLeadingColumn,

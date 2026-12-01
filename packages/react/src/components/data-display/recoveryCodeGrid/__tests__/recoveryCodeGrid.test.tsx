@@ -1,6 +1,7 @@
-import RecoveryCodeGrid, { RecoveryCodeGridProps } from "../index.js";
+import type { RecoveryCodeGridProps } from "../index.js";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import RecoveryCodeGrid from "../index.js";
 
 const codes = ["ab12-cd34", "ef56-gh78", "ij90-kl12"];
 

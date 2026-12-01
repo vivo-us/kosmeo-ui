@@ -1,6 +1,6 @@
 "use client";
 
-import { TableColumn, TableLeadingColumn, TableRow } from "./types.js";
+import type { TableColumn, TableLeadingColumn, TableRow } from "./types.js";
 import parseDataKey, { cellText } from "./utils/parseDataKey.js";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import handleRowClick from "./utils/rowClick.js";

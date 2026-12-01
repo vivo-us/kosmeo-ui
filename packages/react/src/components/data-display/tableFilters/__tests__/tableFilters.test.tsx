@@ -1,5 +1,5 @@
+import type { InfiniteScrollMenuFilter } from "../../infiniteScroll/types.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { InfiniteScrollMenuFilter } from "../../infiniteScroll/types.js";
 import { act, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import TableFilters from "../index.js";

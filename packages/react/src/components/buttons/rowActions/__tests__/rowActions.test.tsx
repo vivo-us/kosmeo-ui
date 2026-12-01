@@ -1,11 +1,11 @@
-import RowActions, { RowActionsProps } from "../index.js";
+import DataTable from "../../../data-display/dataTable/index.js";
 import Table from "../../../data-display/table/index.js";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import type { RowActionsProps } from "../index.js";
 import { describe, expect, it, vi } from "vitest";
-import DataTable, {
-  TableColumn,
-} from "../../../data-display/dataTable/index.js";
+import RowActions from "../index.js";
+import type { TableColumn } from "../../../data-display/dataTable/index.js";
 
 interface Person {
   name: string;

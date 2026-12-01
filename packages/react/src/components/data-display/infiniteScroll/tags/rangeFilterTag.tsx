@@ -5,7 +5,7 @@ import Badge from "../../../feedback/badge/index.js";
 import { useCallback, useMemo } from "react";
 import { DateTime } from "luxon";
 import "./styles.css";
-import {
+import type {
   GeneratedRangeFilter,
   InfiniteScrollMenuGeneratedFilter,
 } from "../types.js";

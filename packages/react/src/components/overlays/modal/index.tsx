@@ -4,13 +4,8 @@ import useFocusTrap from "../../../hooks/useFocusTrap.js";
 import Button from "../../buttons/button/index.js";
 import Portal from "../portal/index.js";
 import "./styles.css";
-import React, {
-  PropsWithChildren,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import type { PropsWithChildren } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 
 export type ModalSize = "sm" | "md" | "lg" | "full";
 

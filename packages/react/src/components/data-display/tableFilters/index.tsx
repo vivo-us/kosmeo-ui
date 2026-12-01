@@ -7,7 +7,7 @@ import Filters from "../infiniteScroll/filters/index.js";
 import Button from "../../buttons/button/index.js";
 import Tags from "../infiniteScroll/tags/index.js";
 import Col from "../../layout/col/index.js";
-import {
+import type {
   InfiniteScrollMenuFilter,
   InfiniteScrollMenuGeneratedFilter,
 } from "../infiniteScroll/types.js";

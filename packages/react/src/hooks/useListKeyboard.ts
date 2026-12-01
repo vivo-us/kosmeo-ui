@@ -1,6 +1,7 @@
 "use client";
 
-import { Dispatch, KeyboardEvent, SetStateAction, useCallback } from "react";
+import type { Dispatch, KeyboardEvent, SetStateAction } from "react";
+import { useCallback } from "react";
 
 interface UseListKeyboardOptions {
   isOpen: boolean;

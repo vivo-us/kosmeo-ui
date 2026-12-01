@@ -9,8 +9,8 @@ import {
   faChevronLeft,
   faChevronRight,
 } from "@fortawesome/free-solid-svg-icons";
+import type { ReactNode } from "react";
 import {
-  ReactNode,
   useEffect,
   useId,
   useRef,

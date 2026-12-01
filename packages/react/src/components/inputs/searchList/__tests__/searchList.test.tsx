@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { userEvent } from "@testing-library/user-event";
-import { UseQueryResult } from "@tanstack/react-query";
 import SearchList from "../index.js";
 import { useState } from "react";
 

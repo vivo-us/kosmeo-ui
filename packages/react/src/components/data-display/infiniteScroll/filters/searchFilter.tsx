@@ -4,7 +4,7 @@ import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Input from "../../../inputs/input/index.js";
 import "./styles.css";
-import {
+import type {
   GeneratedSearchFilter,
   InfiniteScrollMenuGeneratedFilter,
 } from "../types.js";

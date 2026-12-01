@@ -1,7 +1,8 @@
 "use client";
 
 import FieldShell from "../../forms/fieldShell/index.js";
-import { ChangeEvent, useId } from "react";
+import type { ChangeEvent } from "react";
+import { useId } from "react";
 import "./styles.css";
 import {
   dateTimeLocalToIso,

@@ -4,7 +4,7 @@ import parseDataKey, { cellText } from "../dataTable/utils/parseDataKey.js";
 import type { TableColumn, TableRow } from "../dataTable/types.js";
 import handleRowClick from "../dataTable/utils/rowClick.js";
 import "./styles.css";
-import {
+import type {
   ButtonHTMLAttributes,
   ComponentPropsWithoutRef,
   ElementType,

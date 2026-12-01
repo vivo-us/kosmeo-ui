@@ -13,7 +13,7 @@ import {
   createWrapper,
   serve,
 } from "../../../../hooks/__tests__/queryWrapper.js";
-import {
+import type {
   InfiniteScrollMenu,
   InfiniteScrollMenuFilter,
   TableColumn,

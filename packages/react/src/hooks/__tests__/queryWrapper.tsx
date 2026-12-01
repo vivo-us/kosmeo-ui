@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { http, HttpResponse, JsonBodyType } from "msw";
+import { http, HttpResponse } from "msw";
+import type { JsonBodyType } from "msw";
+import type { ReactNode } from "react";
 import { server } from "./server.js";
-import { ReactNode } from "react";
 import axios from "axios";
 
 export const createWrapper = () => {

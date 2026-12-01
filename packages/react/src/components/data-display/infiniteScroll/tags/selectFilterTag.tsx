@@ -3,7 +3,7 @@
 import Badge from "../../../feedback/badge/index.js";
 import { useCallback } from "react";
 import "../styles.css";
-import {
+import type {
   GeneratedSelectFilter,
   InfiniteScrollMenuFilterOption,
   InfiniteScrollMenuGeneratedFilter,

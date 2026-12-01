@@ -1,7 +1,7 @@
 "use client";
 
 import FieldShell from "../../forms/fieldShell/index.js";
-import { PropsWithSize } from "../../types.js";
+import type { PropsWithSize } from "../../types.js";
 import { useId, useLayoutEffect } from "react";
 import "./styles.css";
 

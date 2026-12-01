@@ -2,7 +2,7 @@
 
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import "./styles.css";
 
 export type StepperStatus = "pending" | "active" | "complete" | "error";

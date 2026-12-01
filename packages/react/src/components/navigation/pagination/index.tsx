@@ -1,8 +1,8 @@
 "use client";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { PropsWithSize } from "../../types.js";
 import Select from "../../inputs/select/index.js";
-import { PropsWithSize } from "../../types.js";
 import { pageRange } from "./utils.js";
 import { useId } from "react";
 import "./styles.css";
