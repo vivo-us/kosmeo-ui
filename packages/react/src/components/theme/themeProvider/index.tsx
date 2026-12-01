@@ -1,7 +1,8 @@
 "use client";
 
-import { themeTokenNames, ThemeToken } from "./tokens.js";
-import { PropsWithChildren } from "react";
+import type { PropsWithChildren } from "react";
+import type { ThemeToken } from "./tokens.js";
+import { themeTokenNames } from "./tokens.js";
 
 export type { ThemeToken } from "./tokens.js";
 

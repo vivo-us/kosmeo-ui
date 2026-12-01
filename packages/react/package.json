@@ -15,6 +15,7 @@
     "url": "https://github.com/vivo-us/kosmeo-ui/issues"
   },
   "license": "Apache-2.0",
+  "author": "VIVO",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vivo-us/kosmeo-ui.git",
@@ -35,32 +36,31 @@
   },
   "files": [
     "dist",
-    "src",
-    "!src/**/__tests__"
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "scripts": {
     "build": "tsc && node scripts/copy-css.js",
     "check": "tsc --noEmit && tsc -p tsconfig.spec.json",
     "test": "vitest run",
+    "test:types": "vitest run --typecheck.only",
     "test:watch": "vitest",
     "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.101.0",
-    "axios": "^1.0.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
-  "peerDependenciesMeta": {
-    "axios": {
-      "optional": true
-    }
-  },
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^7.2.0",
     "@fortawesome/free-regular-svg-icons": "^7.2.0",
     "@fortawesome/free-solid-svg-icons": "^7.2.0",
     "@fortawesome/react-fontawesome": "^3.3.1",
@@ -72,6 +72,7 @@
     "luxon": "^3.7.2"
   },
   "devDependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.2.0",
     "@tanstack/react-query": "^5.104.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",

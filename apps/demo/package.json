@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "description": "Demo app for @kosmeo-ui/react",
   "private": true,
+  "license": "Apache-2.0",
+  "author": "VIVO",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -1,7 +1,7 @@
 "use client";
 
 import Card from "../../layout/card/index.js";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import "./styles.css";
 
 export type StatCardIconVariant =

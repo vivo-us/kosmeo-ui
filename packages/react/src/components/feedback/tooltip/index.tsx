@@ -1,11 +1,10 @@
 "use client";
 
+import type { FloatingSide } from "../../../hooks/useFloatingPosition.js";
+import useFloatingPosition from "../../../hooks/useFloatingPosition.js";
 import { useEffect, useRef, useState } from "react";
 import Portal from "../../overlays/portal/index.js";
 import "./styles.css";
-import useFloatingPosition, {
-  FloatingSide,
-} from "../../../hooks/useFloatingPosition.js";
 
 type TooltipSide = Exclude<FloatingSide, "below">;
 

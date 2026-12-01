@@ -1,7 +1,7 @@
 "use client";
 
+import type { PropsWithSize } from "../../types.js";
 import Button from "../../buttons/button/index.js";
-import { PropsWithSize } from "../../types.js";
 import "./styles.css";
 
 interface ImagePreviewProps extends PropsWithSize {

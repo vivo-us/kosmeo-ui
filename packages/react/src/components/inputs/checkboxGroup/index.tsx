@@ -2,7 +2,7 @@
 
 import OptionsGroup from "../../forms/optionsGroup/index.js";
 import Checkbox from "../checkbox/index.js";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 export interface CheckboxOption<T = string> {
   value: T;

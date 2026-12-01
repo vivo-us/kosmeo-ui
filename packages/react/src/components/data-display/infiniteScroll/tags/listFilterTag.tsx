@@ -14,7 +14,7 @@ import {
   faPlus,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
-import {
+import type {
   GeneratedListFilter,
   InfiniteScrollMenuGeneratedFilter,
 } from "../types.js";

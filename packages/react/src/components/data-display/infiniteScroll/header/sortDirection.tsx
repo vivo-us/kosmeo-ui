@@ -1,7 +1,7 @@
 "use client";
 
+import type { SortDirection as SortDirectionType } from "../types.js";
 import { faCheckSquare } from "@fortawesome/free-solid-svg-icons";
-import { SortDirection as SortDirectionType } from "../types.js";
 import { faSquare } from "@fortawesome/free-regular-svg-icons";
 import IconButton from "../../../buttons/iconButton/index.js";
 import Dropdown from "../../../inputs/dropdown/index.js";

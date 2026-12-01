@@ -12,7 +12,7 @@ import {
   faFont,
   faHashtag,
 } from "@fortawesome/free-solid-svg-icons";
-import {
+import type {
   GeneratedRangeFilter,
   InfiniteScrollMenuGeneratedFilter,
   RangeValue,

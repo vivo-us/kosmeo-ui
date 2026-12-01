@@ -5,11 +5,11 @@ import useDebouncedValue from "../../../hooks/useDebouncedValue.js";
 import useScrollIntoView from "../../../hooks/useScrollIntoView.js";
 import useListKeyboard from "../../../hooks/useListKeyboard.js";
 import useOutsideClick from "../../../hooks/useOutsideClick.js";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useId, useState, useRef } from "react";
-import { UseQueryResult } from "@tanstack/react-query";
 import Spinner from "../../feedback/spinner/index.js";
 import Portal from "../../overlays/portal/index.js";
-import { PropsWithSize } from "../../types.js";
+import type { PropsWithSize } from "../../types.js";
 import Input from "../input/index.js";
 import "./styles.css";
 

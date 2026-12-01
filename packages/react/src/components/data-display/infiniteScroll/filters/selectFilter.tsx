@@ -5,7 +5,7 @@ import Dropdown from "../../../inputs/dropdown/index.js";
 import { useEffect, useMemo, useState } from "react";
 import Input from "../../../inputs/input/index.js";
 import "./styles.css";
-import {
+import type {
   GeneratedSelectFilter,
   InfiniteScrollMenuFilterOption,
   InfiniteScrollMenuGeneratedFilter,

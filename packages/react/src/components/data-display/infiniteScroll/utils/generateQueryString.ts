@@ -1,5 +1,5 @@
 import { hasRangeValue } from "./hasPendingChanges.js";
-import {
+import type {
   InfiniteScrollMenuGeneratedFilter,
   InfiniteScrollMenuLimitOption,
   InfiniteScrollMenuSortDataKey,

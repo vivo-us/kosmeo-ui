@@ -10,7 +10,7 @@ standard list-page pattern: cursor-paginated fetching, sorting, filters and bulk
 component.
 
 The component catalog with key props is in
-[`.claude/skills/ui/SKILL.md`](https://github.com/vivo-us/kosmeo-ui/blob/master/.claude/skills/ui/SKILL.md).
+[`.claude/skills/components/SKILL.md`](https://github.com/vivo-us/kosmeo-ui/blob/master/.claude/skills/components/SKILL.md).
 
 ## Install
 
@@ -20,8 +20,7 @@ npm install @kosmeo-ui/react
 
 Peer dependencies: `react` and `react-dom` 19, and `@tanstack/react-query` 5. The app and the
 library must share one copy of react-query; under Vite, add it to `resolve.dedupe` with React. The
-infinite-list hooks take an `AxiosInstance`, so `axios` is an optional peer — install it if you use
-them.
+list hooks take the app's own `AxiosInstance`, so an app that uses them already has `axios`.
 
 Components import their own stylesheets, so the app's bundler must handle CSS imports from
 `node_modules` — Vite, Next.js and webpack with `css-loader` all do.
@@ -29,7 +28,12 @@ Components import their own stylesheets, so the app's bundler must handle CSS im
 ## Usage
 
 ```typescript
-import { Button, Modal, InfiniteScroll, useInfiniteCursor } from "@kosmeo-ui/react";
+import {
+  Button,
+  Modal,
+  InfiniteScroll,
+  useInfiniteCursor,
+} from "@kosmeo-ui/react";
 import type { Variant, Size, TableColumn } from "@kosmeo-ui/react";
 
 // Required in app entry point:
@@ -63,7 +67,15 @@ import "@kosmeo-ui/react/styles.css";
 ## Shared Types
 
 ```typescript
-type Variant = "primary" | "secondary" | "light" | "danger" | "warning" | "success" | "custom" | "link";
+type Variant =
+  | "primary"
+  | "secondary"
+  | "light"
+  | "danger"
+  | "warning"
+  | "success"
+  | "custom"
+  | "link";
 type Size = "sm" | "md" | "lg";
 ```
 
@@ -79,13 +91,25 @@ variables.
 `ThemeProvider` does the overriding from React, with each token named in camelCase
 (`primaryColor` for `--k-primary-color`) and typed:
 
-```tsx
-import { ThemeProvider, type Theme } from "@kosmeo-ui/react";
+```ts
+import type { Theme } from "@kosmeo-ui/react";
 
-const theme: Theme = {
-  light: { primaryColor: "#0f766e", primaryColorText: "#0f766e", backgroundColor: "#f6faf9" },
-  dark: { primaryColor: "#2dd4bf", primaryColorText: "#5eead4", backgroundColor: "#0b1513" },
+export const theme: Theme = {
+  light: {
+    primaryColor: "#0f766e",
+    primaryColorText: "#0f766e",
+    backgroundColor: "#f6faf9",
+  },
+  dark: {
+    primaryColor: "#2dd4bf",
+    primaryColorText: "#5eead4",
+    backgroundColor: "#0b1513",
+  },
 };
+```
+
+```tsx
+import { ThemeProvider } from "@kosmeo-ui/react";
 
 <ThemeProvider theme={theme}>
   <App />

@@ -2,9 +2,10 @@
   "name": "kosmeo-ui",
   "version": "0.1.0",
   "description": "kosmeo UI packages — React components themed with CSS variables, light and dark",
-  "author": "Aaron Leman",
+  "author": "VIVO",
   "license": "Apache-2.0",
   "private": true,
+  "type": "module",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -19,12 +20,11 @@
     "eslint-plugin-import": "^2.32.0",
     "nx": "22.7.5",
     "prettier": "^3.9.10",
-    "tsx": "^4.22.4",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.61.0"
   },
   "engines": {
-    "node": "22.x.x"
+    "node": ">=22"
   },
   "prettier": {
     "trailingComma": "es5",
@@ -33,15 +33,21 @@
     "singleQuote": false
   },
   "scripts": {
-    "format": "prettier --write \"{packages,apps}/*/src/**/*.{ts,tsx,js,jsx,css}\" scripts",
-    "format:check": "prettier --check \"{packages,apps}/*/src/**/*.{ts,tsx,js,jsx,css}\" scripts",
-    "lint": "eslint packages/ apps/ scripts/",
-    "sort-imports": "tsx scripts/sort-imports.ts",
-    "sort-imports:check": "tsx scripts/sort-imports.ts --check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "sort-imports": "node scripts/sort-imports.ts",
+    "sort-imports:check": "node scripts/sort-imports.ts --check",
+    "lint": "eslint .",
+    "check": "nx run-many -t check && tsc -p tsconfig.scripts.json",
+    "license:check": "node scripts/check-licenses.ts",
     "build": "nx run-many -t build",
     "demo": "npm run dev -w @kosmeo-ui/demo",
-    "check": "nx run-many -t check",
+    "test:unit": "nx run-many -t test",
+    "test": "npm run test:unit",
+    "test:types": "nx run-many -t test:types",
+    "pack:check": "node scripts/check-pack.ts",
+    "readme:check": "node scripts/check-readme-examples.ts",
     "version-plan": "nx release plan",
-    "test": "nx run-many -t test"
+    "version-plan:check": "nx release plan:check"
   }
 }

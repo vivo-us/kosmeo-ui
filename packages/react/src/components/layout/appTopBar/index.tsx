@@ -1,20 +1,12 @@
 "use client";
 
 import useMediaQuery, { NARROW_SCREEN } from "../../../hooks/useMediaQuery.js";
+import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import "./styles.css";
-import {
-  ComponentPropsWithoutRef,
-  ElementType,
-  ReactNode,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
 
 export interface AppTopBarProps {
   /** The app's mark and name, at the left. */

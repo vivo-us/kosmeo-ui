@@ -54,14 +54,14 @@ app at a real API instead.
 
 ## Pages
 
-| Page | Shows |
-|------|-------|
-| Dashboard | `StatCard`, `SummaryRow`, `Table`, `Card` progress, `ProgressBar`, `Alert`, `Tooltip` |
-| Customers | `InfiniteScroll` + `useInfiniteCursor`: filters, sort, select, delete, CSV download |
-| Customer detail | `Breadcrumbs`, `SectionHeader`, `Tabs`, `Stepper`, `DetailField`, `AddressBlock`, `TagCard`, `ListCard`, `Dropdown`, `Modal`, `ConfirmationModal` |
-| New customer | A `Stepper` wizard of `Form`s using most of the inputs |
-| Settings | `LanguageSelect`, `SearchList`, date/time inputs, `FileDropZone`, `SecretDisplay`, `RecoveryCodeGrid` |
-| Sign-in page | `AuthPage` |
+| Page              | Shows                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard         | `StatCard`, `SummaryRow`, `Table`, `Card` progress, `ProgressBar`, `Alert`, `Tooltip`                                                             |
+| Customers         | `InfiniteScroll` + `useInfiniteCursor`: filters, sort, select, delete, CSV download                                                               |
+| Customer detail   | `Breadcrumbs`, `SectionHeader`, `Tabs`, `Stepper`, `DetailField`, `AddressBlock`, `TagCard`, `ListCard`, `Dropdown`, `Modal`, `ConfirmationModal` |
+| New customer      | A `Stepper` wizard of `Form`s using most of the inputs                                                                                            |
+| Settings          | `LanguageSelect`, `SearchList`, date/time inputs, `FileDropZone`, `SecretDisplay`, `RecoveryCodeGrid`                                             |
+| Sign-in page      | `AuthPage`                                                                                                                                        |
 | Component library | Every component, one sidebar page per library category (`/components/<category>`), each example with a "Show code" switch that reveals its source |
 
 The sidebar switch toggles `data-theme` on `<html>` and stores the choice with `useLocalStorage`.

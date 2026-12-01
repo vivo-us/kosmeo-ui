@@ -4,9 +4,10 @@ import useFloatingPosition from "../../../hooks/useFloatingPosition.js";
 import useScrollIntoView from "../../../hooks/useScrollIntoView.js";
 import useListKeyboard from "../../../hooks/useListKeyboard.js";
 import useOutsideClick from "../../../hooks/useOutsideClick.js";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Portal from "../../overlays/portal/index.js";
-import { PropsWithSize } from "../../types.js";
+import type { PropsWithSize } from "../../types.js";
+import type { ReactNode } from "react";
 import Input from "../input/index.js";
 import "../searchList/styles.css";
 

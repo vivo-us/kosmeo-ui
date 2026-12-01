@@ -1,8 +1,8 @@
 "use client";
 
 import FieldShell from "../../forms/fieldShell/index.js";
+import type { PropsWithSize } from "../../types.js";
 import { useEffect, useId, useRef } from "react";
-import { PropsWithSize } from "../../types.js";
 import "./styles.css";
 
 interface TextAreaProps extends PropsWithSize {

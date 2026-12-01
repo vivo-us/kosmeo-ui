@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* global console */
 import { cpSync, statSync } from "fs";
-import { basename, dirname } from "path";
+import { dirname } from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -14,6 +14,6 @@ cpSync(`${root}/src`, `${root}/dist`, {
   // "." — any dotted ancestor (e.g. a worktree under .claude/) would match.
   filter: (src) =>
     src.endsWith(".css") ||
-    (statSync(src).isDirectory() && basename(src) !== "__tests__"),
+    (statSync(src).isDirectory() && src !== `${root}/src/tests`),
 });
 console.log("CSS files copied to dist/");

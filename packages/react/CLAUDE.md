@@ -2,7 +2,7 @@
 
 React component library — production components with CSS variable theming (light/dark via `data-theme` on `<html>`), `k-` prefixed CSS classes, `Variant`/`Size` prop patterns, and FontAwesome icons.
 
-**Component catalog and patterns**: [.claude/skills/ui/SKILL.md](../../.claude/skills/ui/SKILL.md)
+**Component catalog and patterns**: [.claude/skills/components/SKILL.md](../../.claude/skills/components/SKILL.md)
 
 ## Structure
 
@@ -54,7 +54,12 @@ package root: `import { Button } from "@kosmeo-ui/react"`.
 ## Usage
 
 ```typescript
-import { Button, Modal, InfiniteScroll, useInfiniteCursor } from "@kosmeo-ui/react";
+import {
+  Button,
+  Modal,
+  InfiniteScroll,
+  useInfiniteCursor,
+} from "@kosmeo-ui/react";
 import type { Variant, Size, InfiniteScrollMenu } from "@kosmeo-ui/react";
 
 // Required in app entry point:
@@ -86,7 +91,15 @@ import "@kosmeo-ui/react/styles.css";
 ## Shared Types
 
 ```typescript
-type Variant = "primary" | "secondary" | "light" | "danger" | "warning" | "success" | "custom" | "link";
+type Variant =
+  | "primary"
+  | "secondary"
+  | "light"
+  | "danger"
+  | "warning"
+  | "success"
+  | "custom"
+  | "link";
 type Size = "sm" | "md" | "lg";
 type FlexAlign = "start" | "center" | "end" | "baseline" | "stretch";
 type FlexJustify = "start" | "center" | "end" | "between" | "around";
@@ -110,13 +123,14 @@ npm run clean    # Remove dist/, tsconfig.tsbuildinfo
 ## Tests
 
 Vitest + Testing Library on jsdom (`vitest.config.ts`, `vitest.setup.ts`), with msw
-faking the network. Each component's tests sit in a `__tests__` folder inside its own
-folder (`buttons/button/__tests__/button.test.tsx`); hooks' tests are in
-`hooks/__tests__/`, where `server.ts` is the msw server and `queryWrapper.tsx`
-provides a `QueryClient` wrapper, a real `AxiosInstance` and `serve()` for
-endpoints. `__tests__` is excluded from the build `tsconfig.json`, from `dist/` and
-from the published tarball.
+faking the network. Tests live in `src/tests/`, mirroring `src/`
+(`src/tests/components/buttons/button/button.unit.test.tsx`); type tests
+(`*.test-d.tsx`) sit beside them. Helpers are in `src/tests/support/`: `server.ts` is
+the msw server and `queryWrapper.tsx` provides a `QueryClient` wrapper, a real
+`AxiosInstance` and `serve()` for endpoints. `src/tests/` is excluded from the build
+`tsconfig.json`, from `dist/` and from the published tarball.
 
 How to write them — queries, assertions, harnesses, hooks, hydration checks, fake
-timers, and what to do when a test finds a bug — is in the `testing` skill
-([../../.claude/skills/testing/SKILL.md](../../.claude/skills/testing/SKILL.md)).
+timers, and what to do when a test finds a bug — is in
+[src/tests/README.md](src/tests/README.md), with the `test` skill for the layout and
+commands.

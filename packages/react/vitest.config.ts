@@ -9,13 +9,17 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     pool: "vmThreads",
-    include: ["src/**/__tests__/**/*.test.{ts,tsx}"],
+    include: ["src/tests/**/*.unit.test.{ts,tsx}"],
     setupFiles: ["./vitest.polyfills.ts", "./vitest.setup.ts"],
     restoreMocks: true,
+    typecheck: {
+      include: ["src/tests/**/*.test-d.{ts,tsx}"],
+      tsconfig: "./tsconfig.spec.json",
+    },
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/__tests__/**", "src/**/index.ts", "src/css.d.ts"],
+      exclude: ["src/tests/**", "src/**/index.ts", "src/css.d.ts"],
     },
   },
 });

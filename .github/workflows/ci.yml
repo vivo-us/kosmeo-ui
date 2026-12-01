@@ -1,12 +1,12 @@
 name: CI
 
 on:
-  push:
-    branches: [master]
   pull_request:
     branches: [master]
-  # Started by create-version-pr.yml on release/version-bump: its PR is opened
-  # with GITHUB_TOKEN, which triggers no pull_request workflows.
+  push:
+    branches: [master]
+  # Started by create-version-pr.yml on release/version-bump, whose PR is
+  # opened by the workflow token and so triggers no workflows on its own.
   workflow_dispatch:
 
 concurrency:
@@ -19,22 +19,18 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
-    env:
-      NX_BASE: origin/master
-      # A push to master has nothing "affected" relative to origin/master, so it
-      # runs every project; a PR runs only what it touches.
-      NX_SCOPE: ${{ github.event_name == 'pull_request' && 'affected' || 'run-many' }}
-
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
+          cache: npm
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
       - name: Check formatting
         run: npm run format:check
@@ -46,23 +42,22 @@ jobs:
         run: npm run lint
 
       - name: Type check
-        run: npx nx $NX_SCOPE -t check --parallel=4
+        run: npm run check
 
-      - name: Test
-        run: npx nx $NX_SCOPE -t test --parallel=4
+      - name: Check dependency licenses
+        run: npm run license:check
 
       - name: Build
-        run: npx nx $NX_SCOPE -t build --parallel=4
+        run: npm run build
 
-      # The tarball must carry the build; without `files`, .gitignore's dist/
-      # rule would keep it out.
-      # Builds first: on a PR that touches no package, "affected" built nothing.
-      - name: Check package contents
-        run: |
-          npx nx run @kosmeo-ui/react:build
-          npm pack --dry-run --json -w @kosmeo-ui/react > pack.json
-          node -e '
-            const files = require("./pack.json")[0].files.map((f) => f.path);
-            for (const f of ["dist/index.js", "dist/index.d.ts", "dist/styles.css"])
-              if (!files.includes(f)) { console.error("missing from tarball: " + f); process.exit(1); }
-          '
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Type tests
+        run: npm run test:types
+
+      - name: Check package contents, exports and dependencies
+        run: npm run pack:check
+
+      - name: Check README examples
+        run: npm run readme:check

@@ -1,8 +1,8 @@
 "use client";
 
 import MandatoryAsterisk from "../../forms/requiredAsterisk/index.js";
+import type { PropsWithSize, PropsWithVariant } from "../../types.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { PropsWithSize, PropsWithVariant } from "../../types.js";
 import IconButton from "../../buttons/iconButton/index.js";
 import { useEffect, useId, useRef, useState } from "react";
 import Button from "../../buttons/button/index.js";

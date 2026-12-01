@@ -1,7 +1,7 @@
 "use client";
 
 import OptionsGroup from "../../forms/optionsGroup/index.js";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 export interface RadioOption<T = string> {
   value: T;

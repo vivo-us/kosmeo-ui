@@ -1,8 +1,8 @@
 "use client";
 
 import ProgressBar from "../../feedback/progressBar/index.js";
-import { MouseEventHandler, ReactNode } from "react";
-import { PropsWithVariant } from "../../types.js";
+import type { MouseEventHandler, ReactNode } from "react";
+import type { PropsWithVariant } from "../../types.js";
 import "./styles.css";
 
 export interface CardHeader {

@@ -1,6 +1,7 @@
 "use client";
 
-import { RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 
 export type FloatingSide = "below" | "top" | "bottom" | "left" | "right";
 

@@ -1,382 +1,205 @@
 ---
 name: ui
-description: Patterns for @kosmeo-ui/react (packages/react), the shared React component library. Use when creating or editing components, hooks, styles, theme tokens or exports in the library.
+description: Patterns for this repo's React UI — Bulletproof React layout (app, features, shared code) with strict, lint-enforced feature boundaries, the @/ import alias, @kosmeo-ui/react components and theming, sign-in through @tereo-io/react, react-router, @tanstack/react-query with axios, react-toastify, Font Awesome, one socket hook for live updates, Vite, and Playwright end-to-end tests. Use when creating or editing pages, features, components, hooks, routes, styles, API calls or live updates in the UI.
 paths:
-  - packages/react/**
+  - apps/demo/src/**
 ---
 
-# @kosmeo-ui/react Patterns
+# UI Patterns
 
-`@kosmeo-ui/react` (`packages/react`) is the shared React 19
-component library: `k-` prefixed CSS classes, light/dark theming through CSS
-variables and `data-theme` on `<html>`, `Variant`/`Size` prop conventions, and
-FontAwesome icons. It has zero internal dependencies and is a released library.
+A VIVO UI is a **Vite + React** app laid out the Bulletproof React way and built from
+[`@kosmeo-ui/react`](https://github.com/vivo-us/kosmeo-ui), installed from npm (standards
+section 6). It signs in through Tereo with `@tereo-io/react`, routes with `react-router`, fetches
+with `@tanstack/react-query` over `axios`, shows toasts with `react-toastify`, and uses Font Awesome
+icons. The same rules apply to a service's UI and to a library's demo app.
 
-Apps may be served under a base path. A plain `href` a component renders as an
-`<a>` (`StatCard`, `Breadcrumbs`) is a full page load, so the app passes it
-already prefixed with its own base path. Library components must not hard-code
-absolute app paths.
+**Worked example**: the service template in the
+[VIVO coding standards](https://github.com/vivo-us/vivo-coding-standards) repository,
+`templates/service/packages/exampleo-ui/`, with its end-to-end tests in
+`templates/service/packages/exampleo-e2e/`. Paths below are relative to `exampleo-ui/` unless
+they say otherwise.
 
-See [examples.md](examples.md) for full code from the current library.
+In this repository the UI is the library's demo app, `apps/demo` (`@kosmeo-ui/demo`, private).
+`npm run demo` serves it on the Vite dev server (port 5173), where Vite aliases `@kosmeo-ui/react`
+to `packages/react/src` so library edits hot-reload; `vite build` uses the built package, as an app
+installing it from npm would. It calls no real API: msw (`src/testing/mocks/`) answers its requests
+in the browser. A demo on mocked data has no Tereo sign-in, live updates, image or end-to-end suite
+(standards 6.4–6.6), so those parts below describe service UIs, not this one.
 
-## Layout — `packages/react/`
+## Layout: `apps/demo/src/`
 
 ```
-package.json                # "type": "module"; exports "." and "./styles.css"
-project.json                # Nx targets: build, check, clean
-tsconfig.json               # moduleResolution "NodeNext", jsx "react-jsx"
-scripts/copy-css.js         # Copies every .css from src/ to dist/ after tsc
-src/
-  index.ts                  # Re-exports components + hooks, and the shared types
-  styles.css                # Reset, scrollbar, theme tokens (:root + [data-theme="dark"])
-  css.d.ts                  # declare module "*.css"
-  components/
-    index.ts                # Flat barrel — the public component API
-    types.ts                # Variant, Size, FlexAlign, FlexJustify, PropsWithVariant, PropsWithSize
-    <bucket>/<name>/
-      index.tsx             # Default export + exported `<Name>Props`
-      styles.css            # Rules for this component, `k-` prefixed
-  hooks/
-    index.ts                # Hook barrel
-    use<Name>.ts            # One hook per file, default export
+main.tsx                    # Mounts <App />; imports "@kosmeo-ui/react/styles.css" once
+app/
+  provider.tsx              # QueryClientProvider, the Tereo auth provider, ThemeProvider, ToastContainer
+  router.tsx                # The route table; pages lazy-loaded from app/routes/
+  routes/                   # One file per page or section: composes features, owns no logic
+  layouts/                  # App shell: top bar, section layouts with sidebars
+features/
+  <feature>/
+    api/                    # Request functions and react-query hooks for this feature's endpoints
+    components/             # Components only this feature uses
+    hooks/                  # Hooks only this feature uses
+    index.ts                # The feature's public API: what app/ may import
+components/                 # Shared components used by several features (built on @kosmeo-ui/react)
+hooks/                      # Shared hooks
+lib/                        # Configured libraries: auth, axios, query client, realtime, env, theme
+utils/                      # Shared pure helpers
+testing/                    # Test setup, render helpers, mocks; never imported by app code
 ```
 
-Buckets: `layout/`, `forms/`, `inputs/`, `buttons/`, `overlays/`, `feedback/`,
-`data-display/`, `navigation/`, `theme/`. Folder names are camelCase (`borderedSection/`,
-`infiniteScroll/`).
+The template's `src/` is laid out this way: `features/projects/` and `features/activity/` are
+features, `app/routes/ProjectsRoute.tsx` composes them, and `hooks/useCursorList.ts` is a shared
+hook.
 
-## Editing components
+Feature folders are named for what the user does (`projects`, `audit-log`, `file-storage`),
+kebab-case. Not every feature needs every subfolder.
 
-- Each component folder holds `index.tsx` + `styles.css` (a few add `utils.ts` or
-  sub-folders, e.g. `feedback/badge/utils.ts`, `data-display/infiniteScroll/`).
-- `index.tsx` imports its stylesheet with `import "./styles.css";` and default
-  exports the component. Export the props interface as `<Name>Props`.
-- Relative imports are fully specified — `.js`, and `/index.js` for a folder.
-  webpack (and so Next.js) can't resolve anything shorter in an ESM package, and
-  `moduleResolution: "NodeNext"` makes `tsc` reject it.
-  - Same bucket: `import Centered from "../centered/index.js";`
-  - Cross bucket: `import Spinner from "../../feedback/spinner/index.js";`
-  - Shared types: `import { PropsWithSize, PropsWithVariant } from "../../types.js";`
-- Every component file starts with `"use client";`, so Next.js server components
-  can render it.
-  - Hooks: `import useFocusTrap from "../../../hooks/useFocusTrap";`
-- Use `PropsWithVariant` / `PropsWithSize` for `variant` / `size` props, and map
-  them to classes (`k-badge-${variant}`, `k-badge-${size}`) — never to inline
-  styles.
-- Build class lists as an array filtered with `Boolean` and joined, as `Page`
-  does, or a template string for a fixed set.
-- JSDoc each prop the name doesn't explain (`/** Fill parent height … */`).
-- Imports follow the repo order: single-line imports longest → shortest, then
-  multi-line imports by the length of their last line. `npm run sort-imports`
-  fixes it.
-- Internal building blocks that aren't exported: `forms/fieldShell` (label/error
-  shell for Input, TextArea, Select, MultiSelect, DateInput), `forms/optionsGroup`
-  (CheckboxGroup/RadioGroup shell), `forms/requiredAsterisk`,
-  `inputs/dropdownArrowButton`. Reuse them inside the library rather than
-  re-creating label or error markup.
+**Imports** use the `@/` alias for `src/` and **no extensions** (`@/features/projects`,
+`@/lib/api`); Vite resolves them. Relative imports stay inside a folder.
 
-## Exports
+## Boundaries (enforced)
 
-- Components: add to the flat barrel `src/components/index.ts` with the bucket
-  path — `export { default as Foo } from "./<bucket>/foo";` — and its props type
-  in the `export type { … }` block below. Consumers never see buckets.
-- Hooks: add to `src/hooks/index.ts` (`export { default as useFoo } from "./useFoo";`).
-- `src/index.ts` re-exports both barrels plus `Variant`, `Size`,
-  `PropsWithVariant`, `PropsWithSize`. Touch it only for new shared types.
-- Any new runtime import must be a declared dependency in `package.json`
-  (`react-toastify` once resolved only through hoisting and broke the extracted
-  build). `react`/`react-dom` are peers; `axios` is a dev dependency — hooks take
-  the app's `AxiosInstance` as an argument.
+Imports flow one way, **shared → features → app** (standards 6.2):
 
-Consumers:
+- **A feature never imports from another feature, not even through its barrel.** Code two
+  features need moves to `components/`, `hooks/` or `lib/`; screens that combine features are
+  composed in `app/`.
+- `app/` imports a feature **only through its barrel** (`@/features/<feature>`), route files
+  included. Pages are lazy-loaded at the route level, so the barrel costs nothing.
+- Features never import from `app/`.
+- Shared code (`components`, `hooks`, `lib`, `types`, `utils`) never imports from `features/` or
+  `app/`.
 
-```tsx
-import { Button, Modal, InfiniteScroll, useInfiniteCursor } from "@kosmeo-ui/react";
-import type { Variant, Size, InfiniteScrollMenu } from "@kosmeo-ui/react";
-import "@kosmeo-ui/react/styles.css"; // once, in the app entry point
-```
+ESLint enforces these with `no-restricted-paths` (from `eslint-plugin-import-x`, or
+`eslint-plugin-import` where the repo already uses it). A lint error from this rule is a design
+signal: move the code, don't add an exception.
+
+Copy the template's `eslint.config.js`: its `no-restricted-paths` zones are these rules.
+
+## Components: `@kosmeo-ui/react` First
+
+**Check the library before building anything.** Its catalog (layout, forms, inputs, buttons,
+overlays, feedback, data display, navigation, and hooks such as `useInfiniteCursor` and
+`useDebouncedValue`) is in its README.
+
+1. **An existing component covers most of it** → use it; compose children, pass slots as props.
+2. **A small variation** → ask for a prop on the library component (an issue or PR on
+   `vivo-us/kosmeo-ui`), not a fork here.
+3. **A genuinely new primitive** → it belongs in `@kosmeo-ui/react` upstream.
+4. **An app-specific composition** → `features/<feature>/components/`, or `components/` if several
+   features use it, built from library pieces.
+
+Never copy library source into the app or pin a vendored copy: depend on the published package.
 
 ## Styling
 
-**Inline styles are forbidden except as a last resort.** Every component gets a
-class and a rule in its own `styles.css`:
+- **No inline `style={{}}`**: give the element a class and write the rule in a stylesheet next to
+  the component. Acceptable only for data-driven values (a user-chosen color fed into a custom
+  property, a measured size) and library escape hatches.
+- **No hard-coded colors**: every color comes from the library's CSS variables (`--k-*`). Prefer a
+  component's `variant` prop (`<Badge variant="danger">`), then a token
+  (`var(--k-text-color)`), then `color-mix(in srgb, var(--k-x) 15%, …)` for a tint. A missing token
+  is added to the library, under both themes.
+- Themes swap by `data-theme="dark"` on `<html>`; the app's brand values go through the library's
+  `ThemeProvider`, never by redefining the library's variables in app CSS.
+- App classes don't use the library's prefix; pick a short app prefix so the two never collide.
 
-- Inline `style={{ … }}` can't be themed, defeats hover/focus states and media
-  queries, and lets hardcoded colors slip past review.
-- Class names: `k-` + kebab-case, BEM-ish by suffix — `k-empty-state`,
-  `k-empty-state-block`, `k-empty-state-icon`. Modifier classes are generated
-  from props (`k-page-gap-${gap}`, `k-form-grid-${columns}col`).
-- CSS custom properties are `--k-` prefixed too (`--k-text-color`), and so are
-  `@keyframes` names (`k-spin`, `k-fade-in`): both are global, like classes.
+## Sign-in and API Calls
 
-### Acceptable inline-style cases (rare)
+- Sign-in, tokens and refresh are `@tereo-io/react`'s: its provider wraps the app in
+  `app/provider.tsx` (configured in `lib/`), `useAuth()` gives the user, and its authenticated
+  axios instance makes every call. Never store, attach or refresh tokens by hand.
+- Gate screens and actions on the **same permission the API requires**, and still handle the API's
+  403: the UI gate is a convenience, not the check.
+- Each feature's `api/` holds its request functions and react-query hooks (`useProjects`,
+  `useCreateProject`). Query keys start with the feature name. Mutations invalidate the queries
+  they change.
+- Lists page by cursor against `{ data, hasMore, limit, nextCursor }` endpoints. The cursor is
+  opaque and only valid with the `sort` and `sortDir` that produced it, so a change of sort starts
+  the list again (it is part of the query key). Lists use `@kosmeo-ui/react`'s cursor hooks once those speak the API's pagination (`limit`, `cursor`,
+  `sort`, `sortDir`, `includeArchived`); until then, use a shared `hooks/useCursorList.ts` with a "Load
+  more" button, like the template's (`hooks/useCursorList.ts`, `components/LoadMoreButton.tsx`).
+- Errors come back as `{ error, error_description, issues?, request_id }`: show
+  `error_description` (with a fallback) in a toast for an action, or on the form for a submitted
+  form, using `issues` for field errors.
+- Writes that the API guards with `If-Match` send the `ETag` the UI read; a 412 means refetch and
+  let the user retry.
 
-Each exists in the library today:
+In the template: `lib/auth/` (the provider and the signed-in user), `lib/api.ts` (the API client
+and its error helpers), `lib/queryClient.ts`, and `features/projects/api/` (`keys.ts`,
+`useProjects.ts`, `useProject.ts`, `mutations.ts`).
 
-- **Data-driven color** — `Badge variant="custom" color={hex}` sets
-  `backgroundColor` inline and picks `var(--k-text-color-light)` or
-  `var(--k-text-color)` for contrast (`feedback/badge/utils.ts`).
-- **Runtime measurements** — floating position from `useFloatingPosition`
-  (`Tooltip`, `SearchSelect`), table column `width`/`minWidth`/`maxWidth` from
-  `TableColumn`.
-- **Caller escape hatches** — `Row`, `Col` and `Table` accept a `style` prop.
-  Don't add `style` props to new components.
+## Live Updates (6.5)
 
-Everything else: **add a class, add a rule, use a var**.
+- **One socket per tab**, opened by a single hook in `lib/realtime.ts`. It connects to `/ws` with
+  `transports: ["websocket"]`, sends the access token from `@tereo-io/react` in the handshake's
+  `auth`, and sends a fresh one when it reconnects.
+- Features subscribe to rooms (`project:<id>`) **through that hook**, never by opening a socket.
+- A message is a hint (`{ type: "project.changed", id }`): it invalidates the matching react-query
+  queries. On reconnect the hook invalidates every active query, so the screen refetches what it
+  shows. Nothing is replayed.
+- The exception is a stream the client can't refetch whole (chat), whose messages carry data with
+  a cursor: the feature applies them to its cache and, on reconnect, resyncs from the last cursor
+  it holds. The service's docs say which messages do.
+- Message and room types and room-name helpers come from the service's `-sdk` package.
 
-## Colors + theming
+In the template: `lib/realtime.ts` (the socket hook), and `features/projects/hooks/useLiveProjects.ts`
+and `features/activity/hooks/useLiveActivity.ts`, which subscribe through it.
 
-**All colors come from CSS variables defined in `src/styles.css`.** Never write
-hex/rgb/hsl literals or named colors (`white`) in component CSS or inline styles.
-Themes swap by setting `data-theme="dark"` on `<html>` — the consuming app does
-that; the library only defines both token sets. An app overrides tokens with
-`ThemeProvider` (`theme={{ light, dark }}`, camelCased token names), which writes them on
-`:root:not([data-theme="dark"])` and `:root[data-theme="dark"]` so they outrank `styles.css`;
-`theme/themeProvider/tokens.ts` lists every token, and a test keeps it in step with `styles.css`.
-`color-mix(in srgb, var(--k-x) 15%, var(--k-background-color))` is fine for tints (Badge
-`subtle` does it), and for a token derived from another (`--k-border-shadow-color-active`
-follows `--k-primary-color`).
+## Routing and Serving (6.4)
 
-### Token families
+- `react-router` (v7): import from `react-router`, **not** `react-router-dom`.
+- Routes are declared in `app/router.tsx`; pages live in `app/routes/` and are lazy-loaded.
+- Links inside the app use the router's `Link`/`NavLink` (passed as `as={NavLink}` to library
+  components); a plain `href` is a full page load.
+- A service's UI is built into the service's image and served at `/`; the API stays under `/v1`,
+  with `/health`, `/ws` and similar at the root. The UI's routes stay clear of the service's
+  reserved prefixes, and a check in the UI's build enforces it.
 
-| Family | Tokens |
-|--------|--------|
-| Primary | `--k-primary-color`, `-hover`, `-active`, `-dark`, `-background`, `-background-light` |
-| Secondary | `--k-secondary-color`, `-hover`, `-active`, `-background` |
-| Light | `--k-light-color`, `-hover`, `-active`, `-background` |
-| Warning | `--k-warning-color`, `-hover`, `-active`, `-background`, `-background-light`, `-text` |
-| Danger | `--k-danger-color`, `-hover`, `-active`, `-background` |
-| Success | `--k-success-color`, `-hover`, `-active`, `-background`, `-background-light` |
-| Surface | `--k-background-color`, `-dark`, `-light`, `-hover`, `-overlay`, `-disabled` |
-| Border / shadow | `--k-border-color`, `--k-border-color-hover`, `--k-border-color-disabled`, `--k-border-color-active`, `--k-border-shadow-color-active`, `--k-shadow-color`, `--k-shadow-color-hover`, `--k-shadow-color-active` |
-| Overlay | `--k-overlay-dark-weak`, `-medium`, `-strong`; `--k-overlay-light-weak`, `-medium`, `-strong` |
-| Text | `--k-text-color`, `--k-text-color-secondary`, `--k-text-color-light`, `--k-text-color-link`, `--k-text-color-disabled` |
-| Type scale | `--k-text-size-sm`, `-md`, `-lg`, `-xl`, `-2xl`, `-3xl` |
+The demo isn't served by a service, so it has no reserved prefixes.
 
-### Picking a color
+## Toasts and Icons
 
-1. **Variant prop first** — `<Button variant="danger">`, `<Badge variant="success">`,
-   `<Alert variant="warning">`. The component maps it to tokens.
-2. **CSS var second** — `color: var(--k-text-color); background: var(--k-background-color-light);
-   border: 1px solid var(--k-border-color);`
-3. **New token** — add it to `src/styles.css` under **both** `:root` and
-   `[data-theme="dark"]`, in the matching family, `--k-` prefixed like every
-   token so it can't collide with an app's own variables. Only reference
-   tokens that exist.
+- One `ToastContainer` in `app/provider.tsx`, themed to match; call `toast.success(…)` /
+  `toast.error(…)` from mutation callbacks. The library's modal overlay sits high in the stacking
+  order, so the toast container needs a higher `--toastify-z-index`.
+- Icons are Font Awesome (`@fortawesome/react-fontawesome`), imported one by one
+  (`import { faTrash } from "@fortawesome/free-solid-svg-icons"`) so the bundle tree-shakes.
 
-### DON'T
+## Tests
 
-- `color: #333;` → `var(--k-text-color)`
-- `background: white;` → `var(--k-background-color-light)`
-- `rgba(0, 0, 0, 0.1)` shadows → `var(--k-shadow-color*)` / `var(--k-overlay-dark-*)`
-- `style={{ color: "#dc3545" }}` → `<Badge variant="danger">` or `var(--k-danger-color)`
+- **Unit and component tests**: Vitest + Testing Library in jsdom, next to what they test
+  (`ProjectList.test.tsx`); setup and render helpers in `src/testing/`. Query by role and
+  accessible name, act with `userEvent`, mock the network at the axios boundary, never the library
+  components.
+- **End-to-end** (6.6): `packages/<service>-e2e`, Playwright driving the real UI in a browser
+  against the real stack (the service, Postgres, Redis and the released Tereo image). It covers
+  sign-in and each feature's main flow; CI runs it on every PR that touches the service or its UI.
 
-## Shared types (`components/types.ts`)
-
-```ts
-type Variant = "primary" | "secondary" | "light" | "danger"
-  | "warning" | "success" | "custom" | "link";
-type Size = "sm" | "md" | "lg";
-type FlexAlign = "start" | "center" | "end" | "baseline" | "stretch";
-type FlexJustify = "start" | "center" | "end" | "between" | "around";
-```
-
-`variant="custom"` is Badge-only (requires `color`). `variant="link"` is
-Button-only.
-
-## Component catalog
-
-**Check this list before building anything.** If something close exists, extend
-it (add a prop) instead of forking.
-
-### Layout — `layout/`
-
-| Component | Purpose | Key props |
-|-----------|---------|-----------|
-| `Page` | Outermost page shell | `fillHeight`, `padded`, `gap="none"\|"sm"\|"md"`, `maxWidth="none"\|"narrow"\|"default"\|"wide"`, `loading` (centered spinner) |
-| `AuthPage` | Centered card for login/consent/2FA views | `title`, `subtitle`, `width="narrow"\|"wide"`, `footer` |
-| `Card` | Bordered content block | `header={{title, actions}}` or node, `progress={{current, total, label}}`, `footer`, `hoverable`, `onClick`, `padding="none"\|"small"\|"default"\|"large"`, `align`, `variant` |
-| `BorderedSection` | Titled region on a detail page | `title`, `actions`, `layout="stack"\|"row"`, `gap="sm"\|"md"` |
-| `SectionHeader` | Heading with extras | `title`, `subtitle`, `badges`, `preface`, `center`, `actions`, `leading`, `as="h1"…"h4"` (default `h3`), `dense`, `divider` |
-| `Centered` | Center a child in available space | — |
-| `Row` / `Col` | Flex row / column | `size` (gap), `align`, `justify`, `wrap`; `Row` `inline`; `Col` `span="full"`, `divider="solid-top"` |
-| `AppTopBar` / `AppTopBarLink` | The app's top bar | `brand`, `actions` (theme toggle, user menu), `navLabel`; children are `AppTopBarLink as={NavLink} to icon` (`as` defaults to `a`, so an external `href` mixes in). The links fold behind a menu button whenever they don't fit between the brand and the actions (measured, and re-measured as links or actions change), and always at `NARROW_SCREEN` (≤768px); the menu closes on a link or Escape. Actions can shrink (`min-width: 0`), so an action that should truncate rather than overflow sets its own `min-width: 0` |
-| `SectionLayout` | Sidebar + content for a section, inside the app's body below the top bar | `title`, `sidebar` (a `Sidebar`), `children` (the `<Outlet />`), `collapsedStorageKey` (remembers the collapse; pass an app's old key to keep users' choice). At `NARROW_SCREEN` the sidebar is a drawer with a backdrop, closed on a link or Escape and `inert` while closed. Its parent must be a flex container of bounded height |
-
-### Forms — `forms/`
-
-| Component | Purpose | Key props |
-|-----------|---------|-----------|
-| `Form` | `<form>` wrapper that checks its fields on submit | `onSubmit` (only once every field passes `required`, `pattern`, `minLength`, `type`, `min`/`max`), `error` (form-level banner, e.g. the server's 400), `id`, `noValidate` |
-| `FormGrid` | Responsive grid of fields or detail labels | `columns={1\|2\|3\|4}` (default 2), `gap="sm"\|"md"\|"lg"` |
-| `FormActions` | Footer row of buttons outside a Modal | `align="right"\|"between"\|"center"\|"left"\|"fill"`, `spacing` |
-| `FormError` | Form-level error block | `children` |
-| `DetailField` | Read-only label/value pair | `label`, `value`, `action` |
-| `InfoRow` | Compact label/value | `label`, `value`, `layout="horizontal"\|"stacked"` |
-
-### Inputs — `inputs/`
-
-| Component | Purpose | Key props |
-|-----------|---------|-----------|
-| `Input` | Text/number/email/… | `type`, `label`, `required`, `pattern`, `minLength`, `maxLength`, `placeholder`, `prefix`, `suffix`, `error` (also marks it `aria-invalid`), `helperText`, `showCharCount`, `size` |
-| `TextArea` | Multi-line text | Same shell props as `Input` |
-| `Select` | Value-typed dropdown | `options=[{value, label}]`, `value`, `onChange(value \| undefined)`, `placeholder` |
-| `MultiSelect` | Multi-value chips | `options`, `value`, `labelKey`, `onChange(values)` |
-| `SearchSelect` | Filterable single select over local options | `options`, `value`, `getOptionLabel`, `getOptionKey`, `onSelect`, `renderOption` |
-| `Typeahead` | Async/local search picker | `options`, `onSelect`, `value`, `labelKey` **or** `renderOption`, `onFilterChange`, `lazyLoad`, `showAll` |
-| `SearchList` | Search results list without an input shell | Pair with a custom trigger |
-| `LanguageSelect` | Language picker over `SUPPORTED_LANGUAGES` | `value`, `onChange`, `includeNone` |
-| `Checkbox` / `CheckboxGroup` | One box / a set | Group: `name`, `options`, `values`, `onChange(values)` |
-| `RadioGroup` | Radio set | `name`, `options`, `value`, `onChange` |
-| `Switch` | Toggle | `checked`, `onChange`, `label`, `labelLocation`, `isLoading`, `size="sm"\|"md"` |
-| `PhoneInput` | E.164 phone with country | `CountryCode` type re-exported |
-| `DateInput` / `DateTimeInput` / `TimeInput` | Date pickers | DateInput: `yyyy-mm-dd` out; DateTimeInput: ISO timestamp out; TimeInput: `HH:mm` |
-| `Dropdown` | Anchored popover menu | `label`, `icon`, `align="left"\|"right"`, `renderCaret`, `isOpen`, `onOpenChange` |
-| `ColorPicker` | Hex chooser | For user-supplied data only |
-| `RichTextEditor` | Tiptap WYSIWYG | Don't build custom Markdown UI |
-| `FileUpload` | File input with list | `onFileSelect`, `multiple`, `accept`, `maxSize`, `allowDirectory`, `renderFiles` |
-| `FileDropZone` | Drag-and-drop target | `onFilesSelected`, `onError`, `maxFiles`, `accept` |
-
-### Buttons — `buttons/`
-
-| Component | Purpose | Key props |
-|-----------|---------|-----------|
-| `Button` | Text button | `variant`, `size`, `isLoading`, `disabled`, `align`, `shadow`, `fullWidth`, `type`, `form`, `title` |
-| `IconButton` | Button with a FontAwesome icon | `ButtonProps` + `icon` |
-| `RowActions` | Inline row of action buttons in a table cell | `align="start"\|"center"\|"end"`, `gap="xs"\|"sm"\|"md"` |
-
-### Overlays — `overlays/`
-
-| Component | Purpose | Key props |
-|-----------|---------|-----------|
-| `Modal` | Standard modal (focus trap, Escape closes) | `show`, `onClose`, `title`, `footerButtons=[…]`, `size="sm"\|"md"\|"lg"\|"full"` — its overlay is `z-index: 9999`, so an app's toasts need a higher one (react-toastify: `--toastify-z-index`) |
-| `ConfirmationModal` | Confirm/cancel dialog with a danger button | `show`, `handleHide`, `handleConfirm`, `title`, `body` (string), `confirmButtonText`, `cancelButtonText`, `isLoading` |
-| `Portal` | Render into `document.body` | Building block for Modal, Tooltip, Typeahead, SearchList, SearchSelect |
-
-### Theme — `theme/`
-
-| Component | Purpose | Key props |
-|-----------|---------|-----------|
-| `ThemeProvider` | App-defined token values for light and dark | `theme={{ light, dark }}` — `ThemeTokens` by camelCased name; missing `…Hover`/`…Active` shades are mixed from the family color |
-
-### Feedback — `feedback/`
-
-| Component | Purpose | Key props |
-|-----------|---------|-----------|
-| `Alert` | Inline banner | `variant`, `heading`, `dismissible`, `onDismiss`, `size` |
-| `Badge` | Status pill | `variant`, `size`, `pill` (default true), `subtle`, `color` (custom), `onRemove`, `startIcon`, `onClick` |
-| `Spinner` | Inline spinner | `size`, `variant` — wrap in `<Centered>` for area loaders |
-| `LoadingOverlay` | Blocking overlay | `show`, `message`, `fullPage` |
-| `ProgressBar` | Determinate progress | `progress` (0–100), `showPercentage` |
-| `EmptyState` | "No data" placeholder | `layout="inline"\|"block"`, `icon`, `action` (block only) |
-| `Tooltip` | Hover/focus tooltip around one element | `content`, `position`, `fullWidth`, `disabled` |
-
-### Data display — `data-display/`
-
-| Component | Purpose | Key props |
-|-----------|---------|-----------|
-| `InfiniteScroll` | List-page workhorse: filters, sort, selection, load-more | `menu` (`menu.titleAs="h1"|"h2"|"h3"|"h4"|"p"` sets the title's element, default `h2`; `h1` when the list is the page, so no separate `SectionHeader` is needed), `columns`, `data`, `hasMore`, `isLoading`, `onQueryChange`, `onReload`, `applyMode="immediate"|"manual"` (default immediate: filters apply as they change), `onRowClick`, `onAddNew`, `onDelete`, `onDownload`, `hideFilters`, `hideSelectColumn` |
-| `TableFilters` | InfiniteScroll's filter bar on its own, for paged or other tables | `filters` (as `menu.filters`), `onChange(params)` (spread into `usePaginated`'s `params`), `applyMode`. Below 640px both fold the filters behind a "Filters (n)" toggle |
-| `Table` | Static table | `columns`, `rows`, `rowKey`, `onRowClick`, `emptyMessage`, `striped`, `bordered`, `hover`, `maxHeight` |
-| `DataTable` | Table with a leading (selection) column — InfiniteScroll's body | `columns`, `rows` (`TableRow<T>[]`), `leadingColumn`, `onRowClick` |
-| `TableCellLink` / `TableCellButton` | Keyboard-reachable link or button in a row's primary cell (Table, DataTable, InfiniteScroll) | `TableCellLink as={Link} to` — `as` defaults to `a`; `TableCellButton onClick` |
-| `StatCard` | KPI tile | `label`, `value`, `icon`, `iconVariant`, `trailing`, `href`, `onClick`, `compact` |
-| `SummaryRow` | Strip of label/value metrics | `items: SummaryRowItem[]` |
-| `ListCard` | Card of label/value items | `listTitle`, `items`, `headerActions`, `footerButtons` |
-| `ListRow` | Bare row with trailing actions | `actions` |
-| `TagCard` | Titled set of tags | `title`, `tags`, `color="primary"\|"secondary"`, `emptyText` |
-| `ImagePreview` | Thumbnails with clear/change | `previewUrls`, `onClear`, `onChange` |
-| `ColorSwatch` | Color block for data-supplied colors | `color`, `size`, `bordered`, `title` |
-| `AddressBlock` | Formatted postal address | `address: AddressBlockAddress`, `label`, `variant="full"\|"compact"` |
-| `RecoveryCodeGrid` | 2FA recovery codes | `codes`, `columns={1\|2\|3}`, `numbered` |
-| `SecretDisplay` | Masked secret, reveal + copy | `value`, `copyable`, `revealable`, `maskLength` |
-
-`TableColumn<T>`: `title`, `dataKey`, `width`/`minWidth`/`maxWidth`, `align`,
-`hidden`, `disableRowClick`, `headerElement`, `cellElement(row, index)`.
-
-`onRowClick` is a mouse convenience — rows are not focusable. Give a clickable table a
-`TableCellLink` (or `TableCellButton`, for a dialog) in the row's primary cell, with badges
-and other extras outside it. Row click ignores clicks on any link, button or control in a
-cell, so those need neither `stopPropagation` nor `disableRowClick`.
-
-### Navigation — `navigation/`
-
-| Component | Purpose | Key props |
-|-----------|---------|-----------|
-| `Tabs` | Tab strip with optional panels | `tabs=[{key, label, content?, disabled?}]`, `active`, `onChange`, `stripOnly` |
-| `TabButton` | One tab-styled button | `active`, `onClick`, `disabled` |
-| `Breadcrumbs` | Path nav | `items=[{label, path, onClick?}]` |
-| `Stepper` | Multi-step progress | `steps=[{key, label, icon?, status, clickable?}]`, `orientation`, `onStepClick` |
-| `Pagination` | Page controls for a paged list | `page`, `pageCount`, `onPageChange`, `total` + `pageSize` ("51–75 of 240"), `pageSizeOptions` + `onPageSizeChange`, `siblingCount`, `size` |
-| `Sidebar` / `SidebarNavGroup` / `SidebarNavLink` | Section nav | `SidebarNavGroup label`; `SidebarNavLink as={NavLink} to icon` — `as` defaults to `a` |
-
-## Hooks (`src/hooks/`)
-
-| Hook | Purpose |
-|------|---------|
-| `useInfiniteCursor` | **Default** list fetching for cursor endpoints (`{ data, hasMore, limit, nextCursor }`). Takes `axiosInstance`, `endpoint`, `queryKey`, `orgId`, `initialLimit`, `enabled`; returns `UseInfiniteReturn<T>` for `InfiniteScroll` |
-| `usePaginated` | One page at a time from an offset endpoint (`limit`/`offset` in, `{ data, total }` out) for `Pagination`. Takes `axiosInstance`, `endpoint`, `queryKey`, `initialPageSize`, `params` (filters/sort; a change returns to page 1); returns `data`, `total`, `page`, `pageCount`, `setPage`, `setPageSize` |
-| `useInfiniteArchivableCursor` | Same, for archivable resources — lifts the "Archived" filter to a top-level `includeArchived` param |
-| `useInfinite` | Legacy offset pagination — don't use in new code; exports the `UseInfiniteReturn` type |
-| `useLocalStorage` | Typed localStorage with cross-tab sync |
-| `useFloatingPosition` | Anchor-relative positioning (Tooltip, SearchSelect) |
-| `useOutsideClick` | Click-outside detection |
-| `useListKeyboard` | Arrow/Enter/Escape navigation for dropdown lists |
-| `useScrollIntoView` | Scroll the highlighted item into view |
-| `useDebouncedValue` | Debounce a value by N ms |
-| `useFocusTrap` | Trap Tab focus in a container (Modal) |
-| `useMediaQuery` | Whether a media query matches, live; `false` on the server and while hydrating. `NARROW_SCREEN` is the breakpoint `SectionLayout` folds at, and below which `AppTopBar` always folds |
-
-## When to extend vs. build new
-
-1. **An existing component covers ~70%+** → use it; compose children, pass slots
-   as props.
-2. **A small variation** → add a prop (`size`, `variant`, `padding`, …) to the
-   existing component.
-3. **A genuinely new primitive** → new folder under the right bucket with
-   `index.tsx` + `styles.css`, exported from the flat barrel with its props type.
-4. **App-specific composition** → belongs in the app, built from these
-   primitives — not in the library.
-
-## Build
-
-```sh
-cd packages/react
-npm run build    # tsc, then node scripts/copy-css.js (copies src/**/*.css to dist/)
-npm run check    # tsc --noEmit, then the tests' tsconfig.spec.json
-npm run test     # vitest run
-npm run clean    # rm -rf dist tsconfig.tsbuildinfo
-```
-
-Or from the root: `npx nx run @kosmeo-ui/react:build`. `npm test`, `npm run check`,
-`npm run lint` and `npm run format:check` are the gate. A change to a component or
-hook comes with tests — the `testing` skill
-([../testing/SKILL.md](../testing/SKILL.md)) says how to write them.
-Every change to the library needs a version plan: `npm run version-plan`.
+In the template: `src/testing/` (`render.tsx`, `fixtures.ts`) and a component test such as
+`features/projects/components/ProjectsList.test.tsx`; end to end, `exampleo-e2e/playwright.config.ts`
+and `exampleo-e2e/src/tests/projects.spec.ts`.
 
 ## DO
 
-- **Scan the catalog before writing a component.** Extend before forking.
-- Default export the component, export `<Name>Props`, add both to the barrel.
-- One `styles.css` per component, imported by its `index.tsx`; `k-` classes only.
-- Pull every color from a token or a variant prop; add new tokens to both themes.
-- Use `PropsWithVariant` / `PropsWithSize` and the shared `Variant` / `Size` types.
-- Declare every runtime import in `package.json`.
-- Run `npm run build` in the package after changing CSS — `tsc` alone doesn't
-  copy it.
+- Scan `@kosmeo-ui/react` before writing a component; extend upstream before forking
+- Keep each feature's API calls, hooks and components inside the feature, exported through its
+  `index.ts`
+- Use `@/` imports without extensions
+- Pull every color from a token or a variant prop
+- Use `@tereo-io/react`'s axios instance; gate on the API's permission
+- Subscribe to live updates through `lib/realtime.ts`
+- Sort imports with `npm run sort-imports`; run `npm run lint` and `npm run check` before a PR
 
 ## DON'T
 
-- Never inline `style={{}}` outside the cases above, or add new `style` props.
-- Never hardcode hex/rgb/hsl or named colors.
-- Never leave the extension off a relative import.
-- Never style a class without the `k-` prefix, except third-party markup scoped under a
-  `k-` class (`.k-editor-wrapper .tiptap`).
-- Never import from an app package — the library has zero internal
-  dependencies.
-- Never put app concerns (routing, auth, HTTP clients) in a component; take
-  callbacks, an `AxiosInstance` or an `as` element type as props instead.
+- Never import from another feature (barrel included), or from `app/` into a feature or shared code
+- Never inline `style={{}}` for anything but data-driven values; never hard-code a color
+- Never import `react-router-dom`
+- Never build a component the library already has, or vendor the library's source
+- Never handle tokens, refresh or sign-in redirects yourself
+- Never open a socket outside `lib/realtime.ts`
+- Never call the API with a bare `fetch` or a fresh `axios.create()` outside `lib/`
 
-## Related skills
-
-- `comments` — comment rules for any code here.
+Related skills: `comments`, `test`, `dev`.

@@ -8,8 +8,8 @@ import useListKeyboard from "../../../hooks/useListKeyboard.js";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useState, useRef, useEffect, useId } from "react";
 import FieldShell from "../../forms/fieldShell/index.js";
+import type { PropsWithSize } from "../../types.js";
 import { DropDownSection } from "./dropDown.js";
-import { PropsWithSize } from "../../types.js";
 import { itemKeys } from "./utils.js";
 import "./styles.css";
 

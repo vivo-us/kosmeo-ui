@@ -1,6 +1,6 @@
 "use client";
 
-import { PropsWithVariant } from "../../types.js";
+import type { PropsWithVariant } from "../../types.js";
 import "./styles.css";
 
 export interface ProgressBarProps extends PropsWithVariant {

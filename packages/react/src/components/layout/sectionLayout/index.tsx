@@ -3,6 +3,7 @@
 import useMediaQuery, { NARROW_SCREEN } from "../../../hooks/useMediaQuery.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import useLocalStorage from "../../../hooks/useLocalStorage.js";
+import type { ReactNode } from "react";
 import "./styles.css";
 import {
   faBars,
@@ -10,7 +11,6 @@ import {
   faChevronRight,
 } from "@fortawesome/free-solid-svg-icons";
 import {
-  ReactNode,
   useEffect,
   useId,
   useRef,

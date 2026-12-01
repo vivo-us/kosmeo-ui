@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UseInfiniteReturn } from "./useInfinite.js";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { AxiosInstance } from "axios";
+import type { AxiosInstance } from "axios";
 
 interface CursorPageResponse<T> {
   data: T[];

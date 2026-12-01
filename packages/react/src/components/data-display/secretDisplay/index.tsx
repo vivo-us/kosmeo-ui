@@ -1,7 +1,8 @@
 "use client";
 
 import IconButton from "../../buttons/iconButton/index.js";
-import { ReactNode, useState } from "react";
+import type { ReactNode } from "react";
+import { useState } from "react";
 import "./styles.css";
 import {
   faCheck,

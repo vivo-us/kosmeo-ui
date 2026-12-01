@@ -13,7 +13,7 @@ import {
   faPlus,
   faRotate,
 } from "@fortawesome/free-solid-svg-icons";
-import {
+import type {
   SortDirection as SortDirectionType,
   InfiniteScrollMenu,
   InfiniteScrollMenuLimitOption,

@@ -1,7 +1,7 @@
 "use client";
 
 import MandatoryAsterisk from "../requiredAsterisk/index.js";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import "./styles.css";
 
 interface FieldShellProps {
