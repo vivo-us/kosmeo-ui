@@ -50,9 +50,10 @@ const filters: InfiniteScrollMenuFilter[] = [
 ];
 
 // usePaginated fetches one page at a time from a cursor-paginated endpoint
-// (`limit` + `cursor` in, `{ data, hasMore, limit, nextCursor }` out) through
-// the app's axios instance, here the demo's mock API. With no total, Pagination
-// shows Previous and Next.
+// (`limit` + `cursor` in, `{ data, hasMore, limit, nextCursor, prevCursor }`
+// out) through the app's axios instance, here the demo's mock API. A cursor
+// only reaches the page beside it, so Pagination shows Previous and Next;
+// `includeTotal` adds the page count and the "1–5 of 48" summary.
 // TableFilters reports the applied filters as params to spread into it.
 export const PagedTable = () => {
   const [filterParams, setFilterParams] = useState<Record<string, string>>({});
@@ -61,6 +62,7 @@ export const PagedTable = () => {
     endpoint: "/customers",
     queryKey: "gallery-customers",
     initialPageSize: 5,
+    includeTotal: true,
     params: { sort: "name", sortDir: "asc", ...filterParams },
   });
 
@@ -78,7 +80,9 @@ export const PagedTable = () => {
       <Pagination
         page={customers.page}
         hasNextPage={customers.hasNextPage}
+        pageCount={customers.pageCount}
         onPageChange={customers.setPage}
+        total={customers.total}
         pageSize={customers.pageSize}
         pageSizeOptions={[5, 10, 25]}
         onPageSizeChange={customers.setPageSize}

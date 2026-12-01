@@ -19,6 +19,11 @@ interface UseInfiniteCursorOptions {
   orgId?: string | null;
   /** Page size until InfiniteScroll sends its own (default: 25, InfiniteScroll's default). */
   initialLimit?: number;
+  /**
+   * Asks the first page for `total` (`includeTotal=true`). Only for a list
+   * that offers it: one too big to count answers 400.
+   */
+  includeTotal?: boolean;
   enabled?: boolean;
 }
 
@@ -26,6 +31,8 @@ export interface UseInfiniteReturn<T> {
   /** Every row loaded so far, across pages. */
   data: T[];
   hasMore: boolean;
+  /** Rows the filters match across every page, with `includeTotal`. */
+  total?: number;
   /** True until the first page arrives. */
   isLoading: boolean;
   /** True while a later page loads. */
@@ -56,6 +63,7 @@ const useInfiniteCursor = <T extends { id: number | string }>(
     queryKey,
     orgId,
     initialLimit = 25,
+    includeTotal = false,
     enabled = true,
   } = options;
 
@@ -68,8 +76,8 @@ const useInfiniteCursor = <T extends { id: number | string }>(
   // An array stem nests "infinite" as its own segment so prefix invalidations
   // like `["projects", projectId]` still match.
   const infiniteKey = Array.isArray(queryKey)
-    ? [...queryKey, "infinite", orgId ?? null, queryString]
-    : [`${queryKey}-infinite`, orgId ?? null, queryString];
+    ? [...queryKey, "infinite", orgId ?? null, queryString, includeTotal]
+    : [`${queryKey}-infinite`, orgId ?? null, queryString, includeTotal];
 
   const query = useInfiniteQuery<CursorPage<T>, Error>({
     queryKey: infiniteKey,
@@ -82,6 +90,8 @@ const useInfiniteCursor = <T extends { id: number | string }>(
         listParams(queryString ?? defaultQuery)
       );
       if (pageParam) params.set("cursor", pageParam as string);
+      // The standard asks for the total on the first page only.
+      else if (includeTotal) params.set("includeTotal", "true");
       const res = await axiosInstance.get<CursorPage<T>>(
         `${endpoint}?${params.toString()}`,
         { signal }
@@ -128,6 +138,7 @@ const useInfiniteCursor = <T extends { id: number | string }>(
   return {
     data,
     hasMore,
+    total: query.data?.pages[0]?.total,
     isLoading: query.isLoading || (enabled && queryString === null),
     isLoadingMore: query.isFetchingNextPage,
     isReloading:

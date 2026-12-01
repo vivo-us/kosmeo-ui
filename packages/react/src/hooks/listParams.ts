@@ -1,12 +1,16 @@
 /**
  * A page of a cursor-paginated list, as VIVO APIs return it (standards
- * 5.15). `nextCursor` is null on the last page.
+ * 5.15). `nextCursor` is null on the last page and `prevCursor` on the first.
+ * `total` is there only when the request asked `includeTotal=true` and the
+ * list offers it.
  */
 export interface CursorPage<T> {
   data: T[];
   hasMore: boolean;
   limit: number;
   nextCursor: string | null;
+  prevCursor: string | null;
+  total?: number;
 }
 
 export type ListParams = Record<string, string | number | boolean | undefined>;

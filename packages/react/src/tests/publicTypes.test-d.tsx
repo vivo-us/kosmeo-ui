@@ -78,6 +78,8 @@ describe("list hooks", () => {
       hasMore: boolean;
       limit: number;
       nextCursor: string | null;
+      prevCursor: string | null;
+      total?: number;
     }>();
   });
 });

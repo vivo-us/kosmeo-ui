@@ -16,5 +16,6 @@ export const useCustomersPage = (filters: Record<string, string>) =>
     endpoint: "/customers",
     queryKey: QUERY_KEY,
     initialPageSize: 25,
+    includeTotal: true,
     params: { sort: "signedUp", sortDir: "desc", ...filters },
   });

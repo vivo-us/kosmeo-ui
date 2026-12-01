@@ -53,7 +53,8 @@ checks to run before a pull request and how releases work.
   `Pagination`.
 - `InfiniteScroll`, `useInfiniteCursor` and `usePaginated` speak the VIVO API standard's
   pagination and filtering (standards 5.15): `limit`, `cursor`, `sort`, `sortDir`, `filter[...]`
-  and `includeArchived`, against `{ data, hasMore, limit, nextCursor }` responses.
+  and `includeArchived`, against `{ data, hasMore, limit, nextCursor, prevCursor }` responses, with
+  `total` where a list offers `includeTotal`.
 - Not yet: the client doesn't enforce the standard's filter limits (500 characters a value, 100
   values per `in`, 20 clauses); the API refuses a query over them.
 

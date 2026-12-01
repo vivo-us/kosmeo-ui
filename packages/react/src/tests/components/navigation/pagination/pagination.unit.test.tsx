@@ -133,6 +133,19 @@ describe("Pagination", () => {
       ).not.toBeInTheDocument();
     });
 
+    it("shows the page count when the total is known", () => {
+      render(
+        <Pagination
+          page={2}
+          pageCount={3}
+          hasNextPage
+          onPageChange={() => {}}
+        />
+      );
+
+      expect(screen.getByText("Page 2 of 3")).toBeVisible();
+    });
+
     it.each([
       ["Previous page", 1],
       ["Next page", 3],

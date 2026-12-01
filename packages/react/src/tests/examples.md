@@ -160,13 +160,15 @@ expect(onChange).toHaveBeenCalledWith([banana]);
 
 ```ts
 /**
- * The cursor page of `total` rows that `url` asks for. The cursor is
- * `after-<id>`, the last id of the page before.
+ * The cursor page of `total` rows that `url` asks for. A cursor is
+ * `from-<index>`, the position of the page's first row, so `nextCursor` and
+ * `prevCursor` read the pages either side. `total` comes with
+ * `includeTotal=true`.
  */
 const page = (url: URL, total = 23) => {
   const limit = Number(url.searchParams.get("limit"));
   const cursor = url.searchParams.get("cursor");
-  const start = cursor ? Number(cursor.replace("after-", "")) : 0;
+  const start = cursor ? Number(cursor.replace("from-", "")) : 0;
   const rows = Array.from({ length: total }, (_, i) => ({ id: i + 1 })).slice(
     start,
     start + limit
@@ -176,7 +178,9 @@ const page = (url: URL, total = 23) => {
     data: rows,
     hasMore,
     limit,
-    nextCursor: hasMore ? `after-${start + limit}` : null,
+    nextCursor: hasMore ? `from-${start + limit}` : null,
+    prevCursor: start > 0 ? `from-${Math.max(0, start - limit)}` : null,
+    ...(url.searchParams.get("includeTotal") === "true" && { total }),
   };
 };
 
@@ -199,14 +203,14 @@ const loaded = async (params?: Record<string, string>) => {
   return hook;
 };
 
-it("requests the next page with the last page's cursor and the extra params", async () => {
+it("requests the next page with nextCursor and the extra params", async () => {
   const requests = serve("/rows", (url) => page(url));
   const { result } = await loaded({ sort: "name" });
 
   act(() => result.current.setPage(2));
 
   await waitFor(() => expect(result.current.data[0]?.id).toBe(11));
-  expect(requests.at(-1)?.search).toBe("?sort=name&limit=10&cursor=after-10");
+  expect(requests.at(-1)?.search).toBe("?sort=name&limit=10&cursor=from-10");
 });
 ```
 

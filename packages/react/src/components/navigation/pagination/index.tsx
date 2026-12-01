@@ -14,13 +14,14 @@ import {
 export interface PaginationProps extends PropsWithSize {
   /** Current page, starting at 1. */
   page: number;
-  /**
-   * Total number of pages, for numbered pages. Leave it out for a
-   * cursor-paginated list, which has no total: Pagination then shows
-   * Previous, the current page and Next, enabled by `hasNextPage`.
-   */
+  /** Total number of pages, if known. */
   pageCount?: number;
-  /** Whether there is a page after this one, when there is no `pageCount`. */
+  /**
+   * For a cursor-paginated list, whether a page follows this one. Given, it
+   * switches Pagination to Previous, "Page N" (or "Page N of M" with
+   * `pageCount`) and Next, since a cursor only reaches the page beside it.
+   * Leave it out for numbered pages, which need `pageCount`.
+   */
   hasNextPage?: boolean;
   onPageChange: (page: number) => void;
   /** Total item count. With `pageSize`, shows a "51–75 of 240" summary. */
@@ -39,7 +40,7 @@ export interface PaginationProps extends PropsWithSize {
 const Pagination = ({
   page,
   pageCount,
-  hasNextPage = false,
+  hasNextPage,
   onPageChange,
   total,
   pageSize,
@@ -50,9 +51,9 @@ const Pagination = ({
   "aria-label": ariaLabel = "Pagination",
 }: PaginationProps) => {
   const pageSizeId = useId();
-  const numbered = pageCount !== undefined;
+  const numbered = hasNextPage === undefined;
   const lastPage = numbered
-    ? Math.max(pageCount, 1)
+    ? Math.max(pageCount ?? 1, 1)
     : Math.max(page, 1) + (hasNextPage ? 1 : 0);
   const current = Math.min(Math.max(page, 1), lastPage);
 
@@ -92,6 +93,7 @@ const Pagination = ({
         {!numbered && (
           <li className="k-pagination-current" aria-current="page">
             Page {current}
+            {pageCount !== undefined && ` of ${pageCount}`}
           </li>
         )}
         {numbered &&

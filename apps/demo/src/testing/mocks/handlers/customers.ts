@@ -60,6 +60,8 @@ export const customersHandlers = [
       hasMore: next < rows.length,
       limit,
       nextCursor: next < rows.length ? String(next) : null,
+      prevCursor: start > 0 ? String(Math.max(0, start - limit)) : null,
+      ...(params.get("includeTotal") === "true" && { total: rows.length }),
     });
   }),
 

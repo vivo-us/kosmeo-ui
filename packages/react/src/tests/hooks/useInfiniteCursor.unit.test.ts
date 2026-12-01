@@ -130,6 +130,44 @@ describe("useInfiniteCursor", () => {
     expect(requests).toHaveLength(2);
   });
 
+  describe("includeTotal", () => {
+    it("asks the first page for the total and returns it", async () => {
+      const requests = serve("/rows", (url) => ({
+        ...twoPages(url),
+        ...(url.searchParams.has("includeTotal") && { total: 5 }),
+      }));
+      const { result } = renderHook(
+        () =>
+          useInfiniteCursor<Row>({
+            axiosInstance: api(),
+            endpoint: "/rows",
+            queryKey: "rows",
+            initialLimit: 3,
+            includeTotal: true,
+          }),
+        { wrapper: createWrapper() }
+      );
+      await waitFor(() => expect(result.current.data).toHaveLength(3));
+
+      act(() => result.current.loadMore());
+
+      await waitFor(() => expect(result.current.data).toHaveLength(5));
+      expect(requests.map((url) => url.search)).toEqual([
+        "?limit=3&includeTotal=true",
+        "?limit=3&cursor=p2",
+      ]);
+      expect(result.current.total).toBe(5);
+    });
+
+    it("has no total without it", async () => {
+      const { result } = setup();
+
+      await waitFor(() => expect(result.current.data).toHaveLength(3));
+
+      expect(result.current.total).toBeUndefined();
+    });
+  });
+
   describe("includeArchived", () => {
     it("lifts the Archived filter to its own includeArchived parameter", async () => {
       const { result, requests } = setup();
