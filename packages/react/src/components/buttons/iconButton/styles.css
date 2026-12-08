@@ -9,6 +9,13 @@
   min-height: 1.5em;
 }
 
+/* The reset gives svg max-width: 100%, which lets a flex item shrink the
+   icon to 0px wide when the button's padding leaves no room for content. */
+.k-icon-button-body > svg {
+  flex-shrink: 0;
+  max-width: none;
+}
+
 .k-icon-button-body:disabled {
   cursor: not-allowed;
 }
