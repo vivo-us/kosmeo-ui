@@ -1,7 +1,7 @@
 {
   "name": "kosmeo-ui",
   "version": "0.1.0",
-  "description": "kosmeo UI packages — React components themed with CSS variables, light and dark",
+  "description": "kosmeo UI packages \u2014 React components themed with CSS variables, light and dark",
   "author": "VIVO",
   "license": "Apache-2.0",
   "private": true,
@@ -49,5 +49,8 @@
     "readme:check": "node scripts/check-readme-examples.ts",
     "version-plan": "nx release plan",
     "version-plan:check": "nx release plan:check"
+  },
+  "overrides": {
+    "minimatch@>=11.0.6 <11.0.10": "^11.0.12"
   }
 }
