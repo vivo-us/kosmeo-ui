@@ -1,6 +1,6 @@
 {
   "name": "@kosmeo-ui/react",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "React components themed with CSS variables, light and dark",
   "keywords": [
     "react",
