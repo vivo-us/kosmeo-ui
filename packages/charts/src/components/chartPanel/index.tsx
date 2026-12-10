@@ -1,7 +1,7 @@
 "use client";
 
 import ActionsMenu, { ActionsSlot, useActionsHost } from "./actionsMenu.js";
-import { useEffect, useId, useRef, useState } from "react";
+import { Children, useEffect, useId, useRef, useState } from "react";
 import { Portal, Spinner } from "@kosmeo-ui/react";
 import type { ReactNode, RefObject } from "react";
 import "./styles.css";
@@ -9,9 +9,9 @@ import "./styles.css";
 /** Narrower than this by default, a panel's actions fold into a menu. */
 export const FOLD_ACTIONS_BELOW = 480;
 
-/** Whether a node renders nothing: the `false` of `{cond && <Chart />}`, or "". */
+/** Whether a node renders nothing: the `false` of `{cond && <Chart />}`, "", or a list of them. */
 const isEmpty = (node: ReactNode) =>
-  node === undefined || node === null || node === false || node === "";
+  Children.toArray(node).every((child) => child === "");
 
 /** Whether the element is narrower than `below` pixels, as it is resized. */
 const useNarrow = (ref: RefObject<HTMLElement | null>, below: number) => {

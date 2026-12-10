@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { UNREAD_THEME, useChartTheme } from "../theme.js";
 import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { ThemeProvider } from "@kosmeo-ui/react";
-import { useChartTheme } from "../theme.js";
 
 const FirstColour = () => <p>{useChartTheme().palette[0] || "unset"}</p>;
 
@@ -18,6 +18,12 @@ describe("useChartTheme", () => {
 
     expect(read).not.toHaveBeenCalled();
     expect(html).toBe("<p>unset</p>");
+  });
+
+  it("is UNREAD_THEME until mounted", () => {
+    const Unread = () => <p>{String(useChartTheme() === UNREAD_THEME)}</p>;
+
+    expect(renderToString(<Unread />)).toBe("<p>true</p>");
   });
 
   it("reads the page's colours once mounted", () => {

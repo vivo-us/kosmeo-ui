@@ -159,6 +159,15 @@ describe("StatCard change", () => {
       "-0.1%",
       "k-stat-card-change-bad",
     ],
+    ["a half rise", 0.25, undefined, "+0.3%", "k-stat-card-change-good"],
+    ["a half fall", -0.25, undefined, "-0.3%", "k-stat-card-change-bad"],
+    [
+      "a fall of half a tenth",
+      -0.05,
+      undefined,
+      "-0.1%",
+      "k-stat-card-change-bad",
+    ],
   ])(
     "shows %s as a signed percentage, toned",
     (_, value, upIsGood, text, tone) => {
@@ -184,6 +193,18 @@ describe("StatCard change", () => {
     );
   });
 
+  it("tones a labelled change by its value, unrounded", () => {
+    render(
+      <StatCard
+        label="Yield"
+        value="4.1%"
+        change={{ value: 0.04, label: "+4 bps" }}
+      />
+    );
+
+    expect(screen.getByText("+4 bps")).toHaveClass("k-stat-card-change-good");
+  });
+
   it("shows the change in the compact layout too", () => {
     render(
       <StatCard label="Orders" value={42} compact change={{ value: 1 }} />
@@ -202,10 +223,13 @@ describe("StatCard change", () => {
 });
 
 describe("StatCard change colour", () => {
-  const styles = readFileSync(
-    resolve(import.meta.dirname, "../../../../styles.css"),
-    "utf8"
-  );
+  const read = (path: string) =>
+    readFileSync(resolve(import.meta.dirname, "../../../../", path), "utf8");
+  const styles = read("styles.css");
+  // The token StatCard's stylesheet colours a good change with.
+  const goodChange = read("components/data-display/statCard/styles.css").match(
+    /\.k-stat-card-change-good\s*\{\s*color:\s*var\(--k-([a-z0-9-]+)\)/
+  )![1];
   /** A token's value in the stylesheet block that opens with `selector`. */
   const token = (selector: string, name: string) => {
     const block = styles.slice(styles.indexOf(`${selector} {`));
@@ -233,10 +257,7 @@ describe("StatCard change colour", () => {
     "reads a good change at 4.5:1 or more in %s on %s",
     (selector, background) => {
       expect(
-        contrast(
-          token(selector, "success-color-text"),
-          token(selector, background)
-        )
+        contrast(token(selector, goodChange), token(selector, background))
       ).toBeGreaterThanOrEqual(4.5);
     }
   );

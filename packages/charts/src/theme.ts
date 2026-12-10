@@ -41,7 +41,7 @@ export const UNREAD_THEME: ChartTheme = {
 };
 
 /**
- * The chart theme, read after mount (empty until then), and again when the
+ * The chart theme, read after mount (`UNREAD_THEME` until then), and again when the
  * page switches between light and dark (`data-theme` on `<html>`, or the
  * system preference an app may follow) or the nearest `ThemeProvider`'s
  * theme changes.

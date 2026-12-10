@@ -11,8 +11,29 @@ import {
   useSyncExternalStore,
 } from "react";
 
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = [
+  "button:not([disabled])",
+  "[href]",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]",
+]
+  .map((selector) => `${selector}:not([tabindex="-1"])`)
+  .join(", ");
+
+// A click on these is not an action taken: a field is clicked to type in or
+// choose from, and a control with aria-expanded (Dropdown's trigger) opens
+// something of its own.
+const STAYS_OPEN =
+  "input, select, textarea, label, [contenteditable], [aria-expanded]";
+
+// visibilityProperty was checkVisibilityCSS before Chrome 121, and Safari
+// before 17.4 has no checkVisibility.
+const isVisible = (el: HTMLElement) =>
+  el.checkVisibility
+    ? el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })
+    : getComputedStyle(el).visibility !== "hidden";
 
 const subscribeNever = () => () => {};
 
@@ -75,7 +96,7 @@ const ActionsMenu = ({ host }: { host: HTMLElement }) => {
     // Visible only: a closed Dropdown's items are in the popover too.
     const focusables = () =>
       Array.from(popover.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-        (el) => el.checkVisibility?.({ visibilityProperty: true }) ?? true
+        isVisible
       );
     // Keyboard users land on the first action, as the portal puts the
     // popover at the end of the page, away from the trigger.
@@ -86,6 +107,18 @@ const ActionsMenu = ({ host }: { host: HTMLElement }) => {
       close();
       triggerRef.current?.focus();
     };
+    // Focus left in the popover would fall to <body> as it hides; focus an
+    // action moved (to a dialog it opened) stays where it went.
+    const closeFromWithin = (orBody: boolean) => {
+      const active = document.activeElement;
+      if (
+        popover.contains(active) ||
+        (orBody && (active === null || active === document.body))
+      )
+        triggerRef.current?.focus({ preventScroll: true });
+      close();
+    };
+    const closeOnMove = () => closeFromWithin(false);
     const onMouseDown = (e: MouseEvent) => {
       const target = e.target as Node;
       if (!triggerRef.current?.contains(target) && !popover.contains(target))
@@ -97,11 +130,10 @@ const ActionsMenu = ({ host }: { host: HTMLElement }) => {
     // Native, not onClick: the actions render through `host`, so React
     // bubbles their events up the panel, not through the popover.
     const onClick = (e: MouseEvent) => {
-      // A control that opens something of its own (Dropdown's trigger)
-      // keeps the menu open; any other action taken closes it.
-      const control = (e.target as Element).closest("[aria-expanded]");
+      const control = (e.target as Element).closest(STAYS_OPEN);
       if (control && popover.contains(control)) return;
-      closeToTrigger();
+      // Or body: Safari doesn't focus a button it clicks.
+      closeFromWithin(true);
     };
     // The portal puts the popover at the end of the page: Tab past either
     // end would leave the panel, so it closes the menu, back on its trigger.
@@ -113,15 +145,15 @@ const ActionsMenu = ({ host }: { host: HTMLElement }) => {
       closeToTrigger();
     };
     // Placed once, beside the trigger: it closes rather than drift from it.
-    window.addEventListener("resize", close);
-    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", closeOnMove);
+    window.addEventListener("scroll", closeOnMove, true);
     document.addEventListener("mousedown", onMouseDown);
     document.addEventListener("keydown", onEscape);
     popover.addEventListener("click", onClick);
     popover.addEventListener("keydown", onTab);
     return () => {
-      window.removeEventListener("resize", close);
-      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", closeOnMove);
+      window.removeEventListener("scroll", closeOnMove, true);
       document.removeEventListener("mousedown", onMouseDown);
       document.removeEventListener("keydown", onEscape);
       popover.removeEventListener("click", onClick);

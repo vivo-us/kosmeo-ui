@@ -103,8 +103,9 @@ import { BarChart, ChartPanel, LineChart } from "@kosmeo-ui/charts";
 - `decimals` is a whole number from 0 to 20; any other shows a note instead of the chart.
 
 `EChart` sets its `option` whole whenever it changes, resizes with its box, and reads no theme: take
-the colours from `useChartTheme()`. Line, bar, pie and gauge charts are registered with ECharts;
-register any other with `use` from `echarts/core`.
+the colours from `useChartTheme()`, which is `UNREAD_THEME` until it has read the page after mount
+(skip drawing until then). Line, bar, pie and gauge charts are registered with ECharts; register any
+other with `use` from `echarts/core`.
 
 ## ChartPanel
 

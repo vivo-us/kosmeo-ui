@@ -488,6 +488,17 @@ export function toOption(
         ? String(x ?? "(none)")
         : x;
 
+  // A line visits a category axis's x values in the axis's order, not its
+  // own rows', or it would double back.
+  const atAxis = new Map(xs.map((x, j) => [x.key, j]));
+  const pointsOf = (s: BuiltSeries) =>
+    axis === "category"
+      ? [...s.points].sort(
+          ([a], [b]) =>
+            atAxis.get(xKeyOf(a, axis))! - atAxis.get(xKeyOf(b, axis))!
+        )
+      : s.points;
+
   const series = styled.map(({ s, color }, i) => ({
     name: s.name,
     type: bar ? ("bar" as const) : ("line" as const),
@@ -504,7 +515,7 @@ export function toOption(
       ? values[i]
       : aligned
         ? xs.map((x, j) => [xValue(x.raw), values[i][j]])
-        : s.points.map(([x, y]) => [xValue(x), y]),
+        : pointsOf(s).map(([x, y]) => [xValue(x), y]),
   }));
 
   const label = (x: { raw: unknown; at: number | null }) =>

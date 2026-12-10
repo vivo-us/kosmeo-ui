@@ -29,25 +29,26 @@ const data: ChartData = {
 };
 
 describe("echarts", () => {
-  it.each(["line", "bar"] as const)(
-    "registers all a %s chart's option needs: ECharts logs nothing",
-    (type) => {
-      const log = vi.spyOn(console, "log");
-      const warn = vi.spyOn(console, "warn");
-      const chart = init(null, undefined, {
-        renderer: "svg",
-        ssr: true,
-        width: 600,
-        height: 400,
-      });
-      onTestFinished(() => chart.dispose());
+  // One test: ECharts logs each notice once per process, so a second test
+  // would pass whatever its option asked for.
+  it("registers all that line and bar charts' options need: ECharts logs nothing", () => {
+    const log = vi.spyOn(console, "log");
+    const warn = vi.spyOn(console, "warn");
+    const chart = init(null, undefined, {
+      renderer: "svg",
+      ssr: true,
+      width: 600,
+      height: 400,
+    });
+    onTestFinished(() => chart.dispose());
 
+    for (const type of ["line", "bar"] as const)
       chart.setOption(
-        toOption({ type, x: "month", y: ["revenue"] }, data, theme)
+        toOption({ type, x: "month", y: ["revenue"] }, data, theme),
+        { notMerge: true }
       );
 
-      expect(log).not.toHaveBeenCalled();
-      expect(warn).not.toHaveBeenCalled();
-    }
-  );
+    expect(log).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+  });
 });

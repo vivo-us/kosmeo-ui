@@ -1,6 +1,6 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import ChartPanel from "../../../components/chartPanel/index.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { Dropdown } from "@kosmeo-ui/react";
 import { useState } from "react";
@@ -51,6 +51,29 @@ describe("ChartPanel", () => {
 
     expect(screen.getByText("The query failed.")).toBeVisible();
     expect(screen.queryByText("the chart")).not.toBeInTheDocument();
+  });
+
+  it.each([false, ""])("shows its content for a message of %j", (message) => {
+    render(
+      <ChartPanel title="Revenue" message={message}>
+        <p>the chart</p>
+      </ChartPanel>
+    );
+
+    expect(screen.getByText("the chart")).toBeVisible();
+  });
+
+  it("treats a list of false children as nothing to show", () => {
+    const { container } = render(
+      <ChartPanel title="Revenue" loading>
+        {false}
+        {false}
+      </ChartPanel>
+    );
+
+    expect(
+      container.querySelector(".k-chart-panel-body .k-spinner")
+    ).toBeInTheDocument();
   });
 
   it("shows a spinner in the body while loading with nothing to show", () => {
@@ -390,6 +413,89 @@ describe("ChartPanel folding actions", () => {
       top: "134px",
       right: "100px",
     });
+  });
+
+  it("stays open to type in a field among its actions", async () => {
+    const user = userEvent.setup();
+    render(
+      <ChartPanel
+        title="Revenue"
+        actions={<input type="search" aria-label="Filter" />}
+      />
+    );
+    resize(300);
+    await user.click(screen.getByRole("button", { name: "More actions" }));
+
+    await user.click(screen.getByRole("searchbox", { name: "Filter" }));
+    await user.keyboard("eu");
+
+    expect(screen.getByRole("group", { name: "Panel actions" })).toBeVisible();
+    expect(screen.getByRole("searchbox", { name: "Filter" })).toHaveValue("eu");
+  });
+
+  it("leaves focus where an action moved it", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <ChartPanel
+          title="Revenue"
+          actions={
+            <button
+              type="button"
+              onClick={() => screen.getByRole("textbox").focus()}
+            >
+              Rename
+            </button>
+          }
+        />
+        <input aria-label="Name" />
+      </>
+    );
+    resize(300);
+    await user.click(screen.getByRole("button", { name: "More actions" }));
+
+    await user.click(screen.getByRole("button", { name: "Rename" }));
+
+    expect(screen.queryByRole("group", { name: "Panel actions" })).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+  });
+
+  it("puts focus back on its trigger when a scroll closes it", async () => {
+    const user = userEvent.setup();
+    render(<ChartPanel title="Revenue" actions={actions} />);
+    resize(300);
+    const more = screen.getByRole("button", { name: "More actions" });
+    await user.click(more);
+
+    fireEvent.scroll(window);
+
+    expect(screen.queryByRole("group", { name: "Panel actions" })).toBeNull();
+    expect(more).toHaveFocus();
+  });
+
+  it("skips an action out of the tab order when Tab leaves the last one", async () => {
+    const user = userEvent.setup();
+    render(
+      <ChartPanel
+        title="Revenue"
+        actions={
+          <>
+            <button type="button">Refresh</button>
+            <button type="button" tabIndex={-1}>
+              Skipped
+            </button>
+          </>
+        }
+      />
+    );
+    resize(300);
+    const more = screen.getByRole("button", { name: "More actions" });
+    await user.click(more);
+
+    await user.tab();
+
+    expect(screen.queryByRole("group", { name: "Panel actions" })).toBeNull();
+    expect(more).toHaveFocus();
   });
 
   it("keeps the loading spinner in the header when folded", () => {

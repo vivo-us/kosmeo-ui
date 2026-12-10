@@ -336,6 +336,38 @@ describe("toOption", () => {
     }
   );
 
+  it("draws each unstacked line over a category x in the axis's order", () => {
+    const r = result(
+      [
+        ["month", "string"],
+        ["region", "string"],
+        ["n", "number"],
+      ],
+      [
+        ["feb", "eu", 1],
+        ["mar", "eu", 2],
+        ["jan", "us", 3],
+        ["feb", "us", 4],
+        ["mar", "us", 5],
+      ]
+    );
+
+    const o = opt(
+      toOption(
+        { type: "line", x: "month", y: ["n"], series: "region" },
+        r,
+        theme
+      )
+    );
+
+    expect(o.xAxis.data).toEqual(["feb", "mar", "jan"]);
+    expect(o.series[1].data).toEqual([
+      ["feb", 4],
+      ["mar", 5],
+      ["jan", 3],
+    ]);
+  });
+
   it.each([
     ["line", { type: "line" }],
     ["stacked area", { type: "area", stacked: true }],
