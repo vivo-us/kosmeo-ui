@@ -90,10 +90,13 @@ const bodyRow = (name: RegExp) => screen.getByRole("row", { name });
 
 /**
  * Gives every element a height, so the virtualizer sees a viewport and
- * renders a window of rows; jsdom has no layout and reports 0.
+ * renders a window of rows; jsdom has no layout and reports 0. Rows are
+ * measured by offsetHeight, and the scroll container by clientHeight.
  */
-const stubLayout = () =>
+const stubLayout = () => {
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(400);
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(400);
+};
 
 /**
  * Renders twice, as an app re-renders when its data arrives: the scroll
