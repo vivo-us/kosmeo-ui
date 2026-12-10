@@ -32,7 +32,9 @@
   "release": {
     "projects": ["@kosmeo-ui/react", "@kosmeo-ui/charts"],
     "projectsRelationship": "independent",
-    "releaseTagPattern": "{projectName}@{version}",
+    "releaseTag": {
+      "pattern": "{projectName}@{version}"
+    },
     "versionPlans": {
       "ignorePatternsForPlanCheck": ["**/*.md"]
     },
@@ -40,6 +42,7 @@
       "currentVersionResolver": "disk",
       "preserveMatchingDependencyRanges": false,
       "versionPrefix": "^",
+      "adjustSemverBumpsForZeroMajorVersion": false,
       "updateDependents": "auto",
       "versionActionsOptions": {
         "skipLockFileUpdate": true
@@ -57,5 +60,8 @@
       "tag": false
     }
   },
-  "analytics": false
+  "analytics": false,
+  "affected": {
+    "legacy": true
+  }
 }

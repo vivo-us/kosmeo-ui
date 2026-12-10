@@ -40,7 +40,7 @@ afterEach(() => {
 
 // The fake network: an unhandled request is reported through console.error,
 // which the guard above turns into a failure.
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

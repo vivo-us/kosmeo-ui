@@ -63,7 +63,8 @@ describe("hover and active shades", () => {
     [
       "mixes an active shade the theme leaves out",
       "--k-primary-color-active",
-      "color-mix(in oklab,var(--k-primary-color),black 12%)",
+      // The primary colour substituted for its var(), as a browser computes it.
+      "color-mix(in oklab, #111, black 12%)",
     ],
     [
       "mixes nothing for a family without a color",

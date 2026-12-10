@@ -11,3 +11,5 @@ node_modules/
 .claude/worktrees/
 .readme-examples/
 coverage/
+
+.nx/migrate-runs
