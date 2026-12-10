@@ -106,14 +106,14 @@ register any other with `use` from `echarts/core`.
 A bordered panel that takes its parent's height (a dashboard's grid cell), with the chart filling
 its body.
 
-| Prop      | Shows                                                                     |
-| --------- | ------------------------------------------------------------------------- |
-| `title`   | The heading, `h3` unless `as` says otherwise; it names the panel's region |
-| `status`  | Beside the title, cut short first: "Updated 10:42", a stale mark          |
-| `actions` | At the header's right: refresh, edit or menu buttons                      |
-| `loading` | A spinner: in the header over content it keeps, else in the body          |
-| `message` | In the body instead of the chart: an error, or why there is nothing       |
-| `footer`  | A note under the body: "Showing the first 1,000 rows."                    |
+| Prop      | Shows                                                                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`   | The heading, `h3` unless `as` says otherwise; it names the panel's region                                                                      |
+| `status`  | Beside the title, cut short first: "Updated 10:42", a stale mark                                                                               |
+| `actions` | At the header's right: refresh, edit or menu buttons. Below `foldActionsBelow` px wide (480; 0 never) they fold behind a "More actions" button |
+| `loading` | A spinner: in the header over content it keeps, else in the body                                                                               |
+| `message` | In the body instead of the chart: an error, or why there is nothing                                                                            |
+| `footer`  | A note under the body: "Showing the first 1,000 rows."                                                                                         |
 
 ## Theming
 

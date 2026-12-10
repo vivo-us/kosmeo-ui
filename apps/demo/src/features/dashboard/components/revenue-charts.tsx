@@ -1,6 +1,10 @@
-import { faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import { IconButton, SectionHeader } from "@kosmeo-ui/react";
 import { useState } from "react";
+import {
+  faDownload,
+  faPen,
+  faRotateRight,
+} from "@fortawesome/free-solid-svg-icons";
 import {
   AreaChart,
   BarChart,
@@ -64,14 +68,29 @@ export const RevenueCharts = () => {
           title="MRR by plan"
           status="Updated 10:42"
           loading={loading}
+          // Folded behind "More actions" when the panel is narrower than 480px.
           actions={
-            <IconButton
-              icon={faRotateRight}
-              variant="light"
-              size="sm"
-              aria-label="Refresh"
-              onClick={refresh}
-            />
+            <>
+              <IconButton
+                icon={faRotateRight}
+                variant="light"
+                size="sm"
+                aria-label="Refresh"
+                onClick={refresh}
+              />
+              <IconButton
+                icon={faDownload}
+                variant="light"
+                size="sm"
+                aria-label="Download CSV"
+              />
+              <IconButton
+                icon={faPen}
+                variant="light"
+                size="sm"
+                aria-label="Edit"
+              />
+            </>
           }
         >
           <AreaChart
