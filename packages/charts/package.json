@@ -1,6 +1,6 @@
 {
   "name": "@kosmeo-ui/charts",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "ECharts charts and chart panels for @kosmeo-ui/react apps, themed with its CSS variables",
   "keywords": [
     "react",
@@ -56,12 +56,12 @@
     "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },
   "peerDependencies": {
-    "@kosmeo-ui/react": "^2.0.0",
+    "@kosmeo-ui/react": "^2.1.0",
     "echarts": "^6.0.0",
     "react": "^19.2.7"
   },
   "devDependencies": {
-    "@kosmeo-ui/react": "*",
+    "@kosmeo-ui/react": "^2.1.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

@@ -1,3 +1,19 @@
+## 2.1.0 (2026-12-10)
+
+### 🚀 Features
+
+- `StatCard` takes a `change`: a signed percentage under the value (`{ value: 12.3 }` reads "+12.3%"), green when good and red when bad, with `upIsGood: false` for costs or churn and a `label` to show other text. The theme gains `--k-chart-color-1` to `-9` (`chartColor1`… in `ThemeProvider`), the series colours of `@kosmeo-ui/charts`, light and dark. ([#48](https://github.com/vivo-us/kosmeo-ui/pull/48))
+- `useTheme()` returns the theme the nearest `ThemeProvider` sets, or `undefined` outside one. `Button` and `IconButton` take `aria-expanded`, and `Dropdown` sets it on its trigger, so a screen reader says whether its menu is open. The theme gains `--k-success-color-text` (`successColorText`), success as text on page and card surfaces; `StatCard` colours a good change with it, at 4.5:1 or more in light and dark. `StatCard` rounds a change to one decimal place before picking its sign and colour, so `0.04` reads a neutral "0.0%" rather than a green "+0.0%". ([#51](https://github.com/vivo-us/kosmeo-ui/pull/51))
+
+### 🩹 Fixes
+
+- `IconButton`'s icon no longer collapses to 0px wide when a parent squeezes the button narrower than its padding plus the icon, which left an empty colored button. A squeezed icon-only button now keeps its icon and its natural size, so it may overflow a slot that is too small. In `InfiniteScroll`'s results-per-page and sort-direction menus, the longest option's checkbox no longer shrinks: the menu widens to fit it. ([#44](https://github.com/vivo-us/kosmeo-ui/pull/44))
+
+### ❤️ Thank You
+
+- Aaron Leman
+- Cameron Perera @cameronperera-vivo
+
 # 2.0.0 (2026-12-01)
 
 ### 🩹 Fixes
