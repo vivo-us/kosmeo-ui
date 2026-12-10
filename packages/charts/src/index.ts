@@ -10,7 +10,7 @@ export {
   PieChart,
 } from "./components/chart/kinds.js";
 export { formatAxisNumber, formatNumber } from "./format.js";
-export { readChartTheme, useChartTheme } from "./theme.js";
+export { readChartTheme, UNREAD_THEME, useChartTheme } from "./theme.js";
 export { MAX_SERIES, toOption } from "./options.js";
 export { toChartData } from "./data.js";
 

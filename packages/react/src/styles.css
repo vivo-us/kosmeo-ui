@@ -124,6 +124,8 @@ h6 {
   --k-success-color-active: #188150;
   --k-success-color-background: #157347;
   --k-success-color-background-light: #e8f5e8;
+  /* Success as text (a good change) on page and card surfaces. */
+  --k-success-color-text: #146c43;
 
   /* Background Colors */
   --k-background-color: #fafafa;
@@ -230,6 +232,7 @@ h6 {
   --k-success-color-active: #1b6d45;
   --k-success-color-background: #133e2c;
   --k-success-color-background-light: #0d2419;
+  --k-success-color-text: #5cc98f;
 
   /* Background Colors — cool-grey hierarchy */
   --k-background-color: #15181f;

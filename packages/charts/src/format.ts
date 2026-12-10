@@ -36,23 +36,39 @@ export function formatAxisNumber(value: number, decimals?: number): string {
   }).format(value);
 }
 
-const UTC_DAY = new Intl.DateTimeFormat("en-US", {
-  timeZone: "UTC",
+const DAY = {
   year: "numeric",
   month: "short",
   day: "numeric",
-});
-const UTC_MINUTE = new Intl.DateTimeFormat("en-US", {
-  timeZone: "UTC",
-  year: "numeric",
-  month: "short",
-  day: "numeric",
+} as const satisfies Intl.DateTimeFormatOptions;
+const MINUTE = {
+  ...DAY,
   hour: "2-digit",
   minute: "2-digit",
   hourCycle: "h23",
-});
+} as const satisfies Intl.DateTimeFormatOptions;
 
-/** An instant as a category label: "May 17, 2026", with the time (UTC) when not midnight. */
-export function formatDateLabel(at: number): string {
-  return at % 86_400_000 === 0 ? UTC_DAY.format(at) : UTC_MINUTE.format(at);
+const UTC_DAY = new Intl.DateTimeFormat("en-US", { ...DAY, timeZone: "UTC" });
+const UTC_MINUTE = new Intl.DateTimeFormat("en-US", {
+  ...MINUTE,
+  timeZone: "UTC",
+});
+const LOCAL_DAY = new Intl.DateTimeFormat("en-US", DAY);
+const LOCAL_MINUTE = new Intl.DateTimeFormat("en-US", MINUTE);
+
+/**
+ * A category label: "May 17, 2026", with the time when not midnight. A `date`
+ * (`utc`) is read at its UTC midnight; a `timestamp` in the viewer's zone, as
+ * a time axis shows it.
+ */
+export function formatDateLabel(at: number, utc: boolean): string {
+  if (utc)
+    return at % 86_400_000 === 0 ? UTC_DAY.format(at) : UTC_MINUTE.format(at);
+  const local = new Date(at);
+  const midnight =
+    local.getHours() === 0 &&
+    local.getMinutes() === 0 &&
+    local.getSeconds() === 0 &&
+    local.getMilliseconds() === 0;
+  return (midnight ? LOCAL_DAY : LOCAL_MINUTE).format(at);
 }

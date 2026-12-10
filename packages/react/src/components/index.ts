@@ -56,7 +56,10 @@ export {
 } from "./data-display/table/index.js";
 export { default as FormGrid } from "./forms/formGrid/index.js";
 export { default as Portal } from "./overlays/portal/index.js";
-export { default as ThemeProvider } from "./theme/themeProvider/index.js";
+export {
+  default as ThemeProvider,
+  useTheme,
+} from "./theme/themeProvider/index.js";
 export { default as InfoRow } from "./forms/infoRow/index.js";
 export type { CountryCode } from "libphonenumber-js";
 export { default as Button } from "./buttons/button/index.js";

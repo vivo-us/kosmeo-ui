@@ -15,6 +15,7 @@ import {
   type UseInfiniteReturn,
   type UsePaginatedReturn,
   type Variant,
+  useTheme,
 } from "../index.js";
 
 interface Customer {
@@ -49,6 +50,10 @@ describe("Theme", () => {
   it("names each token and rejects unknown ones", () => {
     expectTypeOf<{ light: { primaryColor: string } }>().toExtend<Theme>();
     expectTypeOf<{ light: { notAToken: string } }>().not.toExtend<Theme>();
+  });
+
+  it("useTheme gives the provider's theme, or undefined outside one", () => {
+    expectTypeOf(useTheme).returns.toEqualTypeOf<Theme | undefined>();
   });
 });
 

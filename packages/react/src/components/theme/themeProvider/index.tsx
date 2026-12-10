@@ -1,5 +1,6 @@
 "use client";
 
+import { createContext, useContext } from "react";
 import type { PropsWithChildren } from "react";
 import type { ThemeToken } from "./tokens.js";
 import { themeTokenNames } from "./tokens.js";
@@ -57,6 +58,15 @@ const declarations = (tokens: ThemeTokens = {}) => {
   );
 };
 
+const ThemeContext = createContext<Theme | undefined>(undefined);
+
+/**
+ * The theme the nearest `ThemeProvider` sets; undefined outside one. A
+ * component that reads tokens with `getComputedStyle` reads them again when
+ * this changes.
+ */
+export const useTheme = (): Theme | undefined => useContext(ThemeContext);
+
 /** Overrides the library's theme tokens with the app's own, for light and dark. */
 const ThemeProvider = ({ theme, children }: ThemeProviderProps) => {
   const css = (["light", "dark"] as const)
@@ -67,10 +77,10 @@ const ThemeProvider = ({ theme, children }: ThemeProviderProps) => {
     .join("");
 
   return (
-    <>
+    <ThemeContext value={theme}>
       {css && <style>{css}</style>}
       {children}
-    </>
+    </ThemeContext>
   );
 };
 

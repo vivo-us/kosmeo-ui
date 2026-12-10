@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { useTheme } from "@kosmeo-ui/react";
 
 /** How many chart colours the theme has: `--k-chart-color-1` to `-9`. */
 export const CHART_COLORS = 9;
@@ -30,12 +31,29 @@ export function readChartTheme(): ChartTheme {
   };
 }
 
+/** What `useChartTheme` returns before it has read the page. */
+export const UNREAD_THEME: ChartTheme = {
+  palette: Array<string>(CHART_COLORS).fill(""),
+  text: "",
+  textSecondary: "",
+  border: "",
+  background: "",
+};
+
 /**
- * The chart theme, read again when the page switches between light and dark
- * (`data-theme` on `<html>`, or the system preference an app may follow).
+ * The chart theme, read after mount (`UNREAD_THEME` until then), and again when the
+ * page switches between light and dark (`data-theme` on `<html>`, or the
+ * system preference an app may follow) or the nearest `ThemeProvider`'s
+ * theme changes.
  */
 export function useChartTheme(): ChartTheme {
-  const [theme, setTheme] = useState(readChartTheme);
+  const [theme, setTheme] = useState(UNREAD_THEME);
+  const provided = JSON.stringify(useTheme() ?? null);
+  // After commit, not during render: a server has no page to read, and on
+  // the first mount a ThemeProvider's <style> isn't in the document yet.
+  useLayoutEffect(() => {
+    setTheme(readChartTheme());
+  }, [provided]);
   useEffect(() => {
     const update = () => setTheme(readChartTheme());
     const observer = new MutationObserver(update);

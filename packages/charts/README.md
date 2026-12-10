@@ -73,7 +73,7 @@ import { BarChart, ChartPanel, LineChart } from "@kosmeo-ui/charts";
   x="month"
   y={["revenue"]}
   series="region"
-  label="Revenue"
+  ariaLabel="Revenue"
 />;
 ```
 
@@ -91,15 +91,21 @@ import { BarChart, ChartPanel, LineChart } from "@kosmeo-ui/charts";
   keep their own and the rest are summed into a grey "Other".
 - `series` splits each `y` column into one series per value of that column. `rightAxis` draws the
   `y` columns it names against a second axis on the right; each axis stacks apart.
-- A `date` is a day, labelled at its UTC midnight in every time zone; a `timestamp` is an instant.
+- A `date` is a day, placed and labelled at its UTC midnight in every time zone; a `timestamp` is
+  an instant, labelled in the viewer's time zone.
+- A category axis lists its categories in the order the rows first name them.
 - A prop naming a column the data lacks, or a gauge with no value, shows a note saying so instead
   of a chart.
 - A chart fills its parent's height, at least 240px; size it with `className`, or put it in a
   `ChartPanel`. `ariaLabel` names it for screen readers, which can't read its canvas.
+- `data` and `spec` are compared by value: an equal copy built on each render doesn't redraw the
+  chart, so a series hidden from its legend stays hidden.
+- `decimals` is a whole number from 0 to 20; any other shows a note instead of the chart.
 
 `EChart` sets its `option` whole whenever it changes, resizes with its box, and reads no theme: take
-the colours from `useChartTheme()`. Line, bar, pie and gauge charts are registered with ECharts;
-register any other with `use` from `echarts/core`.
+the colours from `useChartTheme()`, which is `UNREAD_THEME` until it has read the page after mount
+(skip drawing until then). Line, bar, pie and gauge charts are registered with ECharts; register any
+other with `use` from `echarts/core`.
 
 ## ChartPanel
 
@@ -111,7 +117,7 @@ its body.
 | `title`   | The heading, `h3` unless `as` says otherwise; it names the panel's region                                                                      |
 | `status`  | Beside the title, cut short first: "Updated 10:42", a stale mark                                                                               |
 | `actions` | At the header's right: refresh, edit or menu buttons. Below `foldActionsBelow` px wide (480; 0 never) they fold behind a "More actions" button |
-| `loading` | A spinner: in the header over content it keeps, else in the body                                                                               |
+| `loading` | A spinner: in the header over content or a message it keeps, else in the body                                                                  |
 | `message` | In the body instead of the chart: an error, or why there is nothing                                                                            |
 | `footer`  | A note under the body: "Showing the first 1,000 rows."                                                                                         |
 
@@ -119,7 +125,8 @@ its body.
 
 The series colours are `@kosmeo-ui/react`'s `--k-chart-color-1` to `--k-chart-color-9`, light and
 dark (`chartColor1`… in its `ThemeProvider`); text, axes and tooltips take its text, border and
-background tokens. A chart reads them again when `data-theme` on `<html>` changes.
+background tokens. A chart reads them after it mounts, so it server-renders, and again when
+`data-theme` on `<html>` changes or the nearest `ThemeProvider`'s theme does.
 
 ## License
 

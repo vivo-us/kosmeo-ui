@@ -84,6 +84,13 @@
   font-size: var(--k-text-size-sm);
 }
 
+/* The actions' own box, moved between the header and the menu, lays out as
+   if they were its parent's children. */
+.k-chart-panel-action-slot,
+.k-chart-panel-action-list {
+  display: contents;
+}
+
 /* Folded actions: one small button, and a row of the actions under it. */
 .k-chart-panel-more {
   display: inline-flex;
