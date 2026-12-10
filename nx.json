@@ -39,6 +39,7 @@
     "version": {
       "currentVersionResolver": "disk",
       "preserveMatchingDependencyRanges": false,
+      "versionPrefix": "^",
       "updateDependents": "auto",
       "versionActionsOptions": {
         "skipLockFileUpdate": true
