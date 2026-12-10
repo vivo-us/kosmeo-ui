@@ -118,7 +118,34 @@ export const RevenueCharts = () => {
             decimals={0}
           />
         </ChartPanel>
-        <ChartPanel title="Starter MRR and seats">
+        {/* Across the whole grid, so its actions stay inline; MRR by plan above folds them. */}
+        <ChartPanel
+          title="Starter MRR and seats"
+          status="Updated 10:42"
+          className="demo-chart-wide"
+          actions={
+            <>
+              <IconButton
+                icon={faRotateRight}
+                variant="light"
+                size="sm"
+                aria-label="Refresh"
+              />
+              <IconButton
+                icon={faDownload}
+                variant="light"
+                size="sm"
+                aria-label="Download CSV"
+              />
+              <IconButton
+                icon={faPen}
+                variant="light"
+                size="sm"
+                aria-label="Edit"
+              />
+            </>
+          }
+        >
           <LineChart
             data={{
               ...revenue,
