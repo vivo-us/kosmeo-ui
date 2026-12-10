@@ -54,8 +54,7 @@ checks to run before a pull request and how releases work.
   navigation components, light and dark themes, and list hooks for `InfiniteScroll` and
   `Pagination`.
 - `@kosmeo-ui/charts` 0.x: line, area, bar, pie and gauge charts from columns and rows, `EChart`
-  for any other ECharts option, and `ChartPanel`. Moved from Zeteo's dashboards; its drag-and-resize
-  dashboard grid stays in Zeteo.
+  for any other ECharts option, and `ChartPanel`.
 - `InfiniteScroll`, `useInfiniteCursor` and `usePaginated` speak the VIVO API standard's
   pagination and filtering (standards 5.15): `limit`, `cursor`, `sort`, `sortDir`, `filter[...]`
   and `includeArchived`, against `{ data, hasMore, limit, nextCursor, prevCursor }` responses, with
