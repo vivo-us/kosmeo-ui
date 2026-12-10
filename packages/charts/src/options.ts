@@ -285,6 +285,8 @@ function gaugeOption(
     endAngle: -30,
     radius: "90%",
     center: ["50%", "62%"],
+    // Six labels round the arc: more crowd each other in a small panel.
+    splitNumber: 5,
   };
   const series: unknown[] = [
     {
@@ -299,15 +301,17 @@ function gaugeOption(
       axisLabel: {
         color: theme.textSecondary,
         distance: 22,
+        fontSize: 11,
         formatter: (v: number) => formatAxisNumber(v, chart.decimals),
       },
       anchor: { show: false },
       title: { show: false },
       detail: {
         valueAnimation: true,
-        offsetCenter: [0, "10%"],
+        // Below the pointer, clear of the labels round the arc and at its ends.
+        offsetCenter: [0, "22%"],
         color: theme.text,
-        fontSize: 24,
+        fontSize: 22,
         formatter: (v: number) =>
           chart.unit ? `${fmt(v)} ${chart.unit}` : fmt(v),
       },
@@ -411,10 +415,11 @@ export function toOption(
       series: [
         {
           type: "pie",
-          radius: chart.donut ? ["45%", "70%"] : "70%",
+          // Room beside the pie for its slices' labels.
+          radius: chart.donut ? ["38%", "60%"] : "60%",
           center: ["50%", "45%"],
           data,
-          label: { color: theme.text },
+          label: { color: theme.text, width: 100, overflow: "break" },
         },
       ],
     };
@@ -467,7 +472,8 @@ export function toOption(
   const categoryAxis = {
     type: bar ? "category" : axis,
     ...(bar && { data: xs.map(label) }),
-    axisLabel: textStyle,
+    // A label that would overlap its neighbour is dropped, not drawn over it.
+    axisLabel: { ...textStyle, hideOverlap: true },
     axisLine: { lineStyle: { color: theme.border } },
     // ECharts draws a y category axis from the bottom; rows read top-down.
     ...(horizontal && { inverse: true }),

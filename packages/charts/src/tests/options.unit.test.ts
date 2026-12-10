@@ -463,7 +463,7 @@ describe("toOption", () => {
       { name: "eu", value: 10, itemStyle: { color: LIGHT_PALETTE[0] } },
       { name: "us", value: 20, itemStyle: { color: LIGHT_PALETTE[1] } },
     ]);
-    expect(pie.series[0].radius).toBe("70%");
+    expect(pie.series[0].radius).toBe("60%");
     const donut = opt(
       toOption(
         {
@@ -476,7 +476,7 @@ describe("toOption", () => {
         theme
       )
     );
-    expect(donut.series[0].radius).toEqual(["45%", "70%"]);
+    expect(donut.series[0].radius).toEqual(["38%", "60%"]);
   });
 
   describe("colours", () => {

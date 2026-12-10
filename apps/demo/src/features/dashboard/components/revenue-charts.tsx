@@ -67,6 +67,8 @@ export const RevenueCharts = () => {
           actions={
             <IconButton
               icon={faRotateRight}
+              variant="light"
+              size="sm"
               aria-label="Refresh"
               onClick={refresh}
             />
