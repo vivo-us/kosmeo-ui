@@ -1,0 +1,7 @@
+kosmeo-ui
+Copyright 2026 VIVO
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+@kosmeo-ui/charts draws its charts with Apache ECharts (https://echarts.apache.org), a peer
+dependency the app installs itself, licensed under the Apache License, Version 2.0.

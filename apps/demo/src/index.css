@@ -65,6 +65,19 @@ body {
   gap: 1rem;
 }
 
+.demo-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  grid-auto-rows: 20rem;
+  /* Later panels fill the gaps a full-width one leaves. */
+  grid-auto-flow: dense;
+  gap: 1rem;
+}
+
+.demo-chart-wide {
+  grid-column: 1 / -1;
+}
+
 .demo-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));

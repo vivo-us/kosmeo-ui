@@ -5,8 +5,9 @@ Guidance for Claude Code when working in this repository.
 ## Project overview
 
 **kosmeo-ui** is the monorepo of VIVO's UI packages, published under the `@kosmeo-ui` npm scope.
-Today it publishes one, `@kosmeo-ui/react` (`packages/react`): the React component library that
-every VIVO service UI is built from (standards 6.3). `apps/demo` is its private demo app, on mocked
+It publishes `@kosmeo-ui/react` (`packages/react`), the React component library that every VIVO
+service UI is built from (standards 6.3), and `@kosmeo-ui/charts` (`packages/charts`), its ECharts
+charts and chart panels, a package of its own so ECharts ships only to apps that draw charts. `apps/demo` is its private demo app, on mocked
 data. Read [README.md](README.md) first; its _Current state_ section lists what is done and what
 is not.
 
@@ -15,6 +16,7 @@ is not.
 | Path                        | Holds                                                                                                                                                  |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `packages/react/src/`       | The library; `index.ts` is its only entry, plus `styles.css`. `packages/react/CLAUDE.md` has the source layout                                         |
+| `packages/charts/src/`      | The charts package; `packages/charts/CLAUDE.md` has its layout                                                                                         |
 | `packages/react/src/tests/` | Unit and type tests, mirroring `src/` (not published); `README.md` there has the full testing rules                                                    |
 | `apps/demo/`                | The demo app (Vite, msw mocks): `npm run demo`                                                                                                         |
 | `assets/`                   | Logos, generated rather than drawn                                                                                                                     |
@@ -31,7 +33,7 @@ is not.
 - **Style is enforced by CI**: Prettier, import order (`npm run sort-imports`), ESLint and `tsc`.
   Types are imported with `import type`, and there is no `any`. Run Prettier before
   `sort-imports`: it can wrap an import over several lines, which changes where it sorts.
-- **Every change to `@kosmeo-ui/react` needs a version plan** (`npm run version-plan`); a breaking
+- **Every change to a published package needs a version plan** (`npm run version-plan`); a breaking
   change is `major`.
 - **Tests**: Vitest + Testing Library in `packages/react/src/tests/`, named `*.unit.test.ts(x)`;
   type tests are `*.test-d.ts(x)`. The `test` skill and `packages/react/src/tests/README.md` have
@@ -46,7 +48,8 @@ is not.
 - **Zero app dependencies.** A package here never imports an app. App concerns — routing, auth,
   HTTP clients — come in as props (callbacks, an `AxiosInstance`, an `as` element).
 - **Peers, not dependencies**, for anything the app must share a single copy of: `react`,
-  `react-dom`, `@tanstack/react-query` (its `QueryClient` is read from context). A package used
+  `react-dom`, `@tanstack/react-query` (its `QueryClient` is read from context); for
+  `@kosmeo-ui/charts` also `echarts` and `@kosmeo-ui/react`. A package used
   only for types (`axios`, `@fortawesome/fontawesome-svg-core`) is a devDependency; `pack:check`
   fails on a declared dependency the build never imports.
 - **Published files**: `dist`, `README.md`, `CHANGELOG.md`, `LICENSE` and `NOTICE`; no `src` or

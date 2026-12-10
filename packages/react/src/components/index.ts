@@ -119,6 +119,7 @@ export type { InfoRowProps } from "./forms/infoRow/index.js";
 export type {
   StatCardProps,
   StatCardIconVariant,
+  StatCardChange,
 } from "./data-display/statCard/index.js";
 export type {
   SummaryRowProps,
