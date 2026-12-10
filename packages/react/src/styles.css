@@ -170,6 +170,18 @@ h6 {
   --k-overlay-dark-weak: rgba(0, 0, 0, 0.1);
   --k-overlay-dark-medium: rgba(0, 0, 0, 0.2);
   --k-overlay-dark-strong: rgba(0, 0, 0, 0.3);
+
+  /* Chart Colors — one per series, in order; never repeated (a chart folds
+     series past these into a grey "Other"). ECharts' own light palette. */
+  --k-chart-color-1: #5470c6;
+  --k-chart-color-2: #91cc75;
+  --k-chart-color-3: #fac858;
+  --k-chart-color-4: #ee6666;
+  --k-chart-color-5: #73c0de;
+  --k-chart-color-6: #3ba272;
+  --k-chart-color-7: #fc8452;
+  --k-chart-color-8: #9a60b4;
+  --k-chart-color-9: #ea7ccc;
 }
 
 [data-theme="dark"] {
@@ -249,6 +261,17 @@ h6 {
   --k-text-color-light: white;
   --k-text-color-link: #6e9fff;
   --k-text-color-disabled: #6e7480;
+
+  /* Chart Colors — ECharts' own dark palette, bright on dark surfaces */
+  --k-chart-color-1: #4992ff;
+  --k-chart-color-2: #7cffb2;
+  --k-chart-color-3: #fddd60;
+  --k-chart-color-4: #ff6e76;
+  --k-chart-color-5: #58d9f9;
+  --k-chart-color-6: #05c091;
+  --k-chart-color-7: #ff8a45;
+  --k-chart-color-8: #8d48e3;
+  --k-chart-color-9: #dd79ff;
 }
 
 h1,

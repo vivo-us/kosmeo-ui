@@ -94,3 +94,18 @@
 .k-stat-card-interactive:hover .k-stat-card-trailing {
   color: var(--k-primary-color-text);
 }
+
+.k-stat-card-change {
+  margin-top: 0.25rem;
+  font-size: var(--k-text-size-sm);
+  font-weight: 600;
+  color: var(--k-text-color-secondary);
+}
+
+.k-stat-card-change-good {
+  color: var(--k-success-color);
+}
+
+.k-stat-card-change-bad {
+  color: var(--k-danger-color-text);
+}

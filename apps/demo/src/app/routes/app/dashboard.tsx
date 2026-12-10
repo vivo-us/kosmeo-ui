@@ -2,6 +2,7 @@ import { getRecentCustomersQueryOptions } from "@/features/customers/api/get-rec
 import { RecentCustomers } from "@/features/customers/components/recent-customers";
 import { WorkspaceSetup } from "@/features/dashboard/components/workspace-setup";
 import { StatsOverview } from "@/features/dashboard/components/stats-overview";
+import { RevenueCharts } from "@/features/dashboard/components/revenue-charts";
 import { WelcomeBanner } from "@/features/dashboard/components/welcome-banner";
 import { getStatsQueryOptions } from "@/features/dashboard/api/get-stats";
 import { Badge, Page, SectionHeader } from "@kosmeo-ui/react";
@@ -29,6 +30,7 @@ const DashboardRoute = () => (
     />
     <WelcomeBanner />
     <StatsOverview />
+    <RevenueCharts />
     <RecentCustomers />
     <WorkspaceSetup />
   </Page>

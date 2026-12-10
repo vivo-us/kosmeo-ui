@@ -114,3 +114,52 @@ describe("StatCard", () => {
     expect(screen.queryByText(text)).not.toBeInTheDocument();
   });
 });
+
+describe("StatCard change", () => {
+  it.each<[string, number, boolean | undefined, string, string]>([
+    ["a rise", 12.34, undefined, "+12.3%", "k-stat-card-change-good"],
+    ["a fall", -4, undefined, "-4.0%", "k-stat-card-change-bad"],
+    ["no change", 0, undefined, "0.0%", "k-stat-card-change-flat"],
+    ["a rise where up is bad", 2, false, "+2.0%", "k-stat-card-change-bad"],
+    ["a fall where up is bad", -2, false, "-2.0%", "k-stat-card-change-good"],
+  ])(
+    "shows %s as a signed percentage, toned",
+    (_, value, upIsGood, text, tone) => {
+      render(
+        <StatCard label="Orders" value={42} change={{ value, upIsGood }} />
+      );
+
+      expect(screen.getByText(text)).toHaveClass("k-stat-card-change", tone);
+    }
+  );
+
+  it("shows its label instead of the percentage", () => {
+    render(
+      <StatCard
+        label="Orders"
+        value={42}
+        change={{ value: 3, label: "+3 since Monday" }}
+      />
+    );
+
+    expect(screen.getByText("+3 since Monday")).toHaveClass(
+      "k-stat-card-change-good"
+    );
+  });
+
+  it("shows the change in the compact layout too", () => {
+    render(
+      <StatCard label="Orders" value={42} compact change={{ value: 1 }} />
+    );
+
+    expect(screen.getByText("+1.0%")).toBeVisible();
+  });
+
+  it("shows no change without one", () => {
+    const { container } = render(<StatCard label="Orders" value={42} />);
+
+    expect(
+      container.querySelector(".k-stat-card-change")
+    ).not.toBeInTheDocument();
+  });
+});

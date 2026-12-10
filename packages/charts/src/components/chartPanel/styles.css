@@ -1,0 +1,85 @@
+.k-chart-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  border: 1px solid var(--k-border-color);
+  border-radius: 0.5rem;
+  background: var(--k-background-color);
+  overflow: hidden;
+}
+
+.k-chart-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--k-border-color);
+}
+
+/* A zero basis: a long title is cut rather than pushing the actions onto
+   another line. */
+.k-chart-panel-title {
+  flex: 1 1 0;
+  min-width: 2rem;
+  margin: 0;
+  font-size: var(--k-text-size-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Only the title and the status give way; the actions never shrink. */
+.k-chart-panel-status {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--k-text-color-secondary);
+  font-size: var(--k-text-size-sm);
+}
+
+.k-chart-panel-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+  font-size: var(--k-text-size-sm);
+}
+
+/* The body takes the panel's remaining height, and its content fills it. */
+.k-chart-panel-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.5rem;
+}
+
+.k-chart-panel-body > .k-chart {
+  flex: 1 1 auto;
+  min-height: 160px;
+}
+
+.k-chart-panel-message,
+.k-chart-panel-loading {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  text-align: center;
+  color: var(--k-text-color-secondary);
+  font-size: var(--k-text-size-sm);
+}
+
+.k-chart-panel-footer {
+  padding: 0.375rem 0.75rem;
+  border-top: 1px solid var(--k-border-color);
+  color: var(--k-text-color-secondary);
+  font-size: var(--k-text-size-sm);
+}

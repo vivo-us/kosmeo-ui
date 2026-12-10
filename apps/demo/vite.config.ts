@@ -7,10 +7,15 @@ const librarySrc = fileURLToPath(
   new URL("../../packages/react/src", import.meta.url)
 );
 
-// `vite` (dev) reads the library's source so edits to packages/react hot-reload.
+// `vite` (dev) reads the libraries' source so edits to packages/ hot-reload.
 // `vite build` resolves the package normally, against its built dist/, the
 // same way an app installing it from npm would.
+const chartsSrc = fileURLToPath(
+  new URL("../../packages/charts/src", import.meta.url)
+);
+
 const libraryAliases = [
+  { find: /^@kosmeo-ui\/charts$/, replacement: `${chartsSrc}/index.ts` },
   {
     find: /^@kosmeo-ui\/react\/styles\.css$/,
     replacement: `${librarySrc}/styles.css`,

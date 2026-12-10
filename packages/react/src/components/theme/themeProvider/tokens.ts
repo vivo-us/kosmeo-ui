@@ -63,6 +63,15 @@ export const themeTokenNames = [
   "overlay-dark-weak",
   "overlay-dark-medium",
   "overlay-dark-strong",
+  "chart-color-1",
+  "chart-color-2",
+  "chart-color-3",
+  "chart-color-4",
+  "chart-color-5",
+  "chart-color-6",
+  "chart-color-7",
+  "chart-color-8",
+  "chart-color-9",
 ] as const;
 
 type CamelCase<S extends string> = S extends `${infer Head}-${infer Tail}`

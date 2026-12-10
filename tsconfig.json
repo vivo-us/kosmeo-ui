@@ -3,6 +3,9 @@
   "references": [
     {
       "path": "./packages/react"
+    },
+    {
+      "path": "./packages/charts"
     }
   ]
 }

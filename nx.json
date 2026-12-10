@@ -30,7 +30,7 @@
     }
   },
   "release": {
-    "projects": ["@kosmeo-ui/react"],
+    "projects": ["@kosmeo-ui/react", "@kosmeo-ui/charts"],
     "projectsRelationship": "independent",
     "releaseTagPattern": "{projectName}@{version}",
     "versionPlans": {

@@ -8,7 +8,7 @@
 
 ## Version Plan
 
-A change to `@kosmeo-ui/react` needs a version plan: run `npm run version-plan` and commit the file
+A change to `@kosmeo-ui/react` or `@kosmeo-ui/charts` needs a version plan: run `npm run version-plan` and commit the file
 it writes in `.nx/version-plans/`. Other changes (the demo app, CI, docs) need none; CI's
 version-plan check says which.
 

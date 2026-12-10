@@ -7,6 +7,20 @@ import "./styles.css";
 export type StatCardIconVariant =
   "primary" | "secondary" | "success" | "warning" | "danger";
 
+/** A change in a stat's value, such as against the previous period. */
+export interface StatCardChange {
+  /** The change in percent, signed: `12.3` reads "+12.3%". Its sign picks the direction. */
+  value: number;
+  /** Text shown instead of the signed percentage. */
+  label?: ReactNode;
+  /** Whether a rise is good (green) — the default — or bad (red), as for costs or churn. */
+  upIsGood?: boolean;
+}
+
+/** The signed percentage a change reads as by default: "+12.3%", "-4.0%", "0.0%". */
+const formatChange = (value: number) =>
+  `${value > 0 ? "+" : value < 0 ? "-" : ""}${Math.abs(value).toFixed(1)}%`;
+
 export interface StatCardProps {
   label: ReactNode;
   value: ReactNode;
@@ -22,7 +36,18 @@ export interface StatCardProps {
   onClick?: () => void;
   /** Compact preset: small uppercase label above large value, no icon/trailing. */
   compact?: boolean;
+  /** A change shown under the value, green when good and red when bad. */
+  change?: StatCardChange;
 }
+
+const Change = ({ value, label, upIsGood = true }: StatCardChange) => {
+  const tone = value === 0 ? "flat" : value > 0 === upIsGood ? "good" : "bad";
+  return (
+    <div className={`k-stat-card-change k-stat-card-change-${tone}`}>
+      {label ?? formatChange(value)}
+    </div>
+  );
+};
 
 const StatCard = ({
   label,
@@ -33,6 +58,7 @@ const StatCard = ({
   href,
   onClick,
   compact = false,
+  change,
 }: StatCardProps) => {
   const isInteractive = Boolean(href || onClick);
   const classes = [
@@ -43,10 +69,12 @@ const StatCard = ({
     .filter(Boolean)
     .join(" ");
 
+  const changeNote = change && <Change {...change} />;
   const body = compact ? (
     <>
       <div className="k-stat-card-label">{label}</div>
       <div className="k-stat-card-value">{value}</div>
+      {changeNote}
     </>
   ) : (
     <>
@@ -58,6 +86,7 @@ const StatCard = ({
       <div className="k-stat-card-content">
         <div className="k-stat-card-value">{value}</div>
         <div className="k-stat-card-label">{label}</div>
+        {changeNote}
       </div>
       {trailing && <div className="k-stat-card-trailing">{trailing}</div>}
     </>

@@ -57,6 +57,8 @@ import "@kosmeo-ui/react/styles.css";
 
 **Feedback**: `Alert`, `Badge`, `Spinner`, `LoadingOverlay`, `ProgressBar`, `EmptyState`, `Tooltip`
 
+Charts and chart panels are in [`@kosmeo-ui/charts`](../charts/README.md).
+
 **Data display**: `InfiniteScroll`, `Table` (with `TableCellLink`, `TableCellButton`), `DataTable`, `StatCard`, `SummaryRow`, `ListCard`,
 `ListRow`, `TagCard`, `ImagePreview`, `ColorSwatch`, `AddressBlock`, `RecoveryCodeGrid`,
 `SecretDisplay`

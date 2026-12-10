@@ -1,0 +1,44 @@
+{
+  "name": "@kosmeo-ui/charts",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/charts/src",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc && node scripts/copy-css.js",
+        "cwd": "packages/charts"
+      },
+      "outputs": ["{projectRoot}/dist"]
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit && tsc -p tsconfig.spec.json",
+        "cwd": "packages/charts"
+      }
+    },
+    "clean": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "rm -rf dist tsconfig.tsbuildinfo",
+        "cwd": "packages/charts"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run",
+        "cwd": "packages/charts"
+      }
+    },
+    "test:types": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --typecheck.only",
+        "cwd": "packages/charts"
+      }
+    }
+  }
+}
