@@ -124,10 +124,11 @@ describe("Badge", () => {
       </Badge>
     );
 
-    expect(screen.getByText("Dark").parentElement).toHaveStyle({
-      backgroundColor: "#000000",
-      color: "var(--k-text-color-light)",
-    });
+    // The inline style as set: its var() resolves only against styles.css,
+    // which the test doesn't load.
+    const { style } = screen.getByText("Dark").parentElement!;
+    expect(style.backgroundColor).toBe("rgb(0, 0, 0)");
+    expect(style.color).toBe("var(--k-text-color-light)");
   });
 
   it("throws when custom has no colour", () => {
