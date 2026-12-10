@@ -35,6 +35,8 @@ export interface ButtonProps extends PropsWithSize, PropsWithVariant {
   "aria-label"?: string;
   /** Marks a toggle button as on or off. */
   "aria-pressed"?: boolean;
+  /** Whether what the button opens (a menu, a disclosure) is open. */
+  "aria-expanded"?: boolean;
   /** ID of element describing this button (for additional context). */
   "aria-describedby"?: string;
   /** ID of element labelling this button. */
@@ -65,6 +67,7 @@ const Button = (props: ButtonProps) => {
       aria-labelledby={props["aria-labelledby"]}
       aria-busy={isLoading || undefined}
       aria-pressed={props["aria-pressed"]}
+      aria-expanded={props["aria-expanded"]}
       title={props.title}
       className={`k-button k-button-${variant} k-button-${size} k-button-${align} ${
         shadow ? "k-button-shadow" : ""

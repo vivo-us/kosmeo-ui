@@ -103,7 +103,7 @@
 }
 
 .k-stat-card-change-good {
-  color: var(--k-success-color);
+  color: var(--k-success-color-text);
 }
 
 .k-stat-card-change-bad {

@@ -208,22 +208,37 @@ function buildSeries(
   return out.map((s) => ({ ...s, points: inOrder(s.points, axis) }));
 }
 
+/** Each x's first row, by its key: the order a category axis lists them in. */
+function rowOrder(
+  result: ChartData,
+  xi: number,
+  axis: XAxisType
+): Map<string, number> {
+  const order = new Map<string, number>();
+  for (const row of result.rows) {
+    const key = xKeyOf(row[xi], axis);
+    if (!order.has(key)) order.set(key, order.size);
+  }
+  return order;
+}
+
 /**
  * Every series given a value at every x of the union of their x values, so
  * stacks and grouped bars line up by x (ECharts stacks by index). Missing is
- * 0. The union is in order of x on a time or value axis, else of first
- * appearance.
+ * 0. The union is in order of x on a time or value axis, else of the rows,
+ * whatever order the series come in.
  */
 function alignSeries(
   series: BuiltSeries[],
-  axis: XAxisType
+  axis: XAxisType,
+  order: Map<string, number>
 ): {
   xs: { key: string; raw: unknown; at: number | null }[];
   values: number[][];
 } {
   const union = new Map<
     string,
-    { key: string; raw: unknown; at: number | null; seen: number }
+    { key: string; raw: unknown; at: number | null; first: number }
   >();
   for (const s of series)
     for (const [x] of s.points) {
@@ -233,13 +248,13 @@ function alignSeries(
           key,
           raw: x,
           at: axis === "category" ? null : xPosition(x, axis),
-          seen: union.size,
+          first: order.get(key) ?? Infinity,
         });
     }
   const xs = [...union.values()].sort((a, b) =>
     axis === "category"
-      ? a.seen - b.seen
-      : byPosition(a.at, b.at) || a.seen - b.seen
+      ? a.first - b.first
+      : byPosition(a.at, b.at) || a.first - b.first
   );
   const index = new Map(xs.map((x, i) => [x.key, i]));
   const values = series.map((s) => {
@@ -353,12 +368,25 @@ function gaugeOption(
   } as EChartsOption;
 }
 
+/** Past this, Intl throws (from 101) or the places mean nothing to a reader. */
+const MAX_DECIMALS = 20;
+
 /** The ECharts option for a line, area, bar, pie or gauge chart over chart data. Pure. */
 export function toOption(
   chart: ChartSpec,
   result: ChartData,
   theme: ChartTheme
 ): EChartsOption {
+  // Checked here, where Chart shows the error as its note: a bad value would
+  // otherwise throw from ECharts' label formatters, inside a React effect.
+  const { decimals } = chart;
+  if (
+    decimals !== undefined &&
+    !(Number.isInteger(decimals) && decimals >= 0 && decimals <= MAX_DECIMALS)
+  )
+    throw new Error(
+      `"decimals" must be a whole number from 0 to ${MAX_DECIMALS}, not ${decimals}.`
+    );
   if (chart.type === "gauge") return gaugeOption(chart, result, theme);
 
   const fmt = (v: unknown) => formatNumber(v, chart.decimals);
@@ -427,9 +455,11 @@ export function toOption(
 
   const xi = indexOfColumn(result, chart.x);
   const axis = xAxisTypeOf(result.columns[xi].type);
+  const isDate = result.columns[xi].type === "date";
   const bar = chart.type === "bar";
   const horizontal = bar && chart.horizontal === true;
   const stacked = (chart.type === "area" || bar) && chart.stacked === true;
+  const categories = bar || axis === "category";
 
   const built = buildSeries(chart, result, axis);
   let slot = 0;
@@ -442,9 +472,21 @@ export function toOption(
   const aligned = bar || stacked;
   // Each axis stacks its own series: a sum across two scales means nothing.
   const twoAxes = !horizontal && built.some((s) => s.right);
-  const { xs, values } = aligned
-    ? alignSeries(built, axis)
-    : { xs: [], values: [] };
+  // A category axis is given its categories, else ECharts lists them in the
+  // order the series first name them.
+  const { xs, values } =
+    aligned || categories
+      ? alignSeries(built, axis, rowOrder(result, xi, axis))
+      : { xs: [], values: [] };
+
+  // ECharts reads a date-only string in the viewer's zone, and a category by
+  // its name on the axis.
+  const xValue = (x: unknown) =>
+    axis === "time"
+      ? (xPosition(x, axis) ?? x)
+      : axis === "category"
+        ? String(x ?? "(none)")
+        : x;
 
   const series = styled.map(({ s, color }, i) => ({
     name: s.name,
@@ -452,7 +494,7 @@ export function toOption(
     color,
     ...(twoAxes && { yAxisIndex: s.right ? 1 : 0 }),
     ...(chart.type === "area" ? { areaStyle: {} } : {}),
-    ...(stacked ? { stack: s.right ? "right" : "total" } : {}),
+    ...(stacked ? { stack: twoAxes && s.right ? "right" : "total" } : {}),
     ...(bar
       ? stacked
         ? { itemStyle: { borderColor: theme.background, borderWidth: 1 } }
@@ -461,17 +503,17 @@ export function toOption(
     data: bar
       ? values[i]
       : aligned
-        ? xs.map((x, j) => [x.raw, values[i][j]])
-        : s.points.map(([x, y]) => [x, y]),
+        ? xs.map((x, j) => [xValue(x.raw), values[i][j]])
+        : s.points.map(([x, y]) => [xValue(x), y]),
   }));
 
   const label = (x: { raw: unknown; at: number | null }) =>
     axis === "time" && x.at !== null
-      ? formatDateLabel(x.at)
+      ? formatDateLabel(x.at, isDate)
       : String(x.raw ?? "(none)");
   const categoryAxis = {
     type: bar ? "category" : axis,
-    ...(bar && { data: xs.map(label) }),
+    ...(categories && { data: xs.map(label) }),
     // A label that would overlap its neighbour is dropped, not drawn over it.
     axisLabel: { ...textStyle, hideOverlap: true },
     axisLine: { lineStyle: { color: theme.border } },
@@ -489,12 +531,19 @@ export function toOption(
 
   return {
     ...base,
-    // A date (a bucket's first day) is a day, not an instant: its axis and
-    // tooltip labels are read at its UTC midnight, never shifted into the
-    // viewer's zone (a Los Angeles viewer would see the day before).
-    ...(axis === "time" &&
-      result.columns[xi].type === "date" && { useUTC: true }),
-    grid: { left: 12, right: 16, top: 16, bottom: 36, containLabel: true },
+    // A date (a bucket's first day) is a day, not an instant: placed at its UTC
+    // midnight (xValue) and labelled there, never shifted into the viewer's
+    // zone (a Los Angeles viewer would see the day before).
+    ...(axis === "time" && isDate && { useUTC: true }),
+    // ECharts 6's form of `containLabel`, which needs a legacy module.
+    grid: {
+      left: 12,
+      right: 16,
+      top: 16,
+      bottom: 36,
+      outerBoundsMode: "same",
+      outerBoundsContain: "axisLabel",
+    },
     legend: {
       show: chart.legend !== false && series.length > 1,
       type: "scroll",

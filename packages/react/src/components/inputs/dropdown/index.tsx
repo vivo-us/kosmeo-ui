@@ -64,6 +64,7 @@ const Dropdown = (props: DropdownProps) => {
           icon={props.icon}
           onClick={handleTriggerClick}
           aria-label={props["aria-label"]}
+          aria-expanded={isOpen}
         >
           {props.label && label}
         </IconButton>
@@ -73,6 +74,7 @@ const Dropdown = (props: DropdownProps) => {
           variant={props.variant}
           onClick={handleTriggerClick}
           aria-label={props["aria-label"]}
+          aria-expanded={isOpen}
         >
           {props.label && label}
         </Button>

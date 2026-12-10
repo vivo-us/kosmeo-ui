@@ -82,6 +82,32 @@ describe("Dropdown", () => {
     expect(menu()).toHaveClass(`k-dropdown-menu ${align}`, { exact: true });
   });
 
+  it.each([
+    ["label", renderUncontrolled, "Actions"],
+    [
+      "icon",
+      () =>
+        render(
+          <Dropdown icon={faEllipsisVertical} aria-label="More options">
+            <button type="button">Edit</button>
+          </Dropdown>
+        ),
+      "More options",
+    ],
+  ] as const)(
+    "tells assistive tech whether its %s trigger's menu is open",
+    async (_, renderIt, name) => {
+      const user = userEvent.setup();
+      renderIt();
+      const before = trigger(name).getAttribute("aria-expanded");
+
+      await user.click(trigger(name));
+
+      expect(before).toBe("false");
+      expect(trigger(name)).toHaveAttribute("aria-expanded", "true");
+    }
+  );
+
   it("opens when the trigger is clicked", async () => {
     const user = userEvent.setup();
     renderUncontrolled();

@@ -2,6 +2,8 @@ import ChartPanel from "../../../components/chartPanel/index.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { Dropdown } from "@kosmeo-ui/react";
+import { useState } from "react";
 
 describe("ChartPanel", () => {
   it("is a region named by its title, holding its content", () => {
@@ -72,6 +74,49 @@ describe("ChartPanel", () => {
     expect(
       container.querySelector(".k-chart-panel-actions .k-spinner")
     ).toBeInTheDocument();
+  });
+
+  it("shows a spinner in the header while loading over its message", () => {
+    const { container } = render(
+      <ChartPanel title="Revenue" message="The query failed." loading />
+    );
+
+    expect(screen.getByText("The query failed.")).toBeVisible();
+    expect(
+      container.querySelector(".k-chart-panel-actions .k-spinner")
+    ).toBeInTheDocument();
+  });
+
+  it("treats a false child as nothing to show, with the spinner in the body", () => {
+    const { container } = render(
+      <ChartPanel title="Revenue" loading>
+        {false}
+      </ChartPanel>
+    );
+
+    expect(
+      container.querySelector(".k-chart-panel-body .k-spinner")
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(".k-chart-panel-actions")
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["status", null],
+    ["status", false],
+    ["status", ""],
+    ["footer", null],
+    ["footer", false],
+    ["footer", ""],
+  ])("renders no %s for %j", (prop, value) => {
+    const { container } = render(
+      <ChartPanel title="Revenue" {...{ [prop]: value }} />
+    );
+
+    expect(
+      container.querySelector(`.k-chart-panel-${prop}`)
+    ).not.toBeInTheDocument();
   });
 
   it("is not busy when not loading", () => {
@@ -216,6 +261,135 @@ describe("ChartPanel folding actions", () => {
     );
     resize(10);
     expect(screen.getByRole("button", { name: "Refresh" })).toBeVisible();
+  });
+
+  it("opens a Dropdown among its actions without closing the menu", async () => {
+    const user = userEvent.setup();
+    render(
+      <ChartPanel
+        title="Revenue"
+        actions={
+          <Dropdown label="Export">
+            <button type="button">CSV</button>
+          </Dropdown>
+        }
+      />
+    );
+    resize(300);
+    await user.click(screen.getByRole("button", { name: "More actions" }));
+
+    await user.click(screen.getByRole("button", { name: "Export" }));
+
+    expect(screen.getByRole("group", { name: "Panel actions" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Export" })).toHaveAttribute(
+      "aria-expanded",
+      "true"
+    );
+  });
+
+  it("closes when an item of a Dropdown among its actions is chosen", async () => {
+    const user = userEvent.setup();
+    render(
+      <ChartPanel
+        title="Revenue"
+        actions={
+          <Dropdown label="Export">
+            <button type="button">CSV</button>
+          </Dropdown>
+        }
+      />
+    );
+    resize(300);
+    await user.click(screen.getByRole("button", { name: "More actions" }));
+    await user.click(screen.getByRole("button", { name: "Export" }));
+
+    await user.click(screen.getByRole("button", { name: "CSV" }));
+
+    expect(screen.queryByRole("group", { name: "Panel actions" })).toBeNull();
+  });
+
+  it("puts focus back on its trigger when an action is taken", async () => {
+    const user = userEvent.setup();
+    render(<ChartPanel title="Revenue" actions={actions} />);
+    resize(300);
+    const more = screen.getByRole("button", { name: "More actions" });
+    await user.click(more);
+
+    await user.keyboard("{Enter}");
+
+    expect(more).toHaveFocus();
+  });
+
+  it.each([
+    ["Shift+Tab from the first action", "{Shift>}{Tab}{/Shift}", 1],
+    ["Tab from the last action", "{Tab}", 2],
+  ])("closes on %s, back on its trigger", async (_, keys, tabsToReach) => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <ChartPanel title="Revenue" actions={actions} />
+        <button type="button">Next on the page</button>
+      </>
+    );
+    resize(300);
+    const more = screen.getByRole("button", { name: "More actions" });
+    await user.click(more);
+    if (tabsToReach === 2) await user.tab();
+
+    await user.keyboard(keys);
+
+    expect(screen.queryByRole("group", { name: "Panel actions" })).toBeNull();
+    expect(more).toHaveFocus();
+  });
+
+  it("keeps an action's state as it folds and unfolds", async () => {
+    const user = userEvent.setup();
+    const Counter = () => {
+      const [n, setN] = useState(0);
+      return (
+        <button type="button" onClick={() => setN(n + 1)}>
+          Count {n}
+        </button>
+      );
+    };
+    render(<ChartPanel title="Revenue" actions={<Counter />} />);
+    resize(600);
+    await user.click(screen.getByRole("button", { name: "Count 0" }));
+
+    resize(300);
+    await user.click(screen.getByRole("button", { name: "More actions" }));
+
+    expect(screen.getByRole("button", { name: "Count 1" })).toBeVisible();
+  });
+
+  it("is a disclosure, not a menu button", () => {
+    render(<ChartPanel title="Revenue" actions={actions} />);
+    resize(300);
+
+    const more = screen.getByRole("button", { name: "More actions" });
+    expect(more).not.toHaveAttribute("aria-haspopup");
+    expect(more).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("opens under its trigger's right edge, inside the scrollbar", async () => {
+    const user = userEvent.setup();
+    render(<ChartPanel title="Revenue" actions={actions} />);
+    resize(300);
+    const more = screen.getByRole("button", { name: "More actions" });
+    vi.spyOn(more, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 860, y: 100, width: 40, height: 30 })
+    );
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+      1000
+    );
+    vi.stubGlobal("innerWidth", 1015);
+
+    await user.click(more);
+
+    expect(screen.getByRole("group", { name: "Panel actions" })).toHaveStyle({
+      top: "134px",
+      right: "100px",
+    });
   });
 
   it("keeps the loading spinner in the header when folded", () => {

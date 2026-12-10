@@ -1,67 +1,131 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { Portal } from "@kosmeo-ui/react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
-interface ActionsMenuProps {
-  /** The panel's actions, shown in a row under the trigger. */
-  children: ReactNode;
-}
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const subscribeNever = () => () => {};
+
+/**
+ * The element a panel's actions render into (with `Portal`) for its whole
+ * life, moved between the header and the menu by `ActionsSlot`, so folding
+ * never remounts them and loses their state. Null while the server renders
+ * and the page hydrates: the actions render in place until then.
+ */
+export const useActionsHost = (): HTMLElement | null => {
+  const client = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false
+  );
+  const [host] = useState(() => {
+    if (typeof document === "undefined") return null;
+    const el = document.createElement("div");
+    el.className = "k-chart-panel-action-list";
+    return el;
+  });
+  return client ? host : null;
+};
+
+/** Puts `host` in the document where this renders. */
+export const ActionsSlot = ({ host }: { host: HTMLElement }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    ref.current?.append(host);
+  }, [host]);
+  return <div ref={ref} className="k-chart-panel-action-slot" />;
+};
 
 /**
  * A narrow panel's actions behind one "More actions" button. The popover is
  * in a portal, as the panel clips what overflows it, and stays mounted while
  * closed: a dialog an action opened outlives the menu closing behind it.
  */
-const ActionsMenu = ({ children }: ActionsMenuProps) => {
+const ActionsMenu = ({ host }: { host: HTMLElement }) => {
   const [position, setPosition] = useState<CSSProperties | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const popoverId = useId();
   const open = position !== null;
-  const close = () => setPosition(null);
 
   const toggle = () => {
-    if (open) return close();
+    if (open) return setPosition(null);
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
     setPosition({
       top: rect.bottom + 4,
-      right: Math.max(window.innerWidth - rect.right, 0),
+      // clientWidth, not innerWidth: a fixed box's `right` starts inside the scrollbar.
+      right: Math.max(document.documentElement.clientWidth - rect.right, 0),
     });
   };
 
   useEffect(() => {
-    if (!open) return;
+    const popover = popoverRef.current;
+    if (!open || !popover) return;
+    // Visible only: a closed Dropdown's items are in the popover too.
+    const focusables = () =>
+      Array.from(popover.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (el) => el.checkVisibility?.({ visibilityProperty: true }) ?? true
+      );
     // Keyboard users land on the first action, as the portal puts the
     // popover at the end of the page, away from the trigger.
-    popoverRef.current
-      ?.querySelector<HTMLElement>("button, a[href], input, select, [tabindex]")
-      ?.focus();
-    const onMouseDown = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (
-        !triggerRef.current?.contains(target) &&
-        !popoverRef.current?.contains(target)
-      )
-        close();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+    focusables()[0]?.focus();
+
+    const close = () => setPosition(null);
+    const closeToTrigger = () => {
       close();
       triggerRef.current?.focus();
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (!triggerRef.current?.contains(target) && !popover.contains(target))
+        close();
+    };
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeToTrigger();
+    };
+    // Native, not onClick: the actions render through `host`, so React
+    // bubbles their events up the panel, not through the popover.
+    const onClick = (e: MouseEvent) => {
+      // A control that opens something of its own (Dropdown's trigger)
+      // keeps the menu open; any other action taken closes it.
+      const control = (e.target as Element).closest("[aria-expanded]");
+      if (control && popover.contains(control)) return;
+      closeToTrigger();
+    };
+    // The portal puts the popover at the end of the page: Tab past either
+    // end would leave the panel, so it closes the menu, back on its trigger.
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const all = focusables();
+      if (document.activeElement !== (e.shiftKey ? all[0] : all.at(-1))) return;
+      e.preventDefault();
+      closeToTrigger();
     };
     // Placed once, beside the trigger: it closes rather than drift from it.
     window.addEventListener("resize", close);
     window.addEventListener("scroll", close, true);
     document.addEventListener("mousedown", onMouseDown);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onEscape);
+    popover.addEventListener("click", onClick);
+    popover.addEventListener("keydown", onTab);
     return () => {
       window.removeEventListener("resize", close);
       window.removeEventListener("scroll", close, true);
       document.removeEventListener("mousedown", onMouseDown);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onEscape);
+      popover.removeEventListener("click", onClick);
+      popover.removeEventListener("keydown", onTab);
     };
   }, [open]);
 
@@ -72,7 +136,6 @@ const ActionsMenu = ({ children }: ActionsMenuProps) => {
         type="button"
         className="k-chart-panel-more"
         aria-label="More actions"
-        aria-haspopup="true"
         aria-expanded={open}
         aria-controls={popoverId}
         onClick={toggle}
@@ -93,10 +156,8 @@ const ActionsMenu = ({ children }: ActionsMenuProps) => {
           // Measured from the trigger when it opens.
           style={position ?? undefined}
           hidden={!open}
-          // Any action taken closes the menu.
-          onClick={close}
         >
-          {children}
+          <ActionsSlot host={host} />
         </div>
       </Portal>
     </>

@@ -3,6 +3,8 @@ import StatCard from "../../../../components/data-display/statCard/index.js";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "fs";
+import { resolve } from "path";
 
 const icon = <span>★</span>;
 
@@ -122,6 +124,41 @@ describe("StatCard change", () => {
     ["no change", 0, undefined, "0.0%", "k-stat-card-change-flat"],
     ["a rise where up is bad", 2, false, "+2.0%", "k-stat-card-change-bad"],
     ["a fall where up is bad", -2, false, "-2.0%", "k-stat-card-change-good"],
+    [
+      "a rise that rounds to none",
+      0.04,
+      undefined,
+      "0.0%",
+      "k-stat-card-change-flat",
+    ],
+    [
+      "a fall that rounds to none",
+      -0.04,
+      undefined,
+      "0.0%",
+      "k-stat-card-change-flat",
+    ],
+    [
+      "a fall that rounds to none where up is bad",
+      -0.04,
+      false,
+      "0.0%",
+      "k-stat-card-change-flat",
+    ],
+    [
+      "a rise that rounds up",
+      0.05,
+      undefined,
+      "+0.1%",
+      "k-stat-card-change-good",
+    ],
+    [
+      "a fall that rounds down",
+      -0.06,
+      undefined,
+      "-0.1%",
+      "k-stat-card-change-bad",
+    ],
   ])(
     "shows %s as a signed percentage, toned",
     (_, value, upIsGood, text, tone) => {
@@ -162,4 +199,45 @@ describe("StatCard change", () => {
       container.querySelector(".k-stat-card-change")
     ).not.toBeInTheDocument();
   });
+});
+
+describe("StatCard change colour", () => {
+  const styles = readFileSync(
+    resolve(import.meta.dirname, "../../../../styles.css"),
+    "utf8"
+  );
+  /** A token's value in the stylesheet block that opens with `selector`. */
+  const token = (selector: string, name: string) => {
+    const block = styles.slice(styles.indexOf(`${selector} {`));
+    return block.match(new RegExp(`--k-${name}:\\s*(#[0-9a-f]{6})`, "i"))![1];
+  };
+  // WCAG 2's contrast ratio of two #rrggbb colours.
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  it.each([
+    [":root", "background-color"],
+    [":root", "background-color-dark"],
+    ['[data-theme="dark"]', "background-color"],
+    ['[data-theme="dark"]', "background-color-dark"],
+  ])(
+    "reads a good change at 4.5:1 or more in %s on %s",
+    (selector, background) => {
+      expect(
+        contrast(
+          token(selector, "success-color-text"),
+          token(selector, background)
+        )
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  );
 });

@@ -17,6 +17,9 @@ export interface StatCardChange {
   upIsGood?: boolean;
 }
 
+/** A change as shown, to one place: its sign and tone follow this, so 0.04 is no change. */
+const roundChange = (value: number) => Math.round(value * 10) / 10;
+
 /** The signed percentage a change reads as by default: "+12.3%", "-4.0%", "0.0%". */
 const formatChange = (value: number) =>
   `${value > 0 ? "+" : value < 0 ? "-" : ""}${Math.abs(value).toFixed(1)}%`;
@@ -41,10 +44,11 @@ export interface StatCardProps {
 }
 
 const Change = ({ value, label, upIsGood = true }: StatCardChange) => {
-  const tone = value === 0 ? "flat" : value > 0 === upIsGood ? "good" : "bad";
+  const shown = roundChange(value);
+  const tone = shown === 0 ? "flat" : shown > 0 === upIsGood ? "good" : "bad";
   return (
     <div className={`k-stat-card-change k-stat-card-change-${tone}`}>
-      {label ?? formatChange(value)}
+      {label ?? formatChange(shown)}
     </div>
   );
 };

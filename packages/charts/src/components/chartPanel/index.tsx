@@ -1,13 +1,17 @@
 "use client";
 
+import ActionsMenu, { ActionsSlot, useActionsHost } from "./actionsMenu.js";
 import { useEffect, useId, useRef, useState } from "react";
+import { Portal, Spinner } from "@kosmeo-ui/react";
 import type { ReactNode, RefObject } from "react";
-import { Spinner } from "@kosmeo-ui/react";
-import ActionsMenu from "./actionsMenu.js";
 import "./styles.css";
 
 /** Narrower than this by default, a panel's actions fold into a menu. */
 export const FOLD_ACTIONS_BELOW = 480;
+
+/** Whether a node renders nothing: the `false` of `{cond && <Chart />}`, or "". */
+const isEmpty = (node: ReactNode) =>
+  node === undefined || node === null || node === false || node === "";
 
 /** Whether the element is narrower than `below` pixels, as it is resized. */
 const useNarrow = (ref: RefObject<HTMLElement | null>, below: number) => {
@@ -77,8 +81,12 @@ const ChartPanel = ({
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
   const narrow = useNarrow(panelRef, foldActionsBelow);
-  const hasMessage = message !== undefined && message !== null;
-  const hasContent = !hasMessage && children !== undefined && children !== null;
+  const actionsHost = useActionsHost();
+  const hasMessage = !isEmpty(message);
+  const hasContent = !hasMessage && !isEmpty(children);
+  const hasActions = !isEmpty(actions);
+  // A message replaces the content, so a reload under it shows in the header too.
+  const headerSpinner = loading && (hasContent || hasMessage);
   return (
     <section
       ref={panelRef}
@@ -90,14 +98,23 @@ const ChartPanel = ({
         <Heading id={titleId} className="k-chart-panel-title">
           {title}
         </Heading>
-        {status !== undefined && (
+        {!isEmpty(status) && (
           <span className="k-chart-panel-status">{status}</span>
         )}
-        {((loading && hasContent) || actions) && (
+        {(headerSpinner || hasActions) && (
           <div className="k-chart-panel-actions">
-            {loading && hasContent && <Spinner size="sm" />}
-            {actions &&
-              (narrow ? <ActionsMenu>{actions}</ActionsMenu> : actions)}
+            {headerSpinner && <Spinner size="sm" />}
+            {hasActions &&
+              (actionsHost === null ? (
+                actions
+              ) : narrow ? (
+                <ActionsMenu host={actionsHost} />
+              ) : (
+                <ActionsSlot host={actionsHost} />
+              ))}
+            {hasActions && actionsHost && (
+              <Portal target={actionsHost}>{actions}</Portal>
+            )}
           </div>
         )}
       </header>
@@ -112,9 +129,7 @@ const ChartPanel = ({
           </div>
         ) : null}
       </div>
-      {footer !== undefined && footer !== null && (
-        <div className="k-chart-panel-footer">{footer}</div>
-      )}
+      {!isEmpty(footer) && <div className="k-chart-panel-footer">{footer}</div>}
     </section>
   );
 };

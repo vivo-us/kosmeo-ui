@@ -32,6 +32,7 @@ export const themeTokenNames = [
   "success-color-active",
   "success-color-background",
   "success-color-background-light",
+  "success-color-text",
   "background-color",
   "background-color-dark",
   "background-color-light",

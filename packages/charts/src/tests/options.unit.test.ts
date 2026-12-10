@@ -262,13 +262,13 @@ describe("toOption", () => {
       toOption({ type: "area", x: "day", y: ["n"], series: "region" }, r, theme)
     );
     expect(o.series[0].data).toEqual([
-      ["2026-01-01T00:00:00Z", 1],
-      ["2026-01-02T00:00:00Z", 2],
-      ["2026-01-03T00:00:00Z", 3],
+      [Date.parse("2026-01-01T00:00:00Z"), 1],
+      [Date.parse("2026-01-02T00:00:00Z"), 2],
+      [Date.parse("2026-01-03T00:00:00Z"), 3],
     ]);
     expect(o.series[1].data).toEqual([
-      ["2026-01-01T00:00:00Z", 10],
-      ["2026-01-02T00:00:00Z", 20],
+      [Date.parse("2026-01-01T00:00:00Z"), 10],
+      [Date.parse("2026-01-02T00:00:00Z"), 20],
     ]);
   });
 
@@ -308,6 +308,100 @@ describe("toOption", () => {
       ["mar", 3],
       ["jan", 1],
     ]);
+  });
+
+  it.each(["line", "area", "bar"] as const)(
+    "lists a %s chart's category x in the rows' order, whatever series names it first",
+    (type) => {
+      const r = result(
+        [
+          ["month", "string"],
+          ["region", "string"],
+          ["n", "number"],
+        ],
+        [
+          ["jan", "eu", 1],
+          ["jan", "us", 2],
+          ["feb", "us", 3],
+          ["mar", "eu", 4],
+          ["mar", "us", 5],
+        ]
+      );
+
+      const o = opt(
+        toOption({ type, x: "month", y: ["n"], series: "region" }, r, theme)
+      );
+
+      expect(o.xAxis.data).toEqual(["jan", "feb", "mar"]);
+    }
+  );
+
+  it.each([
+    ["line", { type: "line" }],
+    ["stacked area", { type: "area", stacked: true }],
+  ] as const)(
+    "places a %s's date x at its UTC midnight, as a number",
+    (_, spec) => {
+      const r = result(
+        [
+          ["day", "date"],
+          ["n", "number"],
+        ],
+        [
+          ["2026-01-01", 1],
+          ["2026-01-02", 2],
+        ]
+      );
+
+      const o = opt(toOption({ ...spec, x: "day", y: ["n"] }, r, theme));
+
+      expect(o.series[0].data).toEqual([
+        [Date.UTC(2026, 0, 1), 1],
+        [Date.UTC(2026, 0, 2), 2],
+      ]);
+    }
+  );
+
+  // vitest.config.ts runs the tests in America/Los_Angeles.
+  it.each([
+    ["date", "2026-05-17", "May 17, 2026"],
+    ["timestamp", "2026-05-17T15:00:00Z", "May 17, 2026, 08:00"],
+    ["timestamp", "2026-05-17T07:00:00Z", "May 17, 2026"],
+  ])("labels a %s bar %s as %s", (type, at, label) => {
+    const r = result(
+      [
+        ["at", type],
+        ["n", "number"],
+      ],
+      [[at, 1]]
+    );
+
+    const o = opt(toOption({ type: "bar", x: "at", y: ["n"] }, r, theme));
+
+    expect(o.xAxis.data).toEqual([label]);
+  });
+
+  it.each([-1, 1.5, 21, Number.NaN])(
+    "throws for decimals of %s",
+    (decimals) => {
+      expect(() =>
+        toOption(
+          { type: "bar", x: "month", y: ["revenue"], decimals },
+          sales,
+          theme
+        )
+      ).toThrow('"decimals" must be a whole number from 0 to 20');
+    }
+  );
+
+  it.each([0, 20])("takes decimals of %s", (decimals) => {
+    expect(() =>
+      toOption(
+        { type: "bar", x: "month", y: ["revenue"], decimals },
+        sales,
+        theme
+      )
+    ).not.toThrow();
   });
 
   it("formats numbers in the tooltip and the axis with decimals", () => {
@@ -409,6 +503,25 @@ describe("toOption", () => {
       expect(stackOf(0).size).toBe(1);
       expect(stackOf(1).size).toBe(1);
       expect([...stackOf(0)][0]).not.toBe([...stackOf(1)][0]);
+    });
+
+    it("stacks a horizontal chart's right-axis columns with the rest, on its one value axis", () => {
+      const o = opt(
+        toOption(
+          {
+            type: "bar",
+            x: "month",
+            y: ["revenue", "cost"],
+            stacked: true,
+            horizontal: true,
+            rightAxis: ["cost"],
+          },
+          sales,
+          theme
+        )
+      );
+
+      expect(o.series.map((s) => s.stack)).toEqual(["total", "total"]);
     });
 
     it("has one axis, as before, without a right axis", () => {
@@ -595,7 +708,7 @@ describe("toOption", () => {
     // Weeks out of order, and pickers with weeks missing.
     const picks = result(
       [
-        ["week", "timestamp"],
+        ["week", "date"],
         ["picker", "string"],
         ["picks", "number"],
       ],
@@ -677,9 +790,9 @@ describe("toOption", () => {
       );
       expect(o.xAxis.type).toBe("time");
       expect(o.series[1].data).toEqual([
-        ["2026-05-04T00:00:00.000Z", 0],
-        ["2026-05-11T00:00:00.000Z", 7],
-        ["2026-05-18T00:00:00.000Z", 0],
+        [Date.parse("2026-05-04T00:00:00.000Z"), 0],
+        [Date.parse("2026-05-11T00:00:00.000Z"), 7],
+        [Date.parse("2026-05-18T00:00:00.000Z"), 0],
       ]);
     });
 
@@ -697,7 +810,9 @@ describe("toOption", () => {
         )
       );
       expect(o.xAxis.type).toBe("time");
-      expect(o.series[1].data).toEqual([["2026-05-11T00:00:00.000Z", 7]]);
+      expect(o.series[1].data).toEqual([
+        [Date.parse("2026-05-11T00:00:00.000Z"), 7],
+      ]);
     });
   });
 
@@ -822,6 +937,16 @@ describe("toOption gauge", () => {
       )
     );
     expect(c.series[0].min).toBe(50);
+  });
+
+  it("throws for decimals out of range", () => {
+    expect(() =>
+      toOption(
+        { type: "gauge", value: "spend", max: "budget", decimals: 101 },
+        r,
+        theme
+      )
+    ).toThrow('"decimals" must be a whole number from 0 to 20');
   });
 
   it("says so when the data has no rows", () => {

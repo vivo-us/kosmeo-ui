@@ -43,6 +43,33 @@ export const Stats = () => (
         compact
       />
     </div>
+    <div className="demo-stat-grid">
+      <StatCard
+        label="Revenue"
+        value="$48,210"
+        icon={<FontAwesomeIcon icon={faCartShopping} />}
+        change={{ value: 12.3 }}
+      />
+      <StatCard
+        label="Refunds"
+        value="$1,032"
+        icon={<FontAwesomeIcon icon={faTriangleExclamation} />}
+        iconVariant="danger"
+        change={{ value: 4.8, upIsGood: false }}
+      />
+      <StatCard
+        label="Churn"
+        value="1.9%"
+        change={{ value: -0.04, upIsGood: false }}
+        compact
+      />
+      <StatCard
+        label="Uptime"
+        value="99.9%"
+        change={{ value: 0.6, label: "+0.6 pts" }}
+        compact
+      />
+    </div>
     <SummaryRow
       items={[
         { label: "Revenue", value: "$48,210" },

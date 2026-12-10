@@ -1,10 +1,12 @@
 import type { ThemeTokens } from "../../../../components/theme/themeProvider/index.js";
 import { themeTokenNames } from "../../../../components/theme/themeProvider/tokens.js";
-import ThemeProvider from "../../../../components/theme/themeProvider/index.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { readFileSync } from "fs";
 import { resolve } from "path";
+import ThemeProvider, {
+  useTheme,
+} from "../../../../components/theme/themeProvider/index.js";
 
 const rootValue = (property: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(property);
@@ -92,6 +94,30 @@ it.each([
   const { container } = render(<ThemeProvider theme={{ light: tokens }} />);
 
   expect(container).toBeEmptyDOMElement();
+});
+
+describe("useTheme", () => {
+  const PrimaryColour = () => (
+    <p>{useTheme()?.light?.primaryColor ?? "none"}</p>
+  );
+
+  it("gives the nearest ThemeProvider's theme", () => {
+    render(
+      <ThemeProvider theme={{ light: { primaryColor: "#111" } }}>
+        <ThemeProvider theme={{ light: { primaryColor: "#222" } }}>
+          <PrimaryColour />
+        </ThemeProvider>
+      </ThemeProvider>
+    );
+
+    expect(screen.getByText("#222")).toBeVisible();
+  });
+
+  it("gives undefined outside a ThemeProvider", () => {
+    render(<PrimaryColour />);
+
+    expect(screen.getByText("none")).toBeVisible();
+  });
 });
 
 it("knows every token styles.css defines", () => {
