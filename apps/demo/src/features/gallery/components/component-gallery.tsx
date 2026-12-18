@@ -1,4 +1,4 @@
-import { GALLERY_CATEGORIES, type GalleryCategory } from "../utils/categories";
+import { GALLERY_LIBRARIES, type GalleryCategory } from "../utils/categories";
 import type { ComponentType } from "react";
 import { CodeBlock } from "./code-block";
 import {
@@ -11,10 +11,10 @@ import {
 // Each example is rendered and also imported as raw text, so the code shown is
 // exactly the code running above it.
 const modules = import.meta.glob<Record<string, ComponentType>>(
-  "./examples/*.tsx",
+  "./examples/**/*.tsx",
   { eager: true }
 );
-const sources = import.meta.glob<string>("./examples/*.tsx", {
+const sources = import.meta.glob<string>("./examples/**/*.tsx", {
   eager: true,
   query: "?raw",
   import: "default",
@@ -22,7 +22,7 @@ const sources = import.meta.glob<string>("./examples/*.tsx", {
 
 if (import.meta.env.DEV) {
   const listed = new Set(
-    GALLERY_CATEGORIES.flatMap((c) =>
+    GALLERY_LIBRARIES.flatMap((l) => l.categories).flatMap((c) =>
       c.examples.map((e) => `./examples/${e.file}.tsx`)
     )
   );

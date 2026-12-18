@@ -69,6 +69,11 @@ export const createAppRouter = (queryClient: QueryClient) =>
             lazy: () =>
               import("./routes/app/gallery").then(convert(queryClient)),
           },
+          {
+            path: paths.app.chartGallery.path,
+            lazy: () =>
+              import("./routes/app/chart-gallery").then(convert(queryClient)),
+          },
         ],
       },
       {

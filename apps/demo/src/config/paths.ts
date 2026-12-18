@@ -36,5 +36,10 @@ export const paths = {
       getHref: (category?: string) =>
         category ? `/components/${category}` : "/components",
     },
+    chartGallery: {
+      path: "charts/:category?",
+      getHref: (category?: string) =>
+        category ? `/charts/${category}` : "/charts",
+    },
   },
 } as const;

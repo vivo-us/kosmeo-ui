@@ -1,10 +1,16 @@
 import {
   faBell,
+  faChartColumn,
+  faChartLine,
+  faChartPie,
   faCompass,
+  faDatabase,
   faFileLines,
   faHandPointer,
   faKeyboard,
+  faPalette,
   faTable,
+  faTableCellsLarge,
   faTableColumns,
   faWindowRestore,
   type IconDefinition,
@@ -18,8 +24,17 @@ export interface GalleryCategory {
   examples: { file: string; title: string }[];
 }
 
-// The library's own buckets (packages/react/src/components/*).
-export const GALLERY_CATEGORIES: GalleryCategory[] = [
+/** A package's examples: one sidebar group, one page per category. */
+export interface GalleryLibrary {
+  /** The sidebar group's label. */
+  title: string;
+  /** Shown over each page's category title. */
+  preface: string;
+  categories: GalleryCategory[];
+}
+
+// @kosmeo-ui/react's own buckets (packages/react/src/components/*).
+const COMPONENT_CATEGORIES: GalleryCategory[] = [
   {
     slug: "layout",
     title: "Layout",
@@ -132,5 +147,92 @@ export const GALLERY_CATEGORIES: GalleryCategory[] = [
   },
 ];
 
-export const findGalleryCategory = (slug: string | undefined) =>
-  GALLERY_CATEGORIES.find((c) => c.slug === slug);
+// @kosmeo-ui/charts, grouped by kind of chart; its examples are in examples/charts.
+const CHART_CATEGORIES: GalleryCategory[] = [
+  {
+    slug: "line-and-area",
+    title: "Line and area",
+    icon: faChartLine,
+    examples: [
+      { file: "charts/line-charts", title: "LineChart" },
+      { file: "charts/area-charts", title: "AreaChart" },
+      {
+        file: "charts/axis-types",
+        title: "Axes by column type: date, timestamp, number, string",
+      },
+    ],
+  },
+  {
+    slug: "bar",
+    title: "Bar",
+    icon: faChartColumn,
+    examples: [
+      { file: "charts/bar-charts", title: "BarChart" },
+      { file: "charts/horizontal-bars", title: "BarChart, horizontal" },
+    ],
+  },
+  {
+    slug: "pie-and-gauge",
+    title: "Pie and gauge",
+    icon: faChartPie,
+    examples: [
+      { file: "charts/pie-charts", title: "PieChart" },
+      { file: "charts/gauges", title: "Gauge" },
+    ],
+  },
+  {
+    slug: "panels",
+    title: "Panels",
+    icon: faTableCellsLarge,
+    examples: [
+      { file: "charts/chart-panels", title: "ChartPanel" },
+      {
+        file: "charts/chart-panel-states",
+        title: "ChartPanel: loading, message",
+      },
+    ],
+  },
+  {
+    slug: "data",
+    title: "Data",
+    icon: faDatabase,
+    examples: [
+      { file: "charts/chart-data", title: "ChartData, toChartData" },
+      { file: "charts/chart-spec", title: "Chart, ChartSpec" },
+      { file: "charts/series-limit", title: "MAX_SERIES" },
+      {
+        file: "charts/number-formats",
+        title: "decimals, formatNumber, formatAxisNumber",
+      },
+      { file: "charts/chart-notes", title: "A note instead of a chart" },
+    ],
+  },
+  {
+    slug: "theme-and-custom",
+    title: "Theme and custom",
+    icon: faPalette,
+    examples: [
+      { file: "charts/chart-theme", title: "useChartTheme" },
+      { file: "charts/echart", title: "EChart" },
+    ],
+  },
+];
+
+export const COMPONENT_LIBRARY: GalleryLibrary = {
+  title: "Component library",
+  preface: "Component gallery",
+  categories: COMPONENT_CATEGORIES,
+};
+
+export const CHART_LIBRARY: GalleryLibrary = {
+  title: "Chart library",
+  preface: "Chart gallery",
+  categories: CHART_CATEGORIES,
+};
+
+export const GALLERY_LIBRARIES = [COMPONENT_LIBRARY, CHART_LIBRARY];
+
+export const findGalleryCategory = (
+  library: GalleryLibrary,
+  slug: string | undefined
+) => library.categories.find((c) => c.slug === slug);
