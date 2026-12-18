@@ -7,7 +7,7 @@ export const MainErrorFallback = () => (
       <Button
         variant="danger"
         size="sm"
-        onClick={() => window.location.assign(window.location.origin)}
+        onClick={() => window.location.assign(import.meta.env.BASE_URL)}
       >
         Reload the app
       </Button>

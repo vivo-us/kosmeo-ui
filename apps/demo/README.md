@@ -11,6 +11,20 @@ npx nx run @kosmeo-ui/demo:build   # builds the library first, then the app into
 In dev, Vite aliases `@kosmeo-ui/react` to `packages/react/src`, so library edits hot-reload.
 `vite build` uses the package's built `dist/`, the way an app installing it from npm would.
 
+## Deployment
+
+`.github/workflows/deploy-demo.yml` builds the app on every push to `master` and deploys it to
+GitHub Pages, at <https://vivo-us.github.io/kosmeo-ui/>. Pages serves it under `/kosmeo-ui/`, so
+the workflow sets `DEMO_BASE_PATH`, which becomes Vite's `base` and so `import.meta.env.BASE_URL`:
+the router's `basename`, the MSW worker's URL and any `public/` file the code links to all take it
+from there. Pages has no rewrites, so the workflow copies `index.html` to `404.html`, which opens a
+deep link on its route.
+
+The sidebar lists each published package's version. A package named in a version plan in
+`.nx/version-plans/` gets a "+ unreleased changes" badge: plans stay there from their PR's merge
+until the version-bump PR applies them, so the demo, built from `master`, is ahead of npm for that
+package.
+
 ## Structure
 
 The app follows [bulletproof-react](https://github.com/alan2207/bulletproof-react):

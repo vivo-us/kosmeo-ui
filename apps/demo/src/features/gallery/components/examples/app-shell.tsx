@@ -43,7 +43,7 @@ export const AppShellExample = () => {
       <AppTopBar
         brand={
           <>
-            <img src="/logo.svg" alt="" />
+            <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" />
             Kosmeo
           </>
         }

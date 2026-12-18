@@ -38,5 +38,19 @@
     "workerDirectory": [
       "public"
     ]
+  },
+  "nx": {
+    "targets": {
+      "build": {
+        "inputs": [
+          "production",
+          "^production",
+          "{workspaceRoot}/.nx/version-plans/*.md",
+          {
+            "env": "DEMO_BASE_PATH"
+          }
+        ]
+      }
+    }
   }
 }

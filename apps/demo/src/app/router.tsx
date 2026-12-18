@@ -22,58 +22,62 @@ const convert =
   };
 
 export const createAppRouter = (queryClient: QueryClient) =>
-  createBrowserRouter([
-    {
-      path: paths.auth.signIn.path,
-      lazy: () => import("./routes/auth/sign-in").then(convert(queryClient)),
-    },
-    {
-      path: paths.app.root.path,
-      element: <AppRoot />,
-      ErrorBoundary: AppRootErrorBoundary,
-      children: [
-        {
-          path: paths.app.dashboard.path,
-          lazy: () =>
-            import("./routes/app/dashboard").then(convert(queryClient)),
-        },
-        {
-          path: paths.app.customers.path,
-          lazy: () =>
-            import("./routes/app/customers/customers").then(
-              convert(queryClient)
-            ),
-        },
-        {
-          path: paths.app.newCustomer.path,
-          lazy: () =>
-            import("./routes/app/customers/new-customer").then(
-              convert(queryClient)
-            ),
-        },
-        {
-          path: paths.app.customer.path,
-          lazy: () =>
-            import("./routes/app/customers/customer").then(
-              convert(queryClient)
-            ),
-        },
-        {
-          path: paths.app.settings.path,
-          lazy: () =>
-            import("./routes/app/settings").then(convert(queryClient)),
-        },
-        {
-          path: paths.app.gallery.path,
-          lazy: () => import("./routes/app/gallery").then(convert(queryClient)),
-        },
-      ],
-    },
-    {
-      path: "*",
-      lazy: () => import("./routes/not-found").then(convert(queryClient)),
-    },
-  ]);
+  createBrowserRouter(
+    [
+      {
+        path: paths.auth.signIn.path,
+        lazy: () => import("./routes/auth/sign-in").then(convert(queryClient)),
+      },
+      {
+        path: paths.app.root.path,
+        element: <AppRoot />,
+        ErrorBoundary: AppRootErrorBoundary,
+        children: [
+          {
+            path: paths.app.dashboard.path,
+            lazy: () =>
+              import("./routes/app/dashboard").then(convert(queryClient)),
+          },
+          {
+            path: paths.app.customers.path,
+            lazy: () =>
+              import("./routes/app/customers/customers").then(
+                convert(queryClient)
+              ),
+          },
+          {
+            path: paths.app.newCustomer.path,
+            lazy: () =>
+              import("./routes/app/customers/new-customer").then(
+                convert(queryClient)
+              ),
+          },
+          {
+            path: paths.app.customer.path,
+            lazy: () =>
+              import("./routes/app/customers/customer").then(
+                convert(queryClient)
+              ),
+          },
+          {
+            path: paths.app.settings.path,
+            lazy: () =>
+              import("./routes/app/settings").then(convert(queryClient)),
+          },
+          {
+            path: paths.app.gallery.path,
+            lazy: () =>
+              import("./routes/app/gallery").then(convert(queryClient)),
+          },
+        ],
+      },
+      {
+        path: "*",
+        lazy: () => import("./routes/not-found").then(convert(queryClient)),
+      },
+    ],
+    { basename: import.meta.env.BASE_URL }
+  );
 
 export const AppRouter = () => {
   const queryClient = useQueryClient();

@@ -1,4 +1,5 @@
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import { LibraryVersions } from "./library-versions";
 import { useTheme } from "@/hooks/use-theme";
 import { paths } from "@/config/paths";
 import { NavLink } from "react-router";
@@ -36,7 +37,7 @@ export const DashboardLayout = ({
     <div className="demo-shell">
       <aside className="demo-sidebar">
         <div className="demo-brand">
-          <img src="/logo.svg" alt="" />
+          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" />
           <span>Kosmeo Demo</span>
         </div>
         <Sidebar>
@@ -97,6 +98,7 @@ export const DashboardLayout = ({
           ))}
         </Sidebar>
         <div className="demo-sidebar-footer">
+          <LibraryVersions />
           <Switch
             size="sm"
             label="Dark mode"
