@@ -9,6 +9,9 @@ React component library. All CSS classes use a `k-` prefix and are themed with C
 standard list-page pattern: cursor-paginated fetching, sorting, filters and bulk selection in one
 component.
 
+Every component, with its source, is in the
+[live demo](https://vivo-us.github.io/kosmeo-ui/components).
+
 The component catalog with key props is in
 [`.claude/skills/components/SKILL.md`](https://github.com/vivo-us/kosmeo-ui/blob/master/.claude/skills/components/SKILL.md).
 

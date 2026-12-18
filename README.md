@@ -7,6 +7,10 @@
 UI packages for VIVO's React apps: the components, theming and list hooks that every VIVO service
 UI is built from. κοσμέω — "I arrange, I adorn".
 
+**[Live demo](https://vivo-us.github.io/kosmeo-ui/)**: every component on mocked data, each with
+its source. It's rebuilt from `master` on every merge, so its sidebar flags a package with changes
+not yet released to npm.
+
 ## Packages
 
 | Package                                | Published | Description                                                                                       |

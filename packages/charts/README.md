@@ -9,6 +9,8 @@ charts drawn with [Apache ECharts](https://echarts.apache.org), in the theme's c
 the page switches between light and dark; and `ChartPanel`, the bordered panel a dashboard shows
 each chart in. A package of its own, so ECharts ships only to apps that draw charts.
 
+The [live demo](https://vivo-us.github.io/kosmeo-ui/)'s dashboard shows them.
+
 ## Install
 
 ```sh
