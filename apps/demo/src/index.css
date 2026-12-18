@@ -99,6 +99,16 @@ body {
   grid-column: 1 / -1;
 }
 
+/* A chart panel takes its parent's height: one on its own needs a box. */
+.demo-chart-frame {
+  height: 22rem;
+}
+
+/* Under ChartPanel's 480px, where its actions fold into a menu. */
+.demo-chart-narrow {
+  max-width: 22rem;
+}
+
 .demo-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
