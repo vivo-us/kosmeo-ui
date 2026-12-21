@@ -1,6 +1,6 @@
 import { formatAxisNumber, formatNumber } from "../format.js";
+import type { ChartSpec, GaugeSpec } from "../options.js";
 import { MAX_SERIES, toOption } from "../options.js";
-import type { ChartSpec } from "../options.js";
 import type { ChartTheme } from "../theme.js";
 import { describe, expect, it } from "vitest";
 import type { ChartData } from "../data.js";
@@ -21,6 +21,17 @@ const result = (columns: [string, string][], rows: unknown[][]): ChartData => ({
   columns: columns.map(([name, type]) => ({ name, type })),
   rows,
 });
+
+const fixed = (n: number, places: number) =>
+  n.toLocaleString(undefined, {
+    minimumFractionDigits: places,
+    maximumFractionDigits: places,
+  });
+const compact = (n: number) =>
+  new Intl.NumberFormat(undefined, {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(n);
 
 /** The parts of an ECharts option these tests read. */
 interface Point {
@@ -59,8 +70,49 @@ interface Option {
   tooltip: { valueFormatter: (value: number) => string };
   legend: { show?: boolean };
 }
+interface GaugeSeries {
+  id?: string;
+  type?: string;
+  z?: number;
+  min?: number;
+  max?: number;
+  startAngle?: number;
+  endAngle?: number;
+  radius?: unknown;
+  center?: unknown;
+  data: Point[];
+  pointer?: { show?: boolean };
+  progress?: { show?: boolean; width?: number };
+  axisLine?: { show?: boolean; lineStyle?: { width?: number } };
+  axisLabel?: { formatter?: (value: number) => string };
+  splitLine?: {
+    show?: boolean;
+    distance?: number;
+    length?: number;
+    lineStyle?: { width?: number };
+  };
+  detail?: {
+    show?: boolean;
+    offsetCenter?: [number | string, number | string];
+    fontSize?: number;
+    color?: string;
+    fontWeight?: string;
+    formatter?: (value: number) => string;
+  };
+}
+interface MediaEntry {
+  query?: Record<string, number>;
+  option: { series?: { id?: string }[] };
+}
 const opt = (o: unknown) => o as Option & { yAxis: Axis };
 const optTwoAxes = (o: unknown) => o as Option & { yAxis: Axis[] };
+const gauges = (o: unknown) => (o as { series: GaugeSeries[] }).series;
+const mediaOf = (o: unknown) => (o as { media?: MediaEntry[] }).media ?? [];
+const byId = (o: unknown, id: string): GaugeSeries => {
+  const series = gauges(o).find((s) => s.id === id);
+  if (!series) throw new Error(`The option has no series with id "${id}".`);
+  return series;
+};
 
 describe("toOption", () => {
   const sales = result(
@@ -569,6 +621,179 @@ describe("toOption", () => {
     });
   });
 
+  describe("one number format per value axis", () => {
+    type CartesianChart = Exclude<ChartSpec, { type: "pie" | "gauge" }>;
+    const monthly = (columns: string[], rows: (string | number)[][]) =>
+      result(
+        [
+          ["month", "string"],
+          ...columns.map((c): [string, string] => [c, "number"]),
+        ],
+        rows
+      );
+    const inFull = (n: number) => n.toLocaleString();
+    const revenue = (rows: (string | number)[][], decimals?: number) =>
+      opt(
+        toOption(
+          { type: "line", x: "month", y: ["revenue"], decimals },
+          monthly(["revenue"], rows),
+          theme
+        )
+      ).yAxis.axisLabel.formatter;
+
+    it("labels every tick compact, small ones too, on an axis whose data reaches 10,000", () => {
+      const format = revenue([
+        ["jan", 2_000],
+        ["feb", 12_000],
+      ]);
+
+      expect(format(4_000)).toBe(compact(4_000));
+    });
+
+    it.each([8_000, 10_000])(
+      "labels %d in full on an axis whose data stays under 10,000, as ECharts rounds the axis up past it",
+      (tick) => {
+        const format = revenue([
+          ["jan", 2_000],
+          ["feb", 9_000],
+        ]);
+
+        expect(format(tick)).toBe(inFull(tick));
+      }
+    );
+
+    it("labels every tick compact on an axis whose data falls to -12,000", () => {
+      const format = revenue([
+        ["jan", -12_000],
+        ["feb", 3_000],
+      ]);
+
+      expect(format(-4_000)).toBe(compact(-4_000));
+    });
+
+    it("labels an axis with no data in full, with its decimals", () => {
+      const format = revenue([], 2);
+
+      expect(format(0.2)).toBe(fixed(0.2, 2));
+    });
+
+    const underEach: (string | number)[][] = [
+      ["jan", 6_000, 5_000],
+      ["feb", 3_000, 2_000],
+    ];
+
+    it.each<[string, CartesianChart, (string | number)[][]]>([
+      [
+        "stacked bars, each under 10,000 but summing past it at one x",
+        { type: "bar", x: "month", y: ["a", "b"], stacked: true },
+        underEach,
+      ],
+      [
+        "stacked areas, each under 10,000 but summing past it at one x",
+        { type: "area", x: "month", y: ["a", "b"], stacked: true },
+        underEach,
+      ],
+      [
+        "stacked bars whose positives alone pass 10,000 at one x",
+        { type: "bar", x: "month", y: ["a", "b", "c"], stacked: true },
+        [
+          ["jan", -4_000, 6_000, 5_000],
+          ["feb", -1_000, 3_000, 2_000],
+        ],
+      ],
+    ])("labels compact the axis of %s", (_, spec, rows) => {
+      const format = opt(toOption(spec, monthly(spec.y, rows), theme)).yAxis
+        .axisLabel.formatter;
+
+      expect(format(4_000)).toBe(compact(4_000));
+    });
+
+    it.each<[string, CartesianChart, (string | number)[][]]>([
+      [
+        "the same bars unstacked",
+        { type: "bar", x: "month", y: ["a", "b"] },
+        underEach,
+      ],
+      [
+        "the same areas unstacked",
+        { type: "area", x: "month", y: ["a", "b"] },
+        underEach,
+      ],
+      [
+        "stacked bars whose positives and negatives each stay under 10,000",
+        { type: "bar", x: "month", y: ["a", "b"], stacked: true },
+        [
+          ["jan", 6_000, -5_000],
+          ["feb", 3_000, -2_000],
+        ],
+      ],
+      [
+        "stacked bars whose sum at each x stays under 10,000, though not across x",
+        { type: "bar", x: "month", y: ["a", "b"], stacked: true },
+        [
+          ["jan", 6_000, 0],
+          ["feb", 0, 5_000],
+        ],
+      ],
+    ])("labels in full the axis of %s", (_, spec, rows) => {
+      const format = opt(toOption(spec, monthly(spec.y, rows), theme)).yAxis
+        .axisLabel.formatter;
+
+      expect(format(4_000)).toBe(inFull(4_000));
+    });
+
+    it("formats each of two axes by its own data: a small left one in full, a large right one compact", () => {
+      const [left, right] = optTwoAxes(
+        toOption(
+          {
+            type: "line",
+            x: "month",
+            y: ["revenue", "visits"],
+            rightAxis: ["visits"],
+          },
+          monthly(
+            ["revenue", "visits"],
+            [
+              ["jan", 400, 20_000],
+              ["feb", 900, 50_000],
+            ]
+          ),
+          theme
+        )
+      ).yAxis;
+
+      // 1,000: ECharts rounds the left axis up past 900.
+      expect([
+        left.axisLabel.formatter(1_000),
+        right.axisLabel.formatter(5_000),
+      ]).toEqual([inFull(1_000), compact(5_000)]);
+    });
+
+    it.each([
+      ["compact when its data reaches 12,000", 12_000, 4_000, compact],
+      ["in full when its data stays at 9,000", 9_000, 10_000, inFull],
+    ])(
+      "labels a horizontal bar chart's value axis, along x, %s",
+      (_, top, tick, expected) => {
+        const format = opt(
+          toOption(
+            { type: "bar", x: "month", y: ["revenue"], horizontal: true },
+            monthly(
+              ["revenue"],
+              [
+                ["jan", 2_000],
+                ["feb", top],
+              ]
+            ),
+            theme
+          )
+        ).xAxis.axisLabel.formatter;
+
+        expect(format(tick)).toBe(expected(tick));
+      }
+    );
+  });
+
   it("hides the legend for legend none and for one series", () => {
     const base = { type: "line", x: "month" } as const;
     expect(
@@ -873,12 +1098,6 @@ describe("toOption", () => {
 });
 
 describe("formatNumber", () => {
-  const fixed = (n: number, places: number) =>
-    n.toLocaleString(undefined, {
-      minimumFractionDigits: places,
-      maximumFractionDigits: places,
-    });
-
   it("gives a non-integer two decimals when none are set, and a whole number none", () => {
     expect(formatNumber("3452924.454")).toBe(fixed(3452924.45, 2));
     expect(formatNumber(1.5)).toBe(fixed(1.5, 2));
@@ -892,12 +1111,6 @@ describe("formatNumber", () => {
 });
 
 describe("formatAxisNumber", () => {
-  const compact = (n: number) =>
-    new Intl.NumberFormat(undefined, {
-      notation: "compact",
-      maximumFractionDigits: 1,
-    }).format(n);
-
   it("shortens values from 10,000 up, so the last label fits the chart", () => {
     expect(formatAxisNumber(5_000_000)).toBe(compact(5_000_000));
     expect(formatAxisNumber(250_000, 2)).toBe(compact(250_000));
@@ -908,6 +1121,33 @@ describe("formatAxisNumber", () => {
     expect(formatAxisNumber(9_999)).toBe((9_999).toLocaleString());
     expect(formatAxisNumber(2, 1)).toBe("2.0");
   });
+
+  it.each([
+    [4_000, 20_000, undefined],
+    [4_000, 20_000, 2],
+    [0, 20_000, 2],
+    [5_000, 10_000, undefined],
+    [-4_000, 20_000, undefined],
+    [4_000, -20_000, undefined],
+  ])(
+    "formats %d compact on an axis that reaches %d, ignoring its decimals (%s)",
+    (value, scale, decimals) => {
+      expect(formatAxisNumber(value, decimals, scale)).toBe(compact(value));
+    }
+  );
+
+  it.each([
+    [8_000, 9_800, undefined, (8_000).toLocaleString()],
+    [8_000, 9_800, 2, fixed(8_000, 2)],
+    // ECharts rounds an axis up past its data: a tick beyond the scale.
+    [10_000, 9_800, undefined, (10_000).toLocaleString()],
+    [-8_000, -9_800, undefined, (-8_000).toLocaleString()],
+  ])(
+    "formats %d in full on an axis that reaches %d, with its decimals (%s)",
+    (value, scale, decimals, text) => {
+      expect(formatAxisNumber(value, decimals, scale)).toBe(text);
+    }
+  );
 });
 
 describe("toOption gauge", () => {
@@ -939,7 +1179,7 @@ describe("toOption gauge", () => {
     expect(o.series[0].min).toBe(0);
     expect(o.series[0].data[0].value).toBe(42);
     expect(o.series[0].progress.show).toBe(true);
-    const marker = o.series[1];
+    const marker = byId(o, "target");
     expect(marker.type).toBe("gauge");
     expect(marker.max).toBe(100);
     expect(marker.data[0].value).toBe(50);
@@ -1043,4 +1283,520 @@ describe("toOption gauge", () => {
     expect(o.series).toHaveLength(1);
     expect(o.series[0].data[0].value).toBe(42);
   });
+
+  const withTarget: GaugeSpec = {
+    type: "gauge",
+    value: "spend",
+    max: "budget",
+    target: "pace",
+  };
+  const withoutTarget: GaugeSpec = {
+    type: "gauge",
+    value: "spend",
+    max: "budget",
+  };
+  const noBackground: ChartTheme = { ...theme, background: "" };
+
+  // ECharts' gauge (_renderTicks in GaugeView.js) draws a split line from
+  // r - d to r - length - d, where d = distance + the series' own axisLine
+  // width, counted even when that line is hidden. In px past the arc's outer
+  // edge (r): how far out the line's outer end reaches, and how far in its
+  // inner end does.
+  const tickEnds = ({ splitLine, axisLine }: GaugeSeries) => {
+    const d =
+      (splitLine?.distance ?? NaN) + (axisLine?.lineStyle?.width ?? NaN);
+    return { outside: -d, inside: (splitLine?.length ?? NaN) + d };
+  };
+  const bandOf = (value: GaugeSeries) =>
+    Math.max(
+      value.axisLine?.lineStyle?.width ?? NaN,
+      value.progress?.width ?? 0
+    );
+
+  const at = (v: unknown, path: string): unknown =>
+    path
+      .split(".")
+      .reduce<unknown>(
+        (x, key) =>
+          typeof x === "object" && x !== null
+            ? (x as Record<string, unknown>)[key]
+            : undefined,
+        v
+      );
+
+  // As ECharts' getMediaOption (model/OptionManager.js) picks media: every
+  // entry whose query matches, in order, or when none does, the entry with no
+  // query. ECharts merges each into the chart's current state, so "the last
+  // applied entry that sets it, else the base option" is what shows only when
+  // every entry sets the same properties, which a test below checks.
+  const matches = (
+    query: Record<string, number>,
+    width: number,
+    height: number
+  ) =>
+    Object.entries(query).every(([key, limit]) => {
+      const [, bound, side] = /^(min|max)(Width|Height)$/.exec(key) ?? [];
+      if (!bound) throw new Error(`effectiveAt reads no "${key}" query.`);
+      const real = side === "Width" ? width : height;
+      return bound === "min" ? real >= limit : real <= limit;
+    });
+  const effectiveAt = (
+    o: unknown,
+    width: number,
+    height: number,
+    id: string,
+    path: string
+  ): unknown => {
+    const media = mediaOf(o);
+    const matched = media.filter(
+      (m) => m.query && matches(m.query, width, height)
+    );
+    const applied =
+      matched.length > 0 ? matched : media.filter((m) => !m.query).slice(0, 1);
+    const set = applied
+      .map((m) =>
+        at(
+          m.option.series?.find((s) => s.id === id),
+          path
+        )
+      )
+      .filter((v) => v !== undefined);
+    return set.length > 0
+      ? set.at(-1)
+      : at(
+          gauges(o).find((s) => s.id === id),
+          path
+        );
+  };
+
+  const leafPaths = (v: unknown, prefix = ""): string[] =>
+    typeof v === "object" && v !== null && !Array.isArray(v)
+      ? Object.entries(v).flatMap(([key, x]) =>
+          leafPaths(x, prefix ? `${prefix}.${key}` : key)
+        )
+      : [prefix];
+  /** The property paths a media entry sets, its series keyed by id. */
+  const pathsSet = ({ series = [], ...rest }: MediaEntry["option"]) =>
+    leafPaths({
+      ...rest,
+      series: Object.fromEntries(series.map(({ id, ...s }) => [id, s])),
+    }).sort();
+
+  /** The query sizes media switches tier at, largest first. */
+  const thresholds = (o: unknown) =>
+    [...new Set(mediaOf(o).flatMap((m) => Object.values(m.query ?? {})))].sort(
+      (a, b) => b - a
+    );
+
+  const tier = (read: (id: string, path: string) => unknown) => ({
+    splitNumber: read("value", "splitNumber"),
+    value: read("value", "detail.fontSize"),
+    target: read("target", "detail.fontSize"),
+    label: read("value", "axisLabel.fontSize"),
+  });
+  const tierAt = (o: unknown, width: number, height: number) =>
+    tier((id, path) => effectiveAt(o, width, height, id, path));
+  const FULL = { splitNumber: 5, value: 18, target: 11, label: 11 };
+
+  type Size = (thresholds: number[]) => [number, number];
+  const TIER_SIZES: [string, Size][] = [
+    ["full", () => [344, 265]],
+    ["compact", ([compact, tiny]) => [Math.round((compact + tiny) / 2), 1000]],
+    ["tiny", () => [150, 600]],
+  ];
+
+  it.each([
+    ["with a target", withTarget, theme, ["value", "target-halo", "target"]],
+    [
+      "with a target but no background colour, without the halo",
+      withTarget,
+      noBackground,
+      ["value", "target"],
+    ],
+    ["without a target", withoutTarget, theme, ["value"]],
+  ])("draws its series %s", (_, spec, chartTheme, ids) => {
+    expect(gauges(toOption(spec, r, chartTheme)).map((s) => s.id)).toEqual(ids);
+  });
+
+  it.each([
+    ["with a target", withTarget],
+    ["without a target", withoutTarget],
+  ])("shows no needle %s", (_, spec) => {
+    const series = gauges(toOption(spec, r, theme));
+
+    expect(series.map((s) => s.pointer?.show)).toEqual(series.map(() => false));
+  });
+
+  it.each(["target-halo", "target"])(
+    "draws the %s series on the value's scale",
+    (id) => {
+      const o = toOption(withTarget, r, theme);
+
+      expect(byId(o, id)).toMatchObject({
+        min: byId(o, "value").min,
+        max: byId(o, "value").max,
+        radius: byId(o, "value").radius,
+        center: byId(o, "value").center,
+      });
+    }
+  );
+
+  it("draws the halo above the value's arc and the tick above the halo, as the arc covers anything at its own z once the value passes the target", () => {
+    const o = toOption(withTarget, r, theme);
+    // ECharts' default z for a series.
+    const z = (id: string) => byId(o, id).z ?? 2;
+
+    expect(z("target-halo")).toBeGreaterThan(z("value"));
+    expect(z("target")).toBeGreaterThan(z("target-halo"));
+  });
+
+  it.each([
+    ["half way along", 50, 0, 100, 90],
+    ["on a scale from a non-zero min", 50, 20, 100, 120],
+    ["near the end of a large scale", 200_000, 0, 250_000, 18],
+    ["at the start for a target below min", 5, 10, 100, 210],
+    ["at the end for a target above max", 150, 0, 100, -30],
+    ["at the start, not NaN, when max equals min", 100, 100, 100, 210],
+  ])("puts the target's tick %s", (_, target, min, max, angle) => {
+    const marker = byId(
+      toOption(
+        { ...withTarget, min },
+        result(
+          [
+            ["spend", "number"],
+            ["pace", "number"],
+            ["budget", "number"],
+          ],
+          [[42, target, max]]
+        ),
+        theme
+      ),
+      "target"
+    );
+
+    expect(marker.startAngle).toBeCloseTo(angle);
+    expect(marker.endAngle).toBeCloseTo(angle);
+  });
+
+  it("draws the target as a tick across the band, from outside it to past its inner edge, at any size", () => {
+    const o = toOption(withTarget, r, theme);
+    const marker = byId(o, "target");
+    const { outside, inside } = tickEnds(marker);
+
+    // Numbers are px; a percent string would be of the radius, while the band
+    // is a fixed width.
+    expect([
+      marker.splitLine?.distance,
+      marker.splitLine?.length,
+      marker.axisLine?.lineStyle?.width,
+    ]).toEqual([expect.any(Number), expect.any(Number), expect.any(Number)]);
+    expect(outside).toBeGreaterThan(0);
+    expect(inside).toBeGreaterThan(bandOf(byId(o, "value")));
+  });
+
+  it("draws only the tick for the target: one split line, nothing else, and no hover", () => {
+    const marker = byId(toOption(withTarget, r, theme), "target");
+
+    expect(marker).toMatchObject({
+      splitNumber: 1,
+      splitLine: { show: true, lineStyle: { color: theme.text } },
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { show: false },
+      progress: { show: false },
+      pointer: { show: false },
+      title: { show: false },
+      silent: true,
+    });
+  });
+
+  it("cuts a gap in the band around the tick: the halo's line spans exactly the band, in px", () => {
+    const o = toOption(withTarget, r, theme);
+    const halo = byId(o, "target-halo");
+    const { outside, inside } = tickEnds(halo);
+
+    expect([
+      halo.splitLine?.distance,
+      halo.splitLine?.length,
+      halo.axisLine?.lineStyle?.width,
+    ]).toEqual([expect.any(Number), expect.any(Number), expect.any(Number)]);
+    expect(outside).toBeCloseTo(0);
+    expect(inside).toBeCloseTo(bandOf(byId(o, "value")));
+  });
+
+  it("draws the halo wider than the tick, in the background colour, at the tick's angle, with nothing else, no text and no hover", () => {
+    const o = toOption(withTarget, r, theme);
+    const marker = byId(o, "target");
+    const halo = byId(o, "target-halo");
+
+    expect(halo).toMatchObject({
+      startAngle: marker.startAngle,
+      endAngle: marker.endAngle,
+      splitNumber: 1,
+      splitLine: { show: true, lineStyle: { color: theme.background } },
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { show: false },
+      progress: { show: false },
+      pointer: { show: false },
+      title: { show: false },
+      detail: { show: false },
+      silent: true,
+    });
+    expect(halo.splitLine?.lineStyle?.width).toBeGreaterThan(
+      marker.splitLine?.lineStyle?.width ?? Infinity
+    );
+  });
+
+  it.each([
+    ["with a target", withTarget],
+    ["without a target", withoutTarget],
+  ])("centres the value on the gauge, at 18px, %s", (_, spec) => {
+    const value = byId(toOption(spec, r, theme), "value");
+
+    expect(value.detail).toMatchObject({ offsetCenter: [0, 0], fontSize: 18 });
+  });
+
+  it.each([
+    ["with the unit", { unit: "USD" }, 50, "Target 50 USD"],
+    ["without a unit", {}, 50, "Target 50"],
+    [
+      "with the decimals set",
+      { decimals: 1 },
+      50,
+      `Target ${(50).toLocaleString(undefined, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      })}`,
+    ],
+    [
+      "grouped",
+      { unit: "USD" },
+      200_000,
+      `Target ${(200_000).toLocaleString()} USD`,
+    ],
+  ])("names the tick with the target %s", (_, spec, target, text) => {
+    const marker = byId(
+      toOption({ ...withTarget, ...spec }, r, theme),
+      "target"
+    );
+
+    expect(marker.detail?.formatter?.(target)).toBe(text);
+  });
+
+  it("shows the target's text in the arc's open bottom, level with its ends at any size, smaller, not bold and in the secondary colour", () => {
+    const o = toOption(withTarget, r, theme);
+    const marker = byId(o, "target");
+
+    expect(marker.detail?.show).not.toBe(false);
+    expect(marker.detail?.offsetCenter).toEqual([0, "50%"]);
+    expect(marker.detail?.fontSize).toBeLessThan(
+      byId(o, "value").detail?.fontSize ?? 0
+    );
+    expect(marker.detail?.color).toBe(theme.textSecondary);
+    expect(marker.detail?.fontWeight).toBe("normal");
+  });
+
+  it.each(
+    TIER_SIZES.flatMap(([name, size]) =>
+      ["value", "target"].map((id): [string, string, Size] => [name, id, size])
+    )
+  )(
+    "fits the %s tier's %s text's line to its font, with no padding",
+    (_, id, size) => {
+      const o = toOption(withTarget, r, theme);
+      const [width, height] = size(thresholds(o));
+      const read = (path: string) => effectiveAt(o, width, height, id, path);
+      const fontSize = Number(read("detail.fontSize"));
+
+      expect(read("detail.lineHeight")).toBeGreaterThanOrEqual(fontSize);
+      expect(read("detail.lineHeight")).toBeLessThanOrEqual(fontSize + 6);
+      expect(read("detail.padding")).toBe(0);
+    }
+  );
+
+  it.each(TIER_SIZES)(
+    "keeps the value centred and the target text in the arc's open bottom in the %s tier",
+    (_, size) => {
+      const o = toOption(withTarget, r, theme);
+      const [width, height] = size(thresholds(o));
+
+      expect([
+        effectiveAt(o, width, height, "value", "detail.offsetCenter"),
+        effectiveAt(o, width, height, "target", "detail.offsetCenter"),
+      ]).toEqual([
+        [0, 0],
+        [0, "50%"],
+      ]);
+    }
+  );
+
+  it("has a media default, with no query, so growing out of a tier restores the full one", () => {
+    expect(
+      mediaOf(toOption(withTarget, r, theme)).filter((m) => !m.query)
+    ).toHaveLength(1);
+  });
+
+  const setups = [
+    ["with a target", withTarget, theme],
+    ["with a target but no background colour", withTarget, noBackground],
+    ["without a target", withoutTarget, theme],
+  ] as const;
+
+  it.each(setups)(
+    "sets the same properties of the same series in every media entry, the default included, %s, so no size change leaves one behind",
+    (_, spec, chartTheme) => {
+      const sets = mediaOf(toOption(spec, r, chartTheme)).map((m) =>
+        pathsSet(m.option)
+      );
+
+      expect(sets).toEqual(sets.map(() => sets[0]));
+      expect(sets[0]).toEqual(
+        expect.arrayContaining([
+          "series.value.splitNumber",
+          "series.value.detail.fontSize",
+          "series.value.axisLabel.fontSize",
+        ])
+      );
+    }
+  );
+
+  it.each(setups)(
+    "names in its media, by id, only series it draws %s",
+    (_, spec, chartTheme) => {
+      const o = toOption(spec, r, chartTheme);
+      const drawn = gauges(o).map((s) => s.id);
+      const named = mediaOf(o).flatMap((m) =>
+        (m.option.series ?? []).map((s) => s.id)
+      );
+
+      expect(
+        named.filter((id) => id === undefined || !drawn.includes(id))
+      ).toEqual([]);
+    }
+  );
+
+  it("switches tier at two sizes, both between 160 and 260", () => {
+    const sizes = thresholds(toOption(withTarget, r, theme));
+
+    expect(sizes).toEqual([expect.any(Number), expect.any(Number)]);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(160);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(260);
+  });
+
+  it("keeps the full tier in the base option, as the media default does", () => {
+    const o = toOption(withTarget, r, theme);
+
+    expect(
+      tier((id, path) =>
+        at(
+          gauges(o).find((s) => s.id === id),
+          path
+        )
+      )
+    ).toEqual(FULL);
+  });
+
+  // The larger threshold is the compact tier's and the smaller the tiny one's:
+  // the rows at each threshold check that order.
+  it.each<[string, Size]>([
+    ["at 344 x 265, the demo's size", () => [344, 265]],
+    ["at 1000 x 240", () => [1000, 240]],
+    ["at 240 x 1000", () => [240, 1000]],
+    [
+      "one px past the compact threshold",
+      ([compact]) => [compact + 1, compact + 1],
+    ],
+  ])("shows six labels and full-size text %s", (_, size) => {
+    const o = toOption(withTarget, r, theme);
+
+    expect(tierAt(o, ...size(thresholds(o)))).toEqual(FULL);
+  });
+
+  it.each<[string, Size]>([
+    ["at the compact threshold, by width", ([compact]) => [compact, 1000]],
+    ["at the compact threshold, by height", ([compact]) => [1000, compact]],
+    [
+      "one px past the tiny threshold, by width",
+      ([, tiny]) => [tiny + 1, 1000],
+    ],
+    [
+      "one px past the tiny threshold, by height",
+      ([, tiny]) => [1000, tiny + 1],
+    ],
+  ])("shows only the end labels, with full-size text, %s", (_, size) => {
+    const o = toOption(withTarget, r, theme);
+
+    expect(tierAt(o, ...size(thresholds(o)))).toMatchObject({
+      splitNumber: 1,
+      value: FULL.value,
+    });
+  });
+
+  it.each<[string, Size]>([
+    ["at 600 x 150", () => [600, 150]],
+    ["at 150 x 600", () => [150, 600]],
+    ["at the tiny threshold, by width", ([, tiny]) => [tiny, 1000]],
+    ["at the tiny threshold, by height", ([, tiny]) => [1000, tiny]],
+  ])("shows only the end labels, with smaller text, %s", (_, size) => {
+    const o = toOption(withTarget, r, theme);
+    const tiny = tierAt(o, ...size(thresholds(o)));
+
+    expect(tiny.splitNumber).toBe(1);
+    expect(tiny.value).toBeLessThan(FULL.value);
+    expect(tiny.target).toBeLessThan(FULL.target);
+    expect(tiny.label).toBeLessThan(FULL.label);
+  });
+
+  // The ticks ECharts labels round the arc (_renderTicks), six in the full tier.
+  const ticksOf = (min: number, max: number) =>
+    Array.from({ length: 6 }, (_, i) => min + (i * (max - min)) / 5);
+
+  it.each([
+    [
+      "compact, decimals and all, on a scale to 20,000",
+      12_345.67,
+      0,
+      20_000,
+      2,
+      compact,
+    ],
+    [
+      "in full with its decimals on a scale to 5,000",
+      3_456.78,
+      0,
+      5_000,
+      2,
+      (n: number) => fixed(n, 2),
+    ],
+    [
+      "compact on a scale from -15,000 to 0",
+      -7_500,
+      -15_000,
+      0,
+      undefined,
+      compact,
+    ],
+  ])(
+    "labels every tick of the arc in one format: %s",
+    (_, value, min, max, decimals, expected) => {
+      const format = byId(
+        toOption(
+          { type: "gauge", value: "spend", max: "budget", min, decimals },
+          result(
+            [
+              ["spend", "number"],
+              ["budget", "number"],
+            ],
+            [[value, max]]
+          ),
+          theme
+        ),
+        "value"
+      ).axisLabel?.formatter;
+      const ticks = ticksOf(min, max);
+
+      expect(ticks.map((tick) => format?.(tick))).toEqual(ticks.map(expected));
+    }
+  );
 });

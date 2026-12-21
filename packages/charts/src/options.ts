@@ -265,11 +265,94 @@ function alignSeries(
   return { xs, values };
 }
 
+/**
+ * The largest absolute value an axis reaches over its series' values; 0 with
+ * none. Stacked, `rows` are aligned by x, and at each x the positives and the
+ * negatives sum apart, as ECharts stacks them.
+ */
+function axisReach(rows: (number | null)[][], stacked: boolean): number {
+  let reach = 0;
+  if (!stacked) {
+    for (const row of rows)
+      for (const y of row) reach = Math.max(reach, Math.abs(y ?? 0));
+    return reach;
+  }
+  for (let j = 0; j < (rows[0]?.length ?? 0); j++) {
+    let up = 0;
+    let down = 0;
+    for (const row of rows) {
+      const y = row[j] ?? 0;
+      if (y > 0) up += y;
+      else down -= y;
+    }
+    reach = Math.max(reach, up, down);
+  }
+  return reach;
+}
+
 /** The palette's colour at `i`; undefined when its token is unset, which leaves it to ECharts. */
 const colourAt = (theme: ChartTheme, i: number) =>
   theme.palette[i] || undefined;
 
-/** A gauge: the first row's value as a progress arc, a pointer at the target. */
+// ECharts' degrees, anticlockwise from 3 o'clock: the arc runs from bottom left to bottom right.
+const GAUGE_START = 210;
+const GAUGE_END = -30;
+/** The width of the gauge's track and progress arc, in px. */
+const GAUGE_BAND = 14;
+/** How far the target's tick reaches past each edge of the band, in px. */
+const TICK_OVERHANG = 4;
+const TICK_WIDTH = 3;
+/** The gap cut in the band on each side of the tick, in px. */
+const TICK_GAP = 2;
+
+/**
+ * Where `v` sits on the gauge's arc, in degrees: at the nearer end when off
+ * the scale, and at the start when the scale has no span.
+ */
+const gaugeAngle = (v: number, min: number, max: number): number => {
+  const f = max === min ? 0 : (v - min) / (max - min);
+  return GAUGE_START + Math.min(Math.max(f, 0), 1) * (GAUGE_END - GAUGE_START);
+};
+
+/** What a gauge shrinks as its chart does; sizes in px. */
+interface GaugeTier {
+  /** The sections the arc's labels mark: one label more than this. */
+  splitNumber: number;
+  labelSize: number;
+  valueSize: number;
+  targetSize: number;
+}
+const FULL_TIER: GaugeTier = {
+  splitNumber: 5,
+  labelSize: 11,
+  valueSize: 18,
+  targetSize: 11,
+};
+/**
+ * Largest first, each for a chart at most `upTo` px wide or tall: measured as
+ * the largest size at which the tier above leaves under 2px between two
+ * texts, or a text and the band.
+ */
+const SMALL_TIERS: (GaugeTier & { upTo: number })[] = [
+  // Only the end labels: the others crowd each other and the value.
+  { upTo: 239, splitNumber: 1, labelSize: 11, valueSize: 18, targetSize: 11 },
+  { upTo: 167, splitNumber: 1, labelSize: 10, valueSize: 15, targetSize: 10 },
+];
+
+// A line to fit the text: ECharts' gauge detail defaults to 30px.
+const textSize = (fontSize: number) => ({ fontSize, lineHeight: fontSize + 4 });
+
+/** A tier's props, by series id. */
+const tierProps = (tier: GaugeTier) => ({
+  value: {
+    splitNumber: tier.splitNumber,
+    axisLabel: { fontSize: tier.labelSize },
+    detail: textSize(tier.valueSize),
+  },
+  target: { detail: textSize(tier.targetSize) },
+});
+
+/** A gauge: the first row's value as a progress arc, the target as a tick across it. */
 function gaugeOption(
   chart: GaugeSpec,
   result: ChartData,
@@ -293,68 +376,127 @@ function gaugeOption(
         ? (at(chart.min) ?? 0)
         : 0;
   const fmt = (v: unknown) => formatNumber(v, chart.decimals);
+  const withUnit = (v: number) =>
+    chart.unit ? `${fmt(v)} ${chart.unit}` : fmt(v);
   const scale = {
     min,
     max,
-    startAngle: 210,
-    endAngle: -30,
+    startAngle: GAUGE_START,
+    endAngle: GAUGE_END,
     radius: "90%",
     center: ["50%", "62%"],
-    // Six labels round the arc: more crowd each other in a small panel.
-    splitNumber: 5,
   };
+  const full = tierProps(FULL_TIER);
   const series: unknown[] = [
     {
       ...scale,
+      id: "value",
       type: "gauge",
+      splitNumber: full.value.splitNumber,
       color: colourAt(theme, 0),
-      progress: { show: true, width: 14 },
-      axisLine: { lineStyle: { width: 14, color: [[1, theme.border]] } },
+      progress: { show: true, width: GAUGE_BAND },
+      axisLine: {
+        lineStyle: { width: GAUGE_BAND, color: [[1, theme.border]] },
+      },
       pointer: { show: false },
       axisTick: { show: false },
       splitLine: { show: false },
       axisLabel: {
+        ...full.value.axisLabel,
         color: theme.textSecondary,
         distance: 22,
-        fontSize: 11,
-        formatter: (v: number) => formatAxisNumber(v, chart.decimals),
+        formatter: (v: number) =>
+          formatAxisNumber(
+            v,
+            chart.decimals,
+            Math.max(Math.abs(min), Math.abs(max))
+          ),
       },
       anchor: { show: false },
       title: { show: false },
       detail: {
+        ...full.value.detail,
         valueAnimation: true,
-        // Below the pointer, clear of the labels round the arc and at its ends.
-        offsetCenter: [0, "22%"],
+        // On the centre, which sits above the labels at the arc's ends.
+        offsetCenter: [0, 0],
+        // ECharts' default, [5, 10], boxes the text well past its glyphs.
+        padding: 0,
         color: theme.text,
-        fontSize: 22,
-        formatter: (v: number) =>
-          chart.unit ? `${fmt(v)} ${chart.unit}` : fmt(v),
+        formatter: withUnit,
       },
       data: [{ value }],
     },
   ];
-  if (target !== null)
-    series.push({
+  if (target !== null) {
+    const angle = gaugeAngle(target, min, max);
+    // An arc of no length, showing only its split line: a line across the
+    // band at the target. Its z is above the value's (2), whose progress arc
+    // would otherwise cover it.
+    const lineAtTarget = (id: string, z: number, splitLine: object) => ({
       ...scale,
+      id,
       type: "gauge",
-      pointer: {
-        show: true,
-        length: "100%",
-        width: 3,
-        offsetCenter: [0, 0],
-        itemStyle: { color: theme.text },
-      },
+      z,
+      startAngle: angle,
+      endAngle: angle,
+      splitNumber: 1,
+      pointer: { show: false },
       progress: { show: false },
-      axisLine: { show: false },
+      axisLine: { show: false, lineStyle: { width: GAUGE_BAND } },
       axisTick: { show: false },
-      splitLine: { show: false },
+      splitLine: { show: true, ...splitLine },
       axisLabel: { show: false },
       anchor: { show: false },
       title: { show: false },
       detail: { show: false },
       silent: true,
+      data: [{ value: target }],
+    });
+    // A gap in the surface's colour, cut in the band round the tick, so the
+    // tick stands against that rather than the arc. None when the token is unset.
+    if (theme.background)
+      series.push(
+        lineAtTarget("target-halo", 3, {
+          // Measured in from the axis line's inner edge, hidden or not: this
+          // spans the band exactly.
+          distance: -GAUGE_BAND,
+          length: GAUGE_BAND,
+          lineStyle: {
+            width: TICK_WIDTH + 2 * TICK_GAP,
+            color: theme.background,
+          },
+        })
+      );
+    series.push({
+      ...lineAtTarget("target", 4, {
+        // Negative to start the tick outside the band.
+        distance: -(GAUGE_BAND + TICK_OVERHANG),
+        length: GAUGE_BAND + 2 * TICK_OVERHANG,
+        lineStyle: { width: TICK_WIDTH, color: theme.text },
+      }),
+      detail: {
+        ...full.target.detail,
+        // A percent of the radius, as the end labels move with it: level with
+        // the arc's ends at any size.
+        offsetCenter: [0, "50%"],
+        padding: 0,
+        color: theme.textSecondary,
+        // A gauge's detail is bold by default.
+        fontWeight: "normal",
+        formatter: (v: number) => `Target ${withUnit(v)}`,
+      },
       data: [{ value: target, name: "Target" }],
     });
+  }
+  const tierOption = (tier: GaugeTier) => {
+    const props = tierProps(tier);
+    return {
+      series: [
+        { id: "value", ...props.value },
+        ...(target === null ? [] : [{ id: "target", ...props.target }]),
+      ],
+    };
+  };
   return {
     backgroundColor: "transparent",
     textStyle: { color: theme.text },
@@ -365,6 +507,17 @@ function gaugeOption(
       textStyle: { color: theme.text },
     },
     series,
+    // ECharts merges the matching entries into the chart as it stands and
+    // never undoes one, so each sets every tier prop, and the default (no
+    // query) puts the full tier back when none matches. A query matches only
+    // when all its conditions do, so a tier takes two: width, then height.
+    media: [
+      { option: tierOption(FULL_TIER) },
+      ...SMALL_TIERS.flatMap(({ upTo, ...tier }) => [
+        { query: { maxWidth: upTo }, option: tierOption(tier) },
+        { query: { maxHeight: upTo }, option: tierOption(tier) },
+      ]),
+    ],
   } as EChartsOption;
 }
 
@@ -531,14 +684,25 @@ export function toOption(
     // ECharts draws a y category axis from the bottom; rows read top-down.
     ...(horizontal && { inverse: true }),
   } as const;
-  const valueAxis = {
-    type: "value",
-    axisLabel: {
-      ...textStyle,
-      formatter: (v: number) => formatAxisNumber(v, chart.decimals),
-    },
-    splitLine: { lineStyle: { color: theme.border } },
-  } as const;
+  // One label form per axis, from the furthest its own series reach.
+  const reachOf = (right: boolean) =>
+    axisReach(
+      built.flatMap((s, i) =>
+        twoAxes && s.right !== right
+          ? []
+          : [stacked ? values[i] : s.points.map(([, y]) => y)]
+      ),
+      stacked
+    );
+  const valueAxis = (reach: number) =>
+    ({
+      type: "value",
+      axisLabel: {
+        ...textStyle,
+        formatter: (v: number) => formatAxisNumber(v, chart.decimals, reach),
+      },
+      splitLine: { lineStyle: { color: theme.border } },
+    }) as const;
 
   return {
     ...base,
@@ -561,16 +725,20 @@ export function toOption(
       bottom: 0,
       textStyle,
     },
-    xAxis: horizontal ? valueAxis : categoryAxis,
+    xAxis: horizontal ? valueAxis(reachOf(false)) : categoryAxis,
     yAxis: horizontal
       ? categoryAxis
       : twoAxes
         ? [
-            valueAxis,
+            valueAxis(reachOf(false)),
             // Its own scale; the left axis's grid lines are enough.
-            { ...valueAxis, position: "right", splitLine: { show: false } },
+            {
+              ...valueAxis(reachOf(true)),
+              position: "right",
+              splitLine: { show: false },
+            },
           ]
-        : valueAxis,
+        : valueAxis(reachOf(false)),
     series,
   } as EChartsOption;
 }

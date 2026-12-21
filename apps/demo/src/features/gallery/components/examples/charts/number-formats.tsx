@@ -17,6 +17,12 @@ const columns: TableColumn<number | null>[] = [
     title: "formatAxisNumber(v)",
     cellElement: (v) => (v === null ? "" : formatAxisNumber(v)),
   },
+  // As on an axis reaching the largest value: every label compact.
+  {
+    title: "formatAxisNumber(v, undefined, 4_250_000)",
+    cellElement: (v) =>
+      v === null ? "" : formatAxisNumber(v, undefined, 4_250_000),
+  },
 ];
 
 // Large numbers: the axis is compact (2M), the tooltip exact.
