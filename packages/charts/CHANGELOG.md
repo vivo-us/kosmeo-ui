@@ -1,3 +1,17 @@
+## 0.2.0 (2026-12-21)
+
+### 🚀 Features
+
+- `formatAxisNumber` takes the axis's largest value as `scale`, and every value axis, gauges' included, labels all its ticks in one form, full or compact. ([#54](https://github.com/vivo-us/kosmeo-ui/pull/54))
+
+### 🩹 Fixes
+
+- `Gauge` marks its target with a tick across the arc, set in a gap cut in the arc, rather than a needle; centres a smaller value with the target named in the arc's open bottom; and in a small chart shows only the end labels, with smaller text in the smallest. ([#54](https://github.com/vivo-us/kosmeo-ui/pull/54))
+
+### ❤️ Thank You
+
+- Cameron Perera @cameronperera-vivo
+
 ## 0.1.0 (2026-12-10)
 
 ### 🚀 Features

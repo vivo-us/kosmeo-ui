@@ -1,6 +1,6 @@
 {
   "name": "@kosmeo-ui/charts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ECharts charts and chart panels for @kosmeo-ui/react apps, themed with its CSS variables",
   "keywords": [
     "react",
