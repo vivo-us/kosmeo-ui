@@ -103,6 +103,10 @@ import { BarChart, ChartPanel, LineChart } from "@kosmeo-ui/charts";
 - `data` and `spec` are compared by value: an equal copy built on each render doesn't redraw the
   chart, so a series hidden from its legend stays hidden.
 - `decimals` is a whole number from 0 to 20; any other shows a note instead of the chart.
+- Every label on a value axis, or round a gauge's arc, takes one form: compact (250K, 1.2M) when
+  the axis reaches 10,000 (a stack by its total), else in full with `decimals`.
+  `formatAxisNumber(value, decimals, scale)` gives that label for an `EChart` of your own, `scale`
+  being the axis's largest absolute value.
 
 `EChart` sets its `option` whole whenever it changes, resizes with its box, and reads no theme: take
 the colours from `useChartTheme()`, which is `UNREAD_THEME` until it has read the page after mount

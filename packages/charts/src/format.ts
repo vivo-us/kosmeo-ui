@@ -20,12 +20,18 @@ export function formatNumber(value: unknown, decimals?: number): string {
 }
 
 /**
- * A value axis label: from 10,000 up, compact (5M, 250K), so a long number
- * neither crowds the axis nor runs past the chart's edge; the tooltip keeps
- * the exact value.
+ * A value axis label: compact (5M, 250K) when `scale` is 10,000 or more, so a
+ * long number neither crowds the axis nor runs past the chart's edge, else in
+ * full with `decimals` places; the tooltip keeps the exact value. An axis
+ * passes its largest absolute value as `scale` so all its labels share one
+ * form; without it, each value decides alone.
  */
-export function formatAxisNumber(value: number, decimals?: number): string {
-  if (Math.abs(value) < 10_000)
+export function formatAxisNumber(
+  value: number,
+  decimals?: number,
+  scale = Math.abs(value)
+): string {
+  if (Math.abs(scale) < 10_000)
     // Ticks are round already: no default places forced onto them.
     return decimals === undefined
       ? value.toLocaleString()
