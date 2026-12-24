@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { type PieSpec, toOption } from "../options.js";
 import { SVGRenderer } from "echarts/renderers";
 import type { ChartTheme } from "../theme.js";
 import type { ChartData } from "../data.js";
-import { toOption } from "../options.js";
 import { init } from "../echarts.js";
 import { use } from "echarts/core";
 
@@ -59,5 +59,45 @@ describe("echarts", () => {
 
     expect(log).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  const drawPie = (rows: [string, number][], spec: Partial<PieSpec>) => {
+    const chart = init(null, undefined, {
+      renderer: "svg",
+      ssr: true,
+      width: 240,
+      height: 240,
+    });
+    onTestFinished(() => chart.dispose());
+    chart.setOption(
+      toOption(
+        { type: "pie", label: "month", value: "revenue", ...spec },
+        { ...data, rows },
+        theme
+      )
+    );
+    return chart.renderToSVGString();
+  };
+
+  it("labels a slice too small for ECharts' percent as <1%, not 0%", () => {
+    const svg = drawPie(
+      [
+        ["big", 1_000_000],
+        ["tiny", 1],
+      ],
+      { showValues: "percent", legend: false }
+    );
+
+    expect(svg).toContain("(&lt;1%)");
+  });
+
+  it("cuts a long total label to one line in a donut's hole", () => {
+    const svg = drawPie([["jan", 10]], {
+      donut: true,
+      showTotal: true,
+      totalLabel: "Registered conference participants",
+    });
+
+    expect(svg).toMatch(/>Registered[^<]*\.\.\.</);
   });
 });

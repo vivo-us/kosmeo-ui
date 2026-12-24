@@ -59,7 +59,7 @@ export interface PieSpec extends SpecBase {
    * "bottom"; a pie has no hole, so "center" is "bottom" there.
    */
   totalPosition?: "center" | "top" | "bottom";
-  /** The word shown with the total: "Users", "Participants"; default "Total", and "" for none. */
+  /** The word shown with the total: "Users", "Participants"; default "Total", and "" for none. A long one is cut short in a donut's hole, whole in its tooltip. */
   totalLabel?: string;
 }
 
@@ -306,8 +306,20 @@ function axisReach(rows: (number | null)[][], stacked: boolean): number {
 }
 
 /** A slice's share, 0 to 100, as a whole percentage; a sliver is "<1%", not "0%". */
-const formatShare = (percent: number) =>
-  percent > 0 && percent < 1 ? "<1%" : `${Math.round(percent)}%`;
+const formatShare = (value: unknown, percent: number) =>
+  // By the value: ECharts rounds `percent` to two places, a tiny share to 0.
+  Number(value) > 0 && percent < 1 ? "<1%" : `${Math.round(percent)}%`;
+
+/** The decimals a total in a donut's hole keeps at most: more outgrow it. */
+const HOLE_DECIMALS = 2;
+
+/** A total to fit a donut's hole: compact when it reads 10,000 or more. */
+const formatHoleTotal = (total: number, decimals?: number) => {
+  const places = Math.min(decimals ?? HOLE_DECIMALS, HOLE_DECIMALS);
+  return Math.abs(Number(total.toFixed(places))) < 10_000
+    ? formatNumber(total, decimals === undefined ? undefined : places)
+    : formatAxisNumber(total, undefined, 10_000);
+};
 
 /** The palette's colour at `i`; undefined when its token is unset, which leaves it to ECharts. */
 const colourAt = (theme: ChartTheme, i: number) =>
@@ -617,11 +629,7 @@ export function toOption(
         title:
           totalAt === "center"
             ? {
-                // Compact from 10,000, to fit the hole.
-                text:
-                  Math.abs(total) < 10_000
-                    ? fmt(total)
-                    : formatAxisNumber(total),
+                text: formatHoleTotal(total, chart.decimals),
                 subtext: totalLabel,
                 left: "50%",
                 top: "45%",
@@ -634,9 +642,10 @@ export function toOption(
                 subtextStyle: {
                   color: theme.textSecondary,
                   fontSize: 11,
-                  // The hole's width in the smallest (240px) chart.
+                  // The hole's width in a 240px chart. Cut, not wrapped: a
+                  // second line would grow up into the number.
                   width: 76,
-                  overflow: "break",
+                  overflow: "truncate",
                 },
               }
             : {
@@ -650,6 +659,8 @@ export function toOption(
       }),
       legend: {
         show: chart.legend !== false,
+        // Named, or the total's disc would get an entry.
+        data: data.map(({ name }) => name),
         type: "scroll",
         bottom: 0,
         textStyle,
@@ -659,7 +670,16 @@ export function toOption(
           type: "pie",
           // Room beside the pie for its slices' labels.
           radius: chart.donut ? ["38%", "60%"] : "60%",
-          center: ["50%", "45%"],
+          // A total above or below takes a strip of its own, so no slice's
+          // label lands on it.
+          ...(chart.showTotal && totalAt !== "center"
+            ? {
+                center: ["50%", "50%"],
+                ...(totalAt === "top"
+                  ? { top: 24 }
+                  : { bottom: chart.legend === false ? 24 : 48 }),
+              }
+            : { center: ["50%", "45%"] }),
           data,
           label: {
             color: theme.text,
@@ -675,7 +695,7 @@ export function toOption(
                   }) =>
                     `${slice.name} (${
                       chart.showValues === "percent"
-                        ? formatShare(slice.percent ?? 0)
+                        ? formatShare(slice.value, slice.percent ?? 0)
                         : fmt(slice.value)
                     })`,
                 }
@@ -684,6 +704,32 @@ export function toOption(
           // Shorter lines leave the longer labels more room.
           ...(chart.showValues && { labelLine: { length: 10, length2: 10 } }),
         },
+        // ECharts' titles take no tooltip, so an unseen disc filling the hole
+        // gives the total its own: the whole label and the exact number.
+        ...(chart.showTotal && totalAt === "center"
+          ? [
+              {
+                type: "pie" as const,
+                radius: [0, "38%"],
+                center: ["50%", "45%"],
+                data: [
+                  {
+                    name: totalLabel,
+                    value: total,
+                    itemStyle: { color: theme.textSecondary, opacity: 0 },
+                  },
+                ],
+                label: { show: false },
+                emphasis: { disabled: true },
+                cursor: "default",
+                // Kept inside the chart: a panel clips what overflows it.
+                tooltip: {
+                  confine: true,
+                  extraCssText: "white-space: normal; max-width: 100%;",
+                },
+              },
+            ]
+          : []),
       ],
     };
   }
