@@ -46,6 +46,21 @@ export interface PieSpec extends SpecBase {
   /** The number column sizing each slice. */
   value: string;
   donut?: boolean;
+  /**
+   * Show each slice's value in parentheses after its name, "Starter (52)", or
+   * with "percent" its share of the slices shown, "Starter (51%)"; default false.
+   */
+  showValues?: boolean | "percent";
+  /** Show the sum of every slice, at `totalPosition`; default false. */
+  showTotal?: boolean;
+  /**
+   * Where `showTotal` puts the total: a donut's hole ("center"), above the
+   * chart, or below it, over the legend. Default "center" for a donut, else
+   * "bottom"; a pie has no hole, so "center" is "bottom" there.
+   */
+  totalPosition?: "center" | "top" | "bottom";
+  /** The word shown with the total: "Users", "Participants"; default "Total", and "" for none. */
+  totalLabel?: string;
 }
 
 /** The first row's value as an arc between `min` and `max`. */
@@ -289,6 +304,10 @@ function axisReach(rows: (number | null)[][], stacked: boolean): number {
   }
   return reach;
 }
+
+/** A slice's share, 0 to 100, as a whole percentage; a sliver is "<1%", not "0%". */
+const formatShare = (percent: number) =>
+  percent > 0 && percent < 1 ? "<1%" : `${Math.round(percent)}%`;
 
 /** The palette's colour at `i`; undefined when its token is unset, which leaves it to ECharts. */
 const colourAt = (theme: ChartTheme, i: number) =>
@@ -577,6 +596,13 @@ export function toOption(
         },
       ];
     }
+    const totalAt = chart.donut
+      ? (chart.totalPosition ?? "center")
+      : chart.totalPosition === "top"
+        ? "top"
+        : "bottom";
+    const { totalLabel = "Total" } = chart;
+    const total = slices.reduce((sum, s) => sum + s.value, 0);
     let slot = 0;
     const data = slices.map(({ name, value, other }) => ({
       name,
@@ -587,6 +613,41 @@ export function toOption(
     }));
     return {
       ...base,
+      ...(chart.showTotal && {
+        title:
+          totalAt === "center"
+            ? {
+                // Compact from 10,000, to fit the hole.
+                text:
+                  Math.abs(total) < 10_000
+                    ? fmt(total)
+                    : formatAxisNumber(total),
+                subtext: totalLabel,
+                left: "50%",
+                top: "45%",
+                textAlign: "center",
+                textVerticalAlign: "middle",
+                itemGap: 2,
+                // ECharts' default 5px would push it off the hole's centre.
+                padding: 0,
+                textStyle: { color: theme.text, fontSize: 18 },
+                subtextStyle: {
+                  color: theme.textSecondary,
+                  fontSize: 11,
+                  // The hole's width in the smallest (240px) chart.
+                  width: 76,
+                  overflow: "break",
+                },
+              }
+            : {
+                text: totalLabel ? `${totalLabel}: ${fmt(total)}` : fmt(total),
+                left: "center",
+                ...(totalAt === "bottom"
+                  ? { bottom: chart.legend === false ? 0 : 24 }
+                  : { top: 0 }),
+                textStyle: { color: theme.text, fontSize: 14 },
+              },
+      }),
       legend: {
         show: chart.legend !== false,
         type: "scroll",
@@ -600,7 +661,28 @@ export function toOption(
           radius: chart.donut ? ["38%", "60%"] : "60%",
           center: ["50%", "45%"],
           data,
-          label: { color: theme.text, width: 100, overflow: "break" },
+          label: {
+            color: theme.text,
+            overflow: "break",
+            // With no width set, ECharts wraps a label to the room beside the
+            // pie; at a fixed 100px a longer one runs off a narrow chart.
+            ...(chart.showValues
+              ? {
+                  formatter: (slice: {
+                    name: string;
+                    value?: unknown;
+                    percent?: number;
+                  }) =>
+                    `${slice.name} (${
+                      chart.showValues === "percent"
+                        ? formatShare(slice.percent ?? 0)
+                        : fmt(slice.value)
+                    })`,
+                }
+              : { width: 100 }),
+          },
+          // Shorter lines leave the longer labels more room.
+          ...(chart.showValues && { labelLine: { length: 10, length2: 10 } }),
         },
       ],
     };

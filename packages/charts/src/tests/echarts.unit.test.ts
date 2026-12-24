@@ -31,7 +31,7 @@ const data: ChartData = {
 describe("echarts", () => {
   // One test: ECharts logs each notice once per process, so a second test
   // would pass whatever its option asked for.
-  it("registers all that line and bar charts' options need: ECharts logs nothing", () => {
+  it("registers all that line, bar and pie charts' options need: ECharts logs nothing", () => {
     const log = vi.spyOn(console, "log");
     const warn = vi.spyOn(console, "warn");
     const chart = init(null, undefined, {
@@ -47,6 +47,15 @@ describe("echarts", () => {
         toOption({ type, x: "month", y: ["revenue"] }, data, theme),
         { notMerge: true }
       );
+
+    chart.setOption(
+      toOption(
+        { type: "pie", label: "month", value: "revenue", showTotal: true },
+        data,
+        theme
+      ),
+      { notMerge: true }
+    );
 
     expect(log).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();

@@ -79,18 +79,24 @@ import { BarChart, ChartPanel, LineChart } from "@kosmeo-ui/charts";
 />;
 ```
 
-| Component   | Draws                                                      | Props beyond `data`, `ariaLabel`, `className`                              |
-| ----------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `LineChart` | A line per `y` column (and per `series` value)             | `x`, `y`, `series`, `rightAxis`, `legend`, `decimals`                      |
-| `AreaChart` | Lines with the area below filled                           | As `LineChart`, and `stacked`                                              |
-| `BarChart`  | Bars per `x`, grouped or stacked                           | As `LineChart`, and `stacked`, `horizontal`                                |
-| `PieChart`  | A slice per row                                            | `label`, `value`, `donut`, `legend`, `decimals`                            |
-| `Gauge`     | The first row's value as an arc, with an optional target   | `value`, `max`, `min` (a column or a number), `target`, `unit`, `decimals` |
-| `Chart`     | Any of the above from a `ChartSpec` (`{ type: "bar", … }`) | `spec`                                                                     |
-| `EChart`    | Any ECharts option                                         | `option`                                                                   |
+| Component   | Draws                                                      | Props beyond `data`, `ariaLabel`, `className`                                                             |
+| ----------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `LineChart` | A line per `y` column (and per `series` value)             | `x`, `y`, `series`, `rightAxis`, `legend`, `decimals`                                                     |
+| `AreaChart` | Lines with the area below filled                           | As `LineChart`, and `stacked`                                                                             |
+| `BarChart`  | Bars per `x`, grouped or stacked                           | As `LineChart`, and `stacked`, `horizontal`                                                               |
+| `PieChart`  | A slice per row                                            | `label`, `value`, `donut`, `showValues`, `showTotal`, `totalPosition`, `totalLabel`, `legend`, `decimals` |
+| `Gauge`     | The first row's value as an arc, with an optional target   | `value`, `max`, `min` (a column or a number), `target`, `unit`, `decimals`                                |
+| `Chart`     | Any of the above from a `ChartSpec` (`{ type: "bar", … }`) | `spec`                                                                                                    |
+| `EChart`    | Any ECharts option                                         | `option`                                                                                                  |
 
 - A chart shows at most nine series or slices, one per theme colour: past that, the eight largest
   keep their own and the rest are summed into a grey "Other".
+- `showValues` puts each slice's value after its name, as in "Starter (52)", with `decimals` places;
+  `showValues="percent"` puts its share of the slices shown, as a whole percentage: "Starter (51%)".
+- `showTotal` shows the sum of every slice, and `totalPosition` says where: `"center"`, a donut's hole
+  and its default, compact (12K) from 10,000; `"top"`; or `"bottom"`, over the legend and a pie's default.
+  A pie has no hole, so `"center"` is `"bottom"` there. Hiding a slice from the legend doesn't change the
+  total. `totalLabel` replaces the word "Total": `totalLabel="Users"` reads "Users: 102".
 - `series` splits each `y` column into one series per value of that column. `rightAxis` draws the
   `y` columns it names against a second axis on the right; each axis stacks apart.
 - A `date` is a day, placed and labelled at its UTC midnight in every time zone; a `timestamp` is
