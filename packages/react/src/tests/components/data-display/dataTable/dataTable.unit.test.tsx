@@ -75,7 +75,7 @@ const Scrolling = ({
 }: { rows: TableRow<Person>[] } & Partial<DataTableProps<Person>>) => {
   const ref = useRef<HTMLDivElement>(null);
   return (
-    <div ref={ref}>
+    <div ref={ref} role="region" aria-label="People">
       <DataTable<Person>
         columns={columns}
         rows={rows}
@@ -621,5 +621,69 @@ describe("DataTable", () => {
     // Ada's 50px leaves Alan's row in view, so the overscan of 8 ends at Person 7.
     // It ends a row sooner if Ada's row is given Alan's 400px.
     expect(screen.getByRole("cell", { name: "Person 7" })).toBeVisible();
+  });
+
+  it("keeps a row's state when a row inserted above passes the virtualization threshold", async () => {
+    const user = userEvent.setup();
+    stubLayout();
+    const rows = people(100);
+    const props = { columns: noteColumns, rowKey: (p: Person) => p.name };
+    const { rerender } = render(<Scrolling {...props} rows={rows} />);
+    await user.type(note("Person 0"), "x");
+
+    rerender(
+      <Scrolling
+        {...props}
+        rows={toRows([ada, ...rows.map((row) => row.data)])}
+      />
+    );
+
+    expect(note("Person 0")).toHaveValue("x");
+  });
+
+  it("keeps the state of a row in view when a page loaded at the end of the list passes the virtualization threshold", async () => {
+    const user = userEvent.setup();
+    stubLayout();
+    // Far from the estimated height, so the window is right only if it uses
+    // the rows' real heights.
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(20);
+    const { rerender } = render(
+      <Scrolling columns={noteColumns} rows={people(100)} />
+    );
+    screen.getByRole("region", { name: "People" }).scrollTop = 1600;
+    await user.type(note("Person 95"), "x");
+
+    rerender(<Scrolling columns={noteColumns} rows={people(200)} />);
+
+    expect(note("Person 95")).toHaveValue("x");
+  });
+
+  it("keeps a row's state when the rows drop back to the virtualization threshold", async () => {
+    const user = userEvent.setup();
+    stubLayout();
+    const { rerender } = renderVirtualized({
+      columns: noteColumns,
+      rows: people(101),
+    });
+    await user.type(note("Person 0"), "x");
+
+    rerender(<Scrolling columns={noteColumns} rows={people(100)} />);
+
+    expect(note("Person 0")).toHaveValue("x");
+  });
+
+  it("keeps a row's state when the rows pass the virtualization threshold a second time", async () => {
+    const user = userEvent.setup();
+    stubLayout();
+    const { rerender } = renderVirtualized({
+      columns: noteColumns,
+      rows: people(101),
+    });
+    rerender(<Scrolling columns={noteColumns} rows={people(100)} />);
+    await user.type(note("Person 0"), "x");
+
+    rerender(<Scrolling columns={noteColumns} rows={people(101)} />);
+
+    expect(note("Person 0")).toHaveValue("x");
   });
 });
