@@ -1,3 +1,4 @@
+import ConfirmationModal from "../../../../components/overlays/confirmationModal/index.js";
 import InfiniteScroll from "../../../../components/data-display/infiniteScroll/index.js";
 import { api, createWrapper, serve } from "../../../support/queryWrapper.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,7 @@ import { userEvent } from "@testing-library/user-event";
 import type { AxiosInstance } from "axios";
 import type { Mock } from "vitest";
 import { DateTime } from "luxon";
+import { useState } from "react";
 import type {
   InfiniteScrollMenu,
   InfiniteScrollMenuFilter,
@@ -22,6 +24,30 @@ const people: Person[] = [
   { id: 3, name: "Cy" },
 ];
 const columns: TableColumn<Person>[] = [{ title: "Name", dataKey: "name" }];
+
+/** A row's delete button, which owns its confirmation dialog. */
+const DeletePerson = ({
+  person,
+  onDelete,
+}: {
+  person: Person;
+  onDelete: (person: Person) => void;
+}) => {
+  const [show, setShow] = useState(false);
+  return (
+    <>
+      <button onClick={() => setShow(true)}>Delete {person.name}</button>
+      <ConfirmationModal
+        show={show}
+        title="Delete person"
+        body={`Delete ${person.name}?`}
+        confirmButtonText="Confirm"
+        handleHide={() => setShow(false)}
+        handleConfirm={() => onDelete(person)}
+      />
+    </>
+  );
+};
 
 const setup = (props: Partial<Props> = {}) => {
   const onQueryChange = vi.fn();
@@ -193,6 +219,30 @@ describe("InfiniteScroll", () => {
       setup({ data: [], isLoading: true });
 
       expect(screen.queryByText("No results found")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("rowKey", () => {
+    it("keeps a row's open dialog on its record when a row is inserted above", async () => {
+      const user = userEvent.setup();
+      const onDelete = vi.fn();
+      const { rerender } = setup({
+        rowKey: (person) => person.id,
+        columns: [
+          {
+            title: "Actions",
+            cellElement: (person) => (
+              <DeletePerson person={person} onDelete={onDelete} />
+            ),
+          },
+        ],
+      });
+      await user.click(button("Delete Bob"));
+      rerender({ data: [{ id: 4, name: "Abe" }, ...people] });
+
+      await user.click(button("Confirm"));
+
+      expect(onDelete).toHaveBeenCalledExactlyOnceWith({ id: 2, name: "Bob" });
     });
   });
 

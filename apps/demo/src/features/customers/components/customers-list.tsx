@@ -66,6 +66,7 @@ export const CustomersList = () => {
         menu={menu}
         columns={columns}
         data={data}
+        rowKey={(c) => c.id}
         hasMore={hasMore}
         isLoading={isLoading}
         isLoadingMore={isLoadingMore}
