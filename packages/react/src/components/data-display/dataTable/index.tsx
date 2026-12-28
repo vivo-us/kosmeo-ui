@@ -1,8 +1,9 @@
 "use client";
 
 import type { TableColumn, TableLeadingColumn, TableRow } from "./types.js";
+import { useCallback, useMemo, useRef, type RefObject } from "react";
 import parseDataKey, { cellText } from "./utils/parseDataKey.js";
-import { useCallback, useMemo, type RefObject } from "react";
+import useVirtualizerStart from "./utils/useVirtualizerStart.js";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import handleRowClick from "./utils/rowClick.js";
 import "../table/styles.css";
@@ -80,6 +81,14 @@ const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
     [rows, rowKey]
   );
 
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  const virtualizerStart = useVirtualizerStart({
+    virtualized: shouldVirtualize,
+    getItemKey,
+    scrollParentRef,
+    bodyRef,
+  });
+
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollParentRef?.current ?? null,
@@ -87,6 +96,7 @@ const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
     overscan: OVERSCAN,
     getItemKey,
     enabled: shouldVirtualize,
+    ...virtualizerStart,
   });
 
   const tableColumns = useMemo(() => {
@@ -115,7 +125,7 @@ const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
     return headers;
   }, [columns, leadingColumn]);
 
-  const renderRow = (row: TableRow<TData>) => {
+  const renderCells = (row: TableRow<TData>) => {
     const cells = [];
     if (leadingColumn) {
       const disable = leadingColumn.disableRowClick ?? true;
@@ -153,70 +163,41 @@ const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
   const columnSpan =
     columns.filter((c) => !c.hidden).length + (leadingColumn ? 1 : 0);
 
-  const body = shouldVirtualize
-    ? (() => {
-        const virtualRows = virtualizer.getVirtualItems();
-        const totalSize = virtualizer.getTotalSize();
-        const topSpacer = virtualRows[0]?.start ?? 0;
-        const bottomSpacer =
-          virtualRows.length > 0
-            ? totalSize - (virtualRows[virtualRows.length - 1]?.end ?? 0)
-            : 0;
+  const virtualRows = shouldVirtualize ? virtualizer.getVirtualItems() : null;
+  const topSpacer = virtualRows?.[0]?.start ?? 0;
+  const bottomSpacer = virtualRows?.length
+    ? virtualizer.getTotalSize() - virtualRows[virtualRows.length - 1].end
+    : 0;
 
-        return (
-          <>
-            {topSpacer > 0 && (
-              <tr aria-hidden="true">
-                <td
-                  className="k-data-table-spacer"
-                  colSpan={columnSpan}
-                  style={{ height: topSpacer }}
-                />
-              </tr>
-            )}
-            {virtualRows.map((vr) => {
-              const row = rows[vr.index];
-              return (
-                <tr
-                  key={vr.key}
-                  data-index={vr.index}
-                  ref={virtualizer.measureElement}
-                  className={onRowClick ? "k-data-table-row-clickable" : ""}
-                  onClick={
-                    onRowClick
-                      ? (e) => handleRowClick(e, () => onRowClick(row.data))
-                      : undefined
-                  }
-                >
-                  {renderRow(row)}
-                </tr>
-              );
-            })}
-            {bottomSpacer > 0 && (
-              <tr aria-hidden="true">
-                <td
-                  className="k-data-table-spacer"
-                  colSpan={columnSpan}
-                  style={{ height: bottomSpacer }}
-                />
-              </tr>
-            )}
-          </>
-        );
-      })()
-    : rows.map((row, i) => (
-        <tr
-          key={getItemKey(i)}
-          className={onRowClick ? "k-data-table-row-clickable" : ""}
-          onClick={
-            onRowClick
-              ? (e) => handleRowClick(e, () => onRowClick(row.data))
-              : undefined
-          }
-        >
-          {renderRow(row)}
-        </tr>
-      ));
+  const renderSpacer = (height: number) =>
+    height > 0 && (
+      <tr aria-hidden="true">
+        <td
+          className="k-data-table-spacer"
+          colSpan={columnSpan}
+          style={{ height }}
+        />
+      </tr>
+    );
+
+  const renderRow = (index: number) => {
+    const row = rows[index];
+    return (
+      <tr
+        key={getItemKey(index)}
+        data-index={virtualRows ? index : undefined}
+        ref={virtualRows ? virtualizer.measureElement : undefined}
+        className={onRowClick ? "k-data-table-row-clickable" : ""}
+        onClick={
+          onRowClick
+            ? (e) => handleRowClick(e, () => onRowClick(row.data))
+            : undefined
+        }
+      >
+        {renderCells(row)}
+      </tr>
+    );
+  };
 
   const tableClasses = [
     "k-table",
@@ -232,7 +213,15 @@ const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
       <thead>
         <tr>{tableColumns}</tr>
       </thead>
-      <tbody>{body}</tbody>
+      <tbody ref={bodyRef}>
+        {/* The rows stay the second child, virtualized or not: at another
+            position React would remount them all. */}
+        {renderSpacer(topSpacer)}
+        {virtualRows
+          ? virtualRows.map((vr) => renderRow(vr.index))
+          : rows.map((_, index) => renderRow(index))}
+        {renderSpacer(bottomSpacer)}
+      </tbody>
     </table>
   );
 };
