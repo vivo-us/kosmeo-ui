@@ -57,6 +57,12 @@ interface InfiniteScrollProps<TData> {
   columns?: TableColumn<TData>[];
   /** NOTE: Only dataComponent OR columns is allowed */
   dataComponent?: (data: TableRow<TData>[]) => ReactNode[];
+  /**
+   * Unique, stable key for each row of `columns`, such as its id. Defaults to
+   * the row's index: set it if a reload can insert, remove or reorder rows, or
+   * a row's state (an open dialog, a typed value) passes to another record.
+   */
+  rowKey?: (row: TData, index: number) => string | number;
   /** A toggle to tell the Infinite Scroll to fetch more data. Any change will trigger it*/
   reloadData?: boolean;
   /** Returns the data for the rows that are selected */
@@ -377,6 +383,7 @@ const InfiniteScroll = <TData extends object>(
           <Table<TData>
             columns={props.columns}
             rows={rows}
+            rowKey={props.rowKey}
             selectedRows={selectedRows}
             allSelected={allSelected}
             onRowSelect={handleRowSelect}

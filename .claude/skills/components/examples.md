@@ -527,6 +527,7 @@ export const ServiceList = ({ axios }: { axios: AxiosInstance }) => {
       <InfiniteScroll<ServiceRow>
         menu={menu}
         data={data}
+        rowKey={(s) => s.id}
         hasMore={hasMore}
         isLoading={isLoading}
         isLoadingMore={isLoadingMore}

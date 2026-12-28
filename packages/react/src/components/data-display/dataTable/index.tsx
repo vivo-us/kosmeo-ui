@@ -2,15 +2,21 @@
 
 import type { TableColumn, TableLeadingColumn, TableRow } from "./types.js";
 import parseDataKey, { cellText } from "./utils/parseDataKey.js";
+import { useCallback, useMemo, type RefObject } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import handleRowClick from "./utils/rowClick.js";
-import { useMemo, type RefObject } from "react";
 import "../table/styles.css";
 import "./styles.css";
 
 export interface DataTableProps<TData> {
   columns: TableColumn<TData>[];
   rows: TableRow<TData>[];
+  /**
+   * Unique, stable key for each row, such as its id. Defaults to the row's
+   * index: set it if rows can be inserted, removed or reordered, or a row's
+   * state (an open dialog, a typed value) passes to another record.
+   */
+  rowKey?: (row: TData, index: number) => string | number;
   /** Optional leading column (used by InfiniteScroll for checkbox). */
   leadingColumn?: TableLeadingColumn<TData>;
   /**
@@ -52,6 +58,7 @@ const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
   const {
     columns,
     rows,
+    rowKey,
     leadingColumn,
     onRowClick,
     scrollParentRef,
@@ -63,11 +70,22 @@ const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
   const shouldVirtualize =
     !!scrollParentRef && rows.length > VIRTUALIZATION_THRESHOLD;
 
+  // Measured heights are cached by this key, so they move with their rows.
+  // Memoized because a new function makes the virtualizer lay out every row.
+  const getItemKey = useCallback(
+    (i: number) => {
+      const { data, index } = rows[i];
+      return rowKey ? rowKey(data, index) : index;
+    },
+    [rows, rowKey]
+  );
+
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollParentRef?.current ?? null,
     estimateSize: () => ESTIMATED_ROW_HEIGHT,
     overscan: OVERSCAN,
+    getItemKey,
     enabled: shouldVirtualize,
   });
 
@@ -160,7 +178,7 @@ const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
               const row = rows[vr.index];
               return (
                 <tr
-                  key={row.index}
+                  key={vr.key}
                   data-index={vr.index}
                   ref={virtualizer.measureElement}
                   className={onRowClick ? "k-data-table-row-clickable" : ""}
@@ -186,9 +204,9 @@ const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
           </>
         );
       })()
-    : rows.map((row) => (
+    : rows.map((row, i) => (
         <tr
-          key={row.index}
+          key={getItemKey(i)}
           className={onRowClick ? "k-data-table-row-clickable" : ""}
           onClick={
             onRowClick

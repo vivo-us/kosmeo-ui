@@ -103,6 +103,7 @@ export const InfiniteScrollExample = () => {
         applyMode={manual ? "manual" : "immediate"}
         columns={columns}
         data={data}
+        rowKey={(c) => c.id}
         hasMore={hasMore}
         isLoading={isLoading}
         isLoadingMore={isLoadingMore}

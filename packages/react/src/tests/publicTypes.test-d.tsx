@@ -3,6 +3,8 @@ import type { ComponentProps } from "react";
 import type {
   Badge,
   Button,
+  DataTable,
+  InfiniteScroll,
   useInfiniteCursor,
   usePaginated,
 } from "../index.js";
@@ -95,5 +97,16 @@ describe("tables", () => {
     expectTypeOf<TableColumn<Customer>>().not.toBeAny();
     expectTypeOf<InfiniteScrollMenu["title"]>().toEqualTypeOf<string>();
     expectTypeOf<{ title: string }>().toExtend<InfiniteScrollMenu>();
+  });
+
+  it("rowKey takes the caller's row type, and is optional", () => {
+    type RowKey =
+      ((row: Customer, index: number) => string | number) | undefined;
+    expectTypeOf<
+      ComponentProps<typeof DataTable<Customer>>["rowKey"]
+    >().toEqualTypeOf<RowKey>();
+    expectTypeOf<
+      ComponentProps<typeof InfiniteScroll<Customer>>["rowKey"]
+    >().toEqualTypeOf<RowKey>();
   });
 });

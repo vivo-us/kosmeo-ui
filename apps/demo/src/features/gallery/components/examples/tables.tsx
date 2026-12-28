@@ -103,6 +103,7 @@ export const Tables = () => {
       <DataTable
         columns={columns}
         rows={INVOICES.map((data, index) => ({ index, data }))}
+        rowKey={(inv) => inv.id}
         leadingColumn={{
           header: (
             <Checkbox
