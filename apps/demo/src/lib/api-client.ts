@@ -9,6 +9,8 @@ export const api = axios.create({ baseURL: env.API_URL });
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // react-query aborts requests nobody needs any more, as on leaving a page.
+    if (axios.isCancel(error)) return Promise.reject(error);
     const message = error.response?.data?.message ?? error.message;
     toast.error(message);
     return Promise.reject(error);
