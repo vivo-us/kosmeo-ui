@@ -221,6 +221,22 @@ describe("InfiniteScroll", () => {
       expect(screen.getByRole("columnheader", { name: "Name" })).toBeVisible();
     });
 
+    it("shows no table header while loading after an empty result", () => {
+      const { rerender } = setup({ data: [] });
+
+      rerender({ data: [], isLoading: true });
+
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    });
+
+    it("keeps the table header while loading after a result with rows", () => {
+      const { rerender } = setup();
+
+      rerender({ data: [], isLoading: true });
+
+      expect(screen.getByRole("columnheader", { name: "Name" })).toBeVisible();
+    });
+
     it("shows the emptyMessage when given", () => {
       setup({ data: [], emptyMessage: "Nobody here" });
 

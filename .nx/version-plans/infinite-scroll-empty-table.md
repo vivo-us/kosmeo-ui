@@ -1,5 +1,5 @@
 ---
-'@kosmeo-ui/react': patch
+'@kosmeo-ui/react': minor
 ---
 
-`InfiniteScroll` shows only its empty message when nothing matches, without the table's header row above it.
+A table with no rows is hidden, header included. `InfiniteScroll` and `Table` show only their empty message, `Table`'s centred where the table would be rather than in a cell, and `DataTable` shows nothing unless its new `isLoading` is set.

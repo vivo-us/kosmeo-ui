@@ -130,7 +130,7 @@ export const Tables = () => {
       <Table
         columns={columns}
         rows={[]}
-        emptyMessage="Table with no rows shows emptyMessage"
+        emptyMessage="A table with no rows shows only its emptyMessage"
       />
     </>
   );

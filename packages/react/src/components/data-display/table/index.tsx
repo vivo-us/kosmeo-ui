@@ -32,7 +32,10 @@ export interface TableProps<TData> {
    * styling. Combine with `onRowClick` for click-to-select pickers.
    */
   isRowSelected?: (row: TData, index: number) => boolean;
-  /** Rendered (as a single full-width cell) when `rows` is empty. */
+  /**
+   * Shown in place of the table when `rows` is empty. Without it, nothing
+   * is.
+   */
   emptyMessage?: ReactNode;
   striped?: boolean;
   bordered?: boolean;
@@ -58,6 +61,15 @@ const Table = <TData,>({
   maxHeight,
   style,
 }: TableProps<TData>) => {
+  if (rows.length === 0) {
+    if (emptyMessage === undefined) return null;
+    return (
+      <div className="k-table-empty" style={style}>
+        {emptyMessage}
+      </div>
+    );
+  }
+
   const visibleColumns = columns.filter((c) => !c.hidden);
   const clickable = !!onRowClick;
 
@@ -97,52 +109,44 @@ const Table = <TData,>({
         </tr>
       </thead>
       <tbody>
-        {rows.length === 0 && emptyMessage !== undefined ? (
-          <tr>
-            <td colSpan={visibleColumns.length}>{emptyMessage}</td>
-          </tr>
-        ) : (
-          rows.map((row, i) => {
-            const key = rowKey ? rowKey(row, i) : i;
-            return (
-              <tr
-                key={key}
-                onClick={
-                  onRowClick
-                    ? (e) => handleRowClick(e, () => onRowClick(row, i))
-                    : undefined
-                }
-                data-selected={
-                  isRowSelected && isRowSelected(row, i) ? "true" : undefined
-                }
-              >
-                {visibleColumns.map((c, ci) => {
-                  const alignClass = c.align
-                    ? `k-data-table-align-${c.align}`
-                    : "";
-                  const content = c.cellElement
-                    ? c.cellElement(row, i)
-                    : c.dataKey
-                      ? cellText(parseDataKey(c.dataKey, row))
-                      : null;
-                  return (
-                    <td
-                      key={ci}
-                      className={alignClass || undefined}
-                      onClick={
-                        c.disableRowClick
-                          ? (e) => e.stopPropagation()
-                          : undefined
-                      }
-                    >
-                      {content}
-                    </td>
-                  );
-                })}
-              </tr>
-            );
-          })
-        )}
+        {rows.map((row, i) => {
+          const key = rowKey ? rowKey(row, i) : i;
+          return (
+            <tr
+              key={key}
+              onClick={
+                onRowClick
+                  ? (e) => handleRowClick(e, () => onRowClick(row, i))
+                  : undefined
+              }
+              data-selected={
+                isRowSelected && isRowSelected(row, i) ? "true" : undefined
+              }
+            >
+              {visibleColumns.map((c, ci) => {
+                const alignClass = c.align
+                  ? `k-data-table-align-${c.align}`
+                  : "";
+                const content = c.cellElement
+                  ? c.cellElement(row, i)
+                  : c.dataKey
+                    ? cellText(parseDataKey(c.dataKey, row))
+                    : null;
+                return (
+                  <td
+                    key={ci}
+                    className={alignClass || undefined}
+                    onClick={
+                      c.disableRowClick ? (e) => e.stopPropagation() : undefined
+                    }
+                  >
+                    {content}
+                  </td>
+                );
+              })}
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );
