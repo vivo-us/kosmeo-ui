@@ -1522,6 +1522,30 @@ describe("InfiniteScroll", () => {
       expect(onReload).toHaveBeenCalledOnce();
     });
 
+    it("turns the Refresh icon after a click, then stops", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      setup();
+      const icon = button("Refresh").querySelector("svg");
+      expect(icon).not.toHaveClass("fa-spin");
+
+      await user.click(button("Refresh"));
+      expect(icon).toHaveClass("fa-spin");
+
+      act(() => vi.advanceTimersByTime(1000));
+      expect(icon).not.toHaveClass("fa-spin");
+      vi.useRealTimers();
+    });
+
+    it("turns the Refresh icon while the list reloads", () => {
+      const { rerender } = setup({ isReloading: true });
+      expect(button("Refresh").querySelector("svg")).toHaveClass("fa-spin");
+
+      rerender({ isReloading: false });
+
+      expect(button("Refresh").querySelector("svg")).not.toHaveClass("fa-spin");
+    });
+
     it.each([
       ["Download", "onDownload"],
       ["Add new", "onAddNew"],

@@ -44,6 +44,7 @@ export const CustomersList = () => {
     hasMore,
     isLoading,
     isLoadingMore,
+    isReloading,
     onQueryChange,
     loadMore,
     reload,
@@ -70,6 +71,7 @@ export const CustomersList = () => {
         hasMore={hasMore}
         isLoading={isLoading}
         isLoadingMore={isLoadingMore}
+        isReloading={isReloading}
         onQueryChange={onQueryChange}
         onLoadMore={loadMore}
         onReload={reload}
