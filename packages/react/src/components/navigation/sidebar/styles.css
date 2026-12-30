@@ -1,6 +1,6 @@
 .k-sidebar-nav {
   flex: 1;
-  padding: 0.5rem 0;
+  padding-bottom: 0.5rem;
   overflow-y: auto;
 }
 
