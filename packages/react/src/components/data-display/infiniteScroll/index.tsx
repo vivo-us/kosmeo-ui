@@ -155,6 +155,13 @@ const InfiniteScroll = <TData extends object>(
     return rows.length === selectedRows.size;
   }, [rows, selectedRows]);
 
+  // The table's header stays while one set of rows replaces another, but must
+  // not flash up between two searches that match nothing.
+  const [lastLoadEmpty, setLastLoadEmpty] = useState(false);
+  useEffect(() => {
+    if (!props.isLoading) setLastLoadEmpty(rows.length === 0);
+  }, [props.isLoading, rows.length]);
+
   const isBusy = props.isLoading || !!props.isLoadingMore;
 
   const handleScroll = useCallback(
@@ -386,6 +393,7 @@ const InfiniteScroll = <TData extends object>(
           <Table<TData>
             columns={props.columns}
             rows={rows}
+            isLoading={props.isLoading && !lastLoadEmpty}
             rowKey={props.rowKey}
             selectedRows={selectedRows}
             allSelected={allSelected}

@@ -53,6 +53,13 @@
   cursor: pointer;
 }
 
+/* ===== Shown in place of a table with no rows ===== */
+.k-table-empty {
+  padding: 3rem 1rem;
+  color: var(--k-text-color-secondary);
+  text-align: center;
+}
+
 /* ===== Links and buttons in a cell ===== */
 /* Underlined as well as coloured, so a link doesn't rely on colour alone. */
 .k-table-cell-link {

@@ -258,8 +258,14 @@ describe("DataTable", () => {
     expect(screen.getAllByRole("row")).toHaveLength(2);
   });
 
-  it("renders only the header row for empty data", () => {
-    setup({ rows: [] });
+  it("renders nothing with no rows", () => {
+    const { container } = setup({ rows: [] });
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("renders only the header row while the first rows load", () => {
+    setup({ rows: [], isLoading: true });
 
     expect(screen.getAllByRole("row")).toHaveLength(1);
   });
