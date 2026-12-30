@@ -16,7 +16,7 @@
 }
 
 .k-infinite-scroll-menu-table-divider {
-  margin: 1rem;
+  margin: 1rem 0;
   border-top: 2px solid var(--k-border-color);
 }
 
