@@ -379,7 +379,8 @@ const InfiniteScroll = <TData extends object>(
         aria-label={props.menu.title}
         onScroll={handleScroll}
       >
-        {props.columns && (
+        {/* Kept while loading, so the header doesn't blink between queries. */}
+        {props.columns && (rows.length > 0 || props.isLoading) && (
           <Table<TData>
             columns={props.columns}
             rows={rows}
