@@ -43,6 +43,8 @@ interface InfiniteScrollProps<TData> {
   isLoading: boolean;
   /** True while a later page is loading */
   isLoadingMore?: boolean;
+  /** True while the list reloads; the Refresh button's icon turns meanwhile */
+  isReloading?: boolean;
   /**
    * Called with the first page's query string (`limit`, `sort`, `sortDir`,
    * `filter[...]`) whenever filters, sort or page size change. The list starts
@@ -339,6 +341,7 @@ const InfiniteScroll = <TData extends object>(
               onAddNew={props.onAddNew}
               onDelete={props.onDelete}
               onRefetch={props.onReload}
+              isReloading={props.isReloading}
               onLimitChange={setPendingLimitOptions}
               onSortByChange={setPendingSortBy}
               onSortDirectionChange={setPendingSortDirection}

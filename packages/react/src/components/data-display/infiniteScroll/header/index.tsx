@@ -2,6 +2,7 @@
 
 import IconButton from "../../../buttons/iconButton/index.js";
 import Dropdown from "../../../inputs/dropdown/index.js";
+import RefreshButton from "./refreshButton.js";
 import SortDirection from "./sortDirection.js";
 import DeleteButton from "./deleteButton.js";
 import SortBy from "./sortBy.js";
@@ -11,7 +12,6 @@ import {
   faDownload,
   faEllipsisVertical,
   faPlus,
-  faRotate,
 } from "@fortawesome/free-solid-svg-icons";
 import type {
   SortDirection as SortDirectionType,
@@ -38,6 +38,7 @@ interface HeaderProps<TData> {
   onAddNew?: () => void;
   onDelete?: (rows: TableRow<TData>[]) => void;
   onRefetch: () => void;
+  isReloading?: boolean;
 }
 
 const Header = <TData extends object>(props: HeaderProps<TData>) => {
@@ -46,12 +47,9 @@ const Header = <TData extends object>(props: HeaderProps<TData>) => {
     <div className="k-infinite-scroll-header">
       <div className="k-infinite-scroll-header-buttons-container">
         <Title className="k-infinite-scroll-header-title">{props.title}</Title>
-        <IconButton
-          size="sm"
-          variant="secondary"
-          onClick={props.onRefetch}
-          aria-label="Refresh"
-          icon={faRotate}
+        <RefreshButton
+          onRefetch={props.onRefetch}
+          isReloading={props.isReloading}
         />
         {props.onDownload && (
           <IconButton
