@@ -8,6 +8,7 @@ import Button from "../../buttons/button/index.js";
 import Col from "../../layout/col/index.js";
 import Filters from "./filters/index.js";
 import Header from "./header/index.js";
+import LoadError from "./loadError.js";
 import type { ReactNode } from "react";
 import Table from "./table/index.js";
 import Tags from "./tags/index.js";
@@ -45,6 +46,11 @@ interface InfiniteScrollProps<TData> {
   isLoadingMore?: boolean;
   /** True while the list reloads; the Refresh button's icon turns meanwhile */
   isReloading?: boolean;
+  /**
+   * The last load's error, if it failed: the list says so and offers "Try
+   * again", which calls `onLoadMore`, or `onReload` when there are no rows.
+   */
+  error?: Error | null;
   /**
    * Called with the first page's query string (`limit`, `sort`, `sortDir`,
    * `filter[...]`) whenever filters, sort or page size change. The list starts
@@ -99,7 +105,7 @@ interface InfiniteScrollProps<TData> {
   hideFilters?: boolean;
   /** When true, hides the select/checkbox column */
   hideSelectColumn?: boolean;
-  /** When true, hides the "Fetch Next Page" button */
+  /** When true, hides the "Fetch Next Page" button and the "End of results" text */
   hideNextPageButton?: boolean;
   /**
    * When filter, sort and page-size changes take effect. `"immediate"`
@@ -163,10 +169,15 @@ const InfiniteScroll = <TData extends object>(
   }, [props.isLoading, rows.length]);
 
   const isBusy = props.isLoading || !!props.isLoadingMore;
+  const hasError = !!props.error;
+  // An error stays set until its retry succeeds.
+  const isRetrying = hasError && (isBusy || !!props.isReloading);
+  const showError = hasError && !isRetrying;
 
   const handleScroll = useCallback(
     (e: React.UIEvent<HTMLDivElement, UIEvent>) => {
-      if (!infiniteScrollTableRef.current || !props.hasMore || isBusy) return;
+      if (!infiniteScrollTableRef.current) return;
+      if (!props.hasMore || isBusy || hasError) return;
       const { scrollHeight, clientHeight } = infiniteScrollTableRef.current;
       const hasVerticalScrollbar = scrollHeight > clientHeight;
       if (!hasVerticalScrollbar) return;
@@ -175,7 +186,7 @@ const InfiniteScroll = <TData extends object>(
       if (scrollPosition > SCROLL_THRESHOLD + e.target.clientHeight) return;
       props.onLoadMore();
     },
-    [props.hasMore, isBusy, props.onLoadMore]
+    [props.hasMore, isBusy, hasError, props.onLoadMore]
   );
 
   const handleRowSelect = useCallback((index: number) => {
@@ -407,21 +418,27 @@ const InfiniteScroll = <TData extends object>(
         {props.dataComponent && props.dataComponent(rows)}
         {!props.isLoading && props.data.length === 0 && (
           <div className="k-infinite-scroll-empty-state">
-            {props.emptyMessage || "No results found"}
+            {showError ? (
+              <LoadError onRetry={props.onReload} />
+            ) : (
+              props.emptyMessage || "No results found"
+            )}
           </div>
         )}
-        {!props.hideNextPageButton && props.data.length > 0 && (
+        {(!props.hideNextPageButton || showError) && props.data.length > 0 && (
           <div className="k-infinite-scroll-next-page-container">
-            <Button
-              disabled={!props.hasMore || isBusy}
-              onClick={() => props.onLoadMore()}
-            >
-              {props.hasMore
-                ? isBusy
-                  ? "Loading..."
-                  : "Fetch Next Page"
-                : "No More Pages"}
-            </Button>
+            {showError ? (
+              <LoadError onRetry={props.onLoadMore} />
+            ) : props.hasMore || isBusy || isRetrying ? (
+              <Button
+                disabled={isBusy || isRetrying}
+                onClick={() => props.onLoadMore()}
+              >
+                {isBusy || isRetrying ? "Loading..." : "Fetch Next Page"}
+              </Button>
+            ) : (
+              <p className="k-infinite-scroll-end">End of results</p>
+            )}
           </div>
         )}
         <LoadingOverlay

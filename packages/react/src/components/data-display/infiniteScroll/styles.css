@@ -27,6 +27,22 @@
   padding: 0.5rem 0;
 }
 
+.k-infinite-scroll-end {
+  margin: 0;
+  color: var(--k-text-color-secondary);
+  font-size: var(--k-text-size-sm);
+}
+
+.k-infinite-scroll-error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.k-infinite-scroll-error-message {
+  color: var(--k-danger-color-text);
+}
+
 .k-infinite-scroll-empty-state {
   display: flex;
   justify-content: center;
