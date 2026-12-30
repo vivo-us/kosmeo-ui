@@ -97,7 +97,7 @@ interface InfiniteScrollProps<TData> {
   hideFilters?: boolean;
   /** When true, hides the select/checkbox column */
   hideSelectColumn?: boolean;
-  /** When true, hides the "Fetch Next Page" button */
+  /** When true, hides the "Fetch Next Page" button and the "End of results" text */
   hideNextPageButton?: boolean;
   /**
    * When filter, sort and page-size changes take effect. `"immediate"`
@@ -401,16 +401,13 @@ const InfiniteScroll = <TData extends object>(
         )}
         {!props.hideNextPageButton && props.data.length > 0 && (
           <div className="k-infinite-scroll-next-page-container">
-            <Button
-              disabled={!props.hasMore || isBusy}
-              onClick={() => props.onLoadMore()}
-            >
-              {props.hasMore
-                ? isBusy
-                  ? "Loading..."
-                  : "Fetch Next Page"
-                : "No More Pages"}
-            </Button>
+            {props.hasMore || isBusy ? (
+              <Button disabled={isBusy} onClick={() => props.onLoadMore()}>
+                {isBusy ? "Loading..." : "Fetch Next Page"}
+              </Button>
+            ) : (
+              <p className="k-infinite-scroll-end">End of results</p>
+            )}
           </div>
         )}
         <LoadingOverlay

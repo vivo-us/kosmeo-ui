@@ -492,10 +492,13 @@ describe("InfiniteScroll", () => {
       expect(onLoadMore).toHaveBeenCalledOnce();
     });
 
-    it("is disabled and says so when there are no more pages", () => {
+    it("gives way to a line of text when there are no more pages", () => {
       setup({ hasMore: false });
 
-      expect(button("No More Pages")).toBeDisabled();
+      expect(screen.getByText("End of results")).toBeVisible();
+      expect(
+        screen.queryByRole("button", { name: "Fetch Next Page" })
+      ).not.toBeInTheDocument();
     });
 
     it.each<[string, Partial<Props>]>([
