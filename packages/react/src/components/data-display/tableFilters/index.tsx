@@ -127,7 +127,7 @@ const TableFilters = ({
       >
         <Button
           size="sm"
-          variant="danger"
+          variant="secondary"
           disabled={!hasActiveFilters}
           onClick={handleReset}
         >
