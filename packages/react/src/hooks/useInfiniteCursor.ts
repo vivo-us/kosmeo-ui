@@ -42,7 +42,10 @@ export interface UseInfiniteReturn<T> {
   error: Error | null;
   /** Starts the list again with InfiniteScroll's sort, filters and page size. */
   onQueryChange: (queryString: string) => void;
-  /** Loads the next page, if there is one and none is loading. */
+  /**
+   * Loads the next page, if there is one and none is loading. After a failed
+   * load, retries that load.
+   */
   loadMore: () => void;
   reload: () => void;
 }
@@ -114,6 +117,10 @@ const useInfiniteCursor = <T extends { id: number | string }>(
 
   const loadMore = useCallback(() => {
     const q = queryRef.current;
+    if (q.isRefetchError) {
+      void q.refetch({ cancelRefetch: false });
+      return;
+    }
     // cancelRefetch: false joins a request already in flight. The default
     // cancels and resends it, and isFetchingNextPage can't stop that: it's
     // read from a render, so two calls in one tick both see it false.

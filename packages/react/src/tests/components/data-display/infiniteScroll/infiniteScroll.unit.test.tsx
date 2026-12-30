@@ -555,6 +555,50 @@ describe("InfiniteScroll", () => {
     });
   });
 
+  describe("after a failed load", () => {
+    const error = new Error("Network Error");
+
+    it("says so instead of ending the list, and retries the next page", async () => {
+      const user = userEvent.setup();
+      const { onLoadMore, onReload } = setup({ hasMore: false, error });
+
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Couldn't load results"
+      );
+      expect(screen.queryByText("End of results")).not.toBeInTheDocument();
+      await user.click(button("Try again"));
+
+      expect(onLoadMore).toHaveBeenCalledOnce();
+      expect(onReload).not.toHaveBeenCalled();
+    });
+
+    it("says so instead of the empty message, and reloads", async () => {
+      const user = userEvent.setup();
+      const { onReload } = setup({ data: [], hasMore: false, error });
+
+      expect(screen.queryByText("No results found")).not.toBeInTheDocument();
+      await user.click(button("Try again"));
+
+      expect(onReload).toHaveBeenCalledOnce();
+    });
+
+    it.each<[string, Partial<Props>]>([
+      ["the next page loads", { isLoadingMore: true }],
+      ["the list reloads", { isReloading: true }],
+    ])("shows the retry running while %s", (_name, props) => {
+      setup({ hasMore: false, error, ...props });
+
+      expect(button("Loading...")).toBeDisabled();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("shows the error even with hideNextPageButton", () => {
+      setup({ hasMore: false, error, hideNextPageButton: true });
+
+      expect(button("Try again")).toBeVisible();
+    });
+  });
+
   describe("scrolling", () => {
     // Loads more within 50px of the bottom: with 1000px of content in a
     // 400px box, from a scrollTop of 550.
