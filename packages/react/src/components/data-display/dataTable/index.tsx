@@ -11,7 +11,10 @@ import "./styles.css";
 
 export interface DataTableProps<TData> {
   columns: TableColumn<TData>[];
+  /** With no rows, nothing is shown unless `isLoading`. */
   rows: TableRow<TData>[];
+  /** Shows the header while there are no rows yet. */
+  isLoading?: boolean;
   /**
    * Unique, stable key for each row, such as its id. Defaults to the row's
    * index: set it if rows can be inserted, removed or reordered, or a row's
@@ -55,7 +58,9 @@ const ESTIMATED_ROW_HEIGHT = 56;
 // blank space before react-virtual catches up.
 const OVERSCAN = 8;
 
-const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
+const DataTableContent = <TData extends object>(
+  props: DataTableProps<TData>
+) => {
   const {
     columns,
     rows,
@@ -225,6 +230,11 @@ const DataTable = <TData extends object>(props: DataTableProps<TData>) => {
     </table>
   );
 };
+
+const DataTable = <TData extends object>(props: DataTableProps<TData>) =>
+  props.rows.length > 0 || props.isLoading ? (
+    <DataTableContent {...props} />
+  ) : null;
 
 export default DataTable;
 export type { TableColumn, TableRow, TableLeadingColumn } from "./types.js";

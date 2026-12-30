@@ -43,6 +43,8 @@ interface InfiniteScrollProps<TData> {
   isLoading: boolean;
   /** True while a later page is loading */
   isLoadingMore?: boolean;
+  /** True while the list reloads; the Refresh button's icon turns meanwhile */
+  isReloading?: boolean;
   /**
    * Called with the first page's query string (`limit`, `sort`, `sortDir`,
    * `filter[...]`) whenever filters, sort or page size change. The list starts
@@ -152,6 +154,13 @@ const InfiniteScroll = <TData extends object>(
     if (rows.length === 0) return false;
     return rows.length === selectedRows.size;
   }, [rows, selectedRows]);
+
+  // The table's header stays while one set of rows replaces another, but must
+  // not flash up between two searches that match nothing.
+  const [lastLoadEmpty, setLastLoadEmpty] = useState(false);
+  useEffect(() => {
+    if (!props.isLoading) setLastLoadEmpty(rows.length === 0);
+  }, [props.isLoading, rows.length]);
 
   const isBusy = props.isLoading || !!props.isLoadingMore;
 
@@ -339,6 +348,7 @@ const InfiniteScroll = <TData extends object>(
               onAddNew={props.onAddNew}
               onDelete={props.onDelete}
               onRefetch={props.onReload}
+              isReloading={props.isReloading}
               onLimitChange={setPendingLimitOptions}
               onSortByChange={setPendingSortBy}
               onSortDirectionChange={setPendingSortDirection}
@@ -383,6 +393,7 @@ const InfiniteScroll = <TData extends object>(
           <Table<TData>
             columns={props.columns}
             rows={rows}
+            isLoading={props.isLoading && !lastLoadEmpty}
             rowKey={props.rowKey}
             selectedRows={selectedRows}
             allSelected={allSelected}

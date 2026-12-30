@@ -209,6 +209,34 @@ describe("InfiniteScroll", () => {
       expect(screen.getByText("No results found")).toBeVisible();
     });
 
+    it("shows no table header with no rows", () => {
+      setup({ data: [] });
+
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    });
+
+    it("keeps the table header while the first page loads", () => {
+      setup({ data: [], isLoading: true });
+
+      expect(screen.getByRole("columnheader", { name: "Name" })).toBeVisible();
+    });
+
+    it("shows no table header while loading after an empty result", () => {
+      const { rerender } = setup({ data: [] });
+
+      rerender({ data: [], isLoading: true });
+
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    });
+
+    it("keeps the table header while loading after a result with rows", () => {
+      const { rerender } = setup();
+
+      rerender({ data: [], isLoading: true });
+
+      expect(screen.getByRole("columnheader", { name: "Name" })).toBeVisible();
+    });
+
     it("shows the emptyMessage when given", () => {
       setup({ data: [], emptyMessage: "Nobody here" });
 
@@ -1395,8 +1423,8 @@ describe("InfiniteScroll", () => {
       expect(onRowSelect).toHaveBeenLastCalledWith([]);
     });
 
-    it("leaves select-all unchecked with no rows", () => {
-      setup({ data: [] });
+    it("leaves select-all unchecked while the first page loads", () => {
+      setup({ data: [], isLoading: true });
 
       expect(allBox()).not.toBeChecked();
     });
@@ -1495,6 +1523,30 @@ describe("InfiniteScroll", () => {
       await user.click(button("Refresh"));
 
       expect(onReload).toHaveBeenCalledOnce();
+    });
+
+    it("turns the Refresh icon after a click, then stops", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      setup();
+      const icon = button("Refresh").querySelector("svg");
+      expect(icon).not.toHaveClass("fa-spin");
+
+      await user.click(button("Refresh"));
+      expect(icon).toHaveClass("fa-spin");
+
+      act(() => vi.advanceTimersByTime(1000));
+      expect(icon).not.toHaveClass("fa-spin");
+      vi.useRealTimers();
+    });
+
+    it("turns the Refresh icon while the list reloads", () => {
+      const { rerender } = setup({ isReloading: true });
+      expect(button("Refresh").querySelector("svg")).toHaveClass("fa-spin");
+
+      rerender({ isReloading: false });
+
+      expect(button("Refresh").querySelector("svg")).not.toHaveClass("fa-spin");
     });
 
     it.each([
