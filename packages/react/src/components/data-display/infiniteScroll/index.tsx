@@ -351,7 +351,7 @@ const InfiniteScroll = <TData extends object>(
             >
               <Button
                 size="sm"
-                variant="danger"
+                variant="secondary"
                 disabled={!hasActiveFilters}
                 onClick={handleReset}
               >
