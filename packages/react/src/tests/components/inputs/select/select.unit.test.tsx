@@ -15,6 +15,12 @@ describe("Select", () => {
     expect(screen.getByRole("combobox", { name: "Fruit" })).toHaveValue("a");
   });
 
+  it("is named by its aria-label without a visible one", () => {
+    render(<Select aria-label="Fruit" options={options} value="a" />);
+
+    expect(screen.getByRole("combobox", { name: "Fruit" })).toBeVisible();
+  });
+
   it("renders an option for each entry", () => {
     render(<Select label="Fruit" options={options} value="a" />);
 

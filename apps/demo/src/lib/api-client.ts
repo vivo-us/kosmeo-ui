@@ -21,6 +21,8 @@ export const getErrorMessage = (error: Error): string =>
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // react-query aborts requests nobody needs any more, as on leaving a page.
+    if (axios.isCancel(error)) return Promise.reject(error);
     if (error.config?.toastErrors !== false) {
       const message = getErrorMessage(error);
       toast.error(message, { toastId: message });

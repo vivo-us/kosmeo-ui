@@ -12,6 +12,7 @@ import type {
 interface InfiniteScrollTableProps<TData> {
   columns: TableColumn<TData>[];
   rows: TableRow<TData>[];
+  isLoading?: boolean;
   rowKey?: (row: TData, index: number) => string | number;
   selectedRows: Set<number>;
   allSelected: boolean;
@@ -49,6 +50,7 @@ const InfiniteScrollTable = <TData extends object>(
     <DataTable<TData>
       columns={props.columns}
       rows={props.rows}
+      isLoading={props.isLoading}
       rowKey={props.rowKey}
       leadingColumn={leadingColumn}
       onRowClick={props.onRowClick}

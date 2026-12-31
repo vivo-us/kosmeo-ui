@@ -85,6 +85,10 @@ const button = (name: string | RegExp) => screen.getByRole("button", { name });
 // Select filter options are checkboxes.
 const option = (name: string) => screen.getByRole("checkbox", { name });
 const apply = () => button("Apply");
+const picker = (name: string) => screen.getByRole("combobox", { name });
+const pageSize = () => picker("Results Per Page:");
+const sortBy = () => picker("Sort By:");
+const sortDirection = () => picker("Sort direction");
 const region = () => screen.getByRole("region", { name: "People" });
 
 /**
@@ -207,6 +211,34 @@ describe("InfiniteScroll", () => {
       setup({ data: [] });
 
       expect(screen.getByText("No results found")).toBeVisible();
+    });
+
+    it("shows no table header with no rows", () => {
+      setup({ data: [] });
+
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    });
+
+    it("keeps the table header while the first page loads", () => {
+      setup({ data: [], isLoading: true });
+
+      expect(screen.getByRole("columnheader", { name: "Name" })).toBeVisible();
+    });
+
+    it("shows no table header while loading after an empty result", () => {
+      const { rerender } = setup({ data: [] });
+
+      rerender({ data: [], isLoading: true });
+
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    });
+
+    it("keeps the table header while loading after a result with rows", () => {
+      const { rerender } = setup();
+
+      rerender({ data: [], isLoading: true });
+
+      expect(screen.getByRole("columnheader", { name: "Name" })).toBeVisible();
     });
 
     it("shows the emptyMessage when given", () => {
@@ -492,10 +524,13 @@ describe("InfiniteScroll", () => {
       expect(onLoadMore).toHaveBeenCalledOnce();
     });
 
-    it("is disabled and says so when there are no more pages", () => {
+    it("gives way to a line of text when there are no more pages", () => {
       setup({ hasMore: false });
 
-      expect(button("No More Pages")).toBeDisabled();
+      expect(screen.getByText("End of results")).toBeVisible();
+      expect(
+        screen.queryByRole("button", { name: "Fetch Next Page" })
+      ).not.toBeInTheDocument();
     });
 
     it.each<[string, Partial<Props>]>([
@@ -521,6 +556,50 @@ describe("InfiniteScroll", () => {
       expect(
         screen.queryByRole("button", { name: "Fetch Next Page" })
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("after a failed load", () => {
+    const error = new Error("Network Error");
+
+    it("says so instead of ending the list, and retries the next page", async () => {
+      const user = userEvent.setup();
+      const { onLoadMore, onReload } = setup({ hasMore: false, error });
+
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Couldn't load results"
+      );
+      expect(screen.queryByText("End of results")).not.toBeInTheDocument();
+      await user.click(button("Try again"));
+
+      expect(onLoadMore).toHaveBeenCalledOnce();
+      expect(onReload).not.toHaveBeenCalled();
+    });
+
+    it("says so instead of the empty message, and reloads", async () => {
+      const user = userEvent.setup();
+      const { onReload } = setup({ data: [], hasMore: false, error });
+
+      expect(screen.queryByText("No results found")).not.toBeInTheDocument();
+      await user.click(button("Try again"));
+
+      expect(onReload).toHaveBeenCalledOnce();
+    });
+
+    it.each<[string, Partial<Props>]>([
+      ["the next page loads", { isLoadingMore: true }],
+      ["the list reloads", { isReloading: true }],
+    ])("shows the retry running while %s", (_name, props) => {
+      setup({ hasMore: false, error, ...props });
+
+      expect(button("Loading...")).toBeDisabled();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("shows the error even with hideNextPageButton", () => {
+      setup({ hasMore: false, error, hideNextPageButton: true });
+
+      expect(button("Try again")).toBeVisible();
     });
   });
 
@@ -602,14 +681,14 @@ describe("InfiniteScroll", () => {
       setup();
 
       expect(
-        screen.queryByRole("button", { name: /^Sort by/ })
+        screen.queryByRole("combobox", { name: /^Sort/ })
       ).not.toBeInTheDocument();
     });
 
     it("shows the selected sort key", () => {
       setup(sortMenu);
 
-      expect(button("Sort by: Created")).toBeVisible();
+      expect(sortBy()).toHaveDisplayValue("Created");
     });
 
     it("sorts descending by default", () => {
@@ -631,9 +710,7 @@ describe("InfiniteScroll", () => {
     it("enables Apply once a different key is picked", async () => {
       const user = userEvent.setup();
       setup(sortMenu);
-      await user.click(button("Sort by: Created"));
-
-      await user.click(button("Name"));
+      await user.selectOptions(sortBy(), "Name");
 
       expect(apply()).toBeEnabled();
     });
@@ -641,10 +718,9 @@ describe("InfiniteScroll", () => {
     it("does not report a picked key until it is applied", async () => {
       const user = userEvent.setup();
       const { onQueryChange } = setup(sortMenu);
-      await user.click(button("Sort by: Created"));
       onQueryChange.mockClear();
 
-      await user.click(button("Name"));
+      await user.selectOptions(sortBy(), "Name");
 
       expect(onQueryChange).not.toHaveBeenCalled();
     });
@@ -652,8 +728,7 @@ describe("InfiniteScroll", () => {
     it("reports a picked key on Apply", async () => {
       const user = userEvent.setup();
       const { onQueryChange } = setup(sortMenu);
-      await user.click(button("Sort by: Created"));
-      await user.click(button("Name"));
+      await user.selectOptions(sortBy(), "Name");
 
       await user.click(apply());
 
@@ -664,11 +739,10 @@ describe("InfiniteScroll", () => {
       });
     });
 
-    it("drops the sort when the selected key is picked again", async () => {
+    it("drops the sort when None is picked", async () => {
       const user = userEvent.setup();
       const { onQueryChange } = setup(sortMenu);
-      await user.click(button("Sort by: Created"));
-      await user.click(button("Created"));
+      await user.selectOptions(sortBy(), "None");
 
       await user.click(apply());
 
@@ -678,8 +752,7 @@ describe("InfiniteScroll", () => {
     it("reports a picked direction on Apply", async () => {
       const user = userEvent.setup();
       const { onQueryChange } = setup(sortMenu);
-      await user.click(button("Sort direction: Descending"));
-      await user.click(button("Ascending"));
+      await user.selectOptions(sortDirection(), "Ascending");
 
       await user.click(apply());
 
@@ -695,38 +768,40 @@ describe("InfiniteScroll", () => {
     it("shows the selected page size", () => {
       setup();
 
-      expect(button("Results per page: 25")).toBeVisible();
+      expect(pageSize()).toHaveDisplayValue("25");
     });
 
     it("reports a picked page size on Apply", async () => {
       const user = userEvent.setup();
       const { onQueryChange } = setup();
-      await user.click(button("Results per page: 25"));
-      await user.click(button("50"));
+      await user.selectOptions(pageSize(), "50");
 
       await user.click(apply());
 
       expect(onQueryChange).toHaveBeenLastCalledWith("limit=50");
     });
 
-    it("keeps the size when the selected one is picked again", async () => {
-      const user = userEvent.setup();
-      setup();
-      await user.click(button("Results per page: 25"));
-
-      await user.click(button("25"));
-
-      expect(button("Results per page: 25")).toBeVisible();
-    });
-
     it("leaves nothing to apply when the selected size is picked again", async () => {
       const user = userEvent.setup();
       setup();
-      await user.click(button("Results per page: 25"));
 
-      await user.click(button("25"));
+      await user.selectOptions(pageSize(), "25");
 
       expect(apply()).toBeDisabled();
+    });
+
+    it("picks no size by itself when the menu selects none", () => {
+      setup({
+        menu: {
+          title: "People",
+          limitOptions: [
+            { value: 10, selected: false },
+            { value: 20, selected: false },
+          ],
+        },
+      });
+
+      expect(pageSize()).toHaveDisplayValue("None");
     });
   });
 
@@ -1392,8 +1467,8 @@ describe("InfiniteScroll", () => {
       expect(onRowSelect).toHaveBeenLastCalledWith([]);
     });
 
-    it("leaves select-all unchecked with no rows", () => {
-      setup({ data: [] });
+    it("leaves select-all unchecked while the first page loads", () => {
+      setup({ data: [], isLoading: true });
 
       expect(allBox()).not.toBeChecked();
     });
@@ -1494,6 +1569,30 @@ describe("InfiniteScroll", () => {
       expect(onReload).toHaveBeenCalledOnce();
     });
 
+    it("turns the Refresh icon after a click, then stops", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      setup();
+      const icon = button("Refresh").querySelector("svg");
+      expect(icon).not.toHaveClass("fa-spin");
+
+      await user.click(button("Refresh"));
+      expect(icon).toHaveClass("fa-spin");
+
+      act(() => vi.advanceTimersByTime(1000));
+      expect(icon).not.toHaveClass("fa-spin");
+      vi.useRealTimers();
+    });
+
+    it("turns the Refresh icon while the list reloads", () => {
+      const { rerender } = setup({ isReloading: true });
+      expect(button("Refresh").querySelector("svg")).toHaveClass("fa-spin");
+
+      rerender({ isReloading: false });
+
+      expect(button("Refresh").querySelector("svg")).not.toHaveClass("fa-spin");
+    });
+
     it.each([
       ["Download", "onDownload"],
       ["Add new", "onAddNew"],
@@ -1516,10 +1615,23 @@ describe("InfiniteScroll", () => {
       }
     );
 
-    it("renders optionsDropdown under More options", () => {
-      setup({ optionsDropdown: <button type="button">Export CSV</button> });
+    it("runs an optionsDropdown action from More options", async () => {
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      setup({ optionsDropdown: [{ label: "Export CSV", onClick }] });
+      await user.click(button("More options"));
 
-      expect(button("Export CSV")).toBeVisible();
+      await user.click(button("Export CSV"));
+
+      expect(onClick).toHaveBeenCalledOnce();
+    });
+
+    it("has no More options button without any actions", () => {
+      setup({ optionsDropdown: [] });
+
+      expect(
+        screen.queryByRole("button", { name: "More options" })
+      ).not.toBeInTheDocument();
     });
 
     it("hides the header and filters with hideFilters", () => {
@@ -1577,9 +1689,7 @@ describe("InfiniteScroll", () => {
     it("applies a picked sort without Apply", async () => {
       const u = user();
       const { onQueryChange } = immediate(sortMenu);
-      await u.click(button("Sort by: Created"));
-
-      await u.click(button("Name"));
+      await u.selectOptions(sortBy(), "Name");
       await wait(0);
 
       expect(lastQuery(onQueryChange)).toMatchObject({ sort: "name" });

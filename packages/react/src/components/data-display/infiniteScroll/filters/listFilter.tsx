@@ -1,8 +1,8 @@
 "use client";
 
+import DropdownPanel from "../../../inputs/dropdownPanel/index.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { faList } from "@fortawesome/free-solid-svg-icons";
-import Dropdown from "../../../inputs/dropdown/index.js";
 import Button from "../../../buttons/button/index.js";
 import Input from "../../../inputs/input/index.js";
 import "./styles.css";
@@ -55,7 +55,7 @@ const ListFilter = (props: InfiniteScrollListFilterProps) => {
   }, [list, prevList]);
 
   return (
-    <Dropdown
+    <DropdownPanel
       size="sm"
       variant="secondary"
       label={props.filter.title}
@@ -77,7 +77,7 @@ const ListFilter = (props: InfiniteScrollListFilterProps) => {
           Add Filter
         </Button>
       </div>
-    </Dropdown>
+    </DropdownPanel>
   );
 };
 

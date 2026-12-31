@@ -236,6 +236,47 @@ describe("useInfiniteCursor", () => {
       expect(result.current.hasMore).toBe(false);
     });
 
+    it("retries a failed next page on loadMore, keeping the first", async () => {
+      let failing = true;
+      const { result, requests } = setup((url) =>
+        failing && url.searchParams.has("cursor")
+          ? HttpResponse.json(null, { status: 500 })
+          : twoPages(url)
+      );
+      await waitFor(() => expect(result.current.data).toHaveLength(3));
+      act(() => result.current.loadMore());
+      await waitFor(() => expect(result.current.error).not.toBeNull());
+      failing = false;
+
+      act(() => result.current.loadMore());
+
+      await waitFor(() => expect(result.current.data).toHaveLength(5));
+      expect(result.current.error).toBeNull();
+      expect(requests.map((url) => url.search)).toEqual([
+        "?limit=3",
+        "?limit=3&cursor=p2",
+        "?limit=3&cursor=p2",
+      ]);
+    });
+
+    it("retries a failed reload on loadMore", async () => {
+      let failing = false;
+      const { result, requests } = setup((url) =>
+        failing ? HttpResponse.json(null, { status: 500 }) : twoPages(url)
+      );
+      await waitFor(() => expect(result.current.data).toHaveLength(3));
+      failing = true;
+      act(() => result.current.reload());
+      await waitFor(() => expect(result.current.error).not.toBeNull());
+      failing = false;
+
+      act(() => result.current.loadMore());
+
+      await waitFor(() => expect(result.current.error).toBeNull());
+      expect(requests.at(-1)?.search).toBe("?limit=3");
+      expect(result.current.hasMore).toBe(true);
+    });
+
     it("clears the error once a reload succeeds", async () => {
       let failing = true;
       const { result } = setup((url) =>

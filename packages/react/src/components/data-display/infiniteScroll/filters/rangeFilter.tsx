@@ -1,8 +1,8 @@
 "use client";
 
+import DropdownPanel from "../../../inputs/dropdownPanel/index.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { hasRangeValue } from "../utils/hasPendingChanges.js";
-import Dropdown from "../../../inputs/dropdown/index.js";
 import Button from "../../../buttons/button/index.js";
 import Input from "../../../inputs/input/index.js";
 import { DateTime } from "luxon";
@@ -165,7 +165,7 @@ const RangeFilter = (props: InfiniteScrollRangeFilterProps) => {
   );
 
   return (
-    <Dropdown
+    <DropdownPanel
       size="sm"
       variant="secondary"
       label={props.filter.title}
@@ -205,7 +205,7 @@ const RangeFilter = (props: InfiniteScrollRangeFilterProps) => {
           </div>
         )}
       </div>
-    </Dropdown>
+    </DropdownPanel>
   );
 };
 

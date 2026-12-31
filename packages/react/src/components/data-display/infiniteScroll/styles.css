@@ -13,10 +13,12 @@
   overflow-y: auto;
   min-height: 0;
   position: relative;
+  /* Keeps the loading overlay under the filter menus that open over it. */
+  isolation: isolate;
 }
 
 .k-infinite-scroll-menu-table-divider {
-  margin: 1rem;
+  margin: 1rem 0;
   border-top: 2px solid var(--k-border-color);
 }
 
@@ -25,6 +27,22 @@
   flex-direction: row;
   justify-content: center;
   padding: 0.5rem 0;
+}
+
+.k-infinite-scroll-end {
+  margin: 0;
+  color: var(--k-text-color-secondary);
+  font-size: var(--k-text-size-sm);
+}
+
+.k-infinite-scroll-error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.k-infinite-scroll-error-message {
+  color: var(--k-danger-color-text);
 }
 
 .k-infinite-scroll-empty-state {

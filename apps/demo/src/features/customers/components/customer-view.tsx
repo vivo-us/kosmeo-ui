@@ -85,34 +85,16 @@ export const CustomerView = ({ customerId }: { customerId: string }) => {
             variant="light"
             align="right"
             renderCaret={false}
-          >
-            <div className="demo-menu">
-              <Button
-                variant="light"
-                fullWidth
-                align="left"
-                onClick={() => setAddingNote(true)}
-              >
-                Add note
-              </Button>
-              <Button
-                variant="light"
-                fullWidth
-                align="left"
-                onClick={() => toast("Invite sent")}
-              >
-                Resend invite
-              </Button>
-              <Button
-                variant="danger"
-                fullWidth
-                align="left"
-                onClick={() => setDeleting(true)}
-              >
-                Delete customer
-              </Button>
-            </div>
-          </Dropdown>
+            items={[
+              { label: "Add note", onClick: () => setAddingNote(true) },
+              { label: "Resend invite", onClick: () => toast("Invite sent") },
+              {
+                label: "Delete customer",
+                variant: "danger",
+                onClick: () => setDeleting(true),
+              },
+            ]}
+          />
         }
         divider
       />

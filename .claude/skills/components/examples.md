@@ -476,6 +476,8 @@ export const ServiceList = ({ axios }: { axios: AxiosInstance }) => {
     hasMore,
     isLoading,
     isLoadingMore,
+    isReloading,
+    error,
     onQueryChange,
     loadMore,
     reload,
@@ -531,6 +533,8 @@ export const ServiceList = ({ axios }: { axios: AxiosInstance }) => {
         hasMore={hasMore}
         isLoading={isLoading}
         isLoadingMore={isLoadingMore}
+        isReloading={isReloading}
+        error={error}
         onQueryChange={onQueryChange}
         onLoadMore={loadMore}
         onReload={reload}

@@ -113,8 +113,8 @@ under the component each is about.
   background, and use the container's own `title` instead of a heading above it.
 - **Pick the layout by the kind of page.** A list is an `InfiniteScroll` at full width. A detail
   page is a `SectionHeader as="h1"` over `BorderedSection`s. A settings page is a `SettingsGroup` for
-  each group of fields: what they're for in a narrow column, beside the fields. A dashboard is a `maxWidth="wide"` page
-  of two or three equal columns.
+  each group of fields: what they're for in a narrow column, beside the fields. A dashboard is a
+  `maxWidth="wide"` page of two or three equal columns.
 - **Keep one density per page.** Don't mix tight and loose spacing.
 - **Show at most one `Badge` per table row.** With several, none stands out.
 
@@ -135,6 +135,12 @@ under the component each is about.
   "Yes". Cancel, Close and Delete are clear on their own.
 - **Give an icon-only button a `Tooltip`** as well as its `aria-label`, and an icon people already
   know.
+
+### Dropdowns
+
+- **To pick a value, use `Select`** (`MultiSelect` for several, `SearchSelect` for a long list). **To
+  choose an action, use `Dropdown`.** It takes its actions as `items` and draws the rows itself, so
+  every menu looks the same.
 
 ### Forms
 

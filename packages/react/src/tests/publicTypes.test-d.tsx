@@ -4,6 +4,7 @@ import type {
   Badge,
   Button,
   DataTable,
+  Dropdown,
   InfiniteScroll,
   Skeleton,
   useInfiniteCursor,
@@ -11,6 +12,7 @@ import type {
 } from "../index.js";
 import {
   type CursorPage,
+  type DropdownItem,
   type InfiniteScrollMenu,
   type Size,
   type TableColumn,
@@ -55,6 +57,12 @@ describe("shared types", () => {
     >();
     expectTypeOf<Props["size"]>().toEqualTypeOf<Size | undefined>();
     expectTypeOf<Props["width"]>().toEqualTypeOf<Size | "full" | undefined>();
+  });
+
+  it("Dropdown takes its actions as data, not children", () => {
+    type Props = ComponentProps<typeof Dropdown>;
+    expectTypeOf<Props["items"]>().toEqualTypeOf<DropdownItem[]>();
+    expectTypeOf<Props>().not.toHaveProperty("children");
   });
 });
 

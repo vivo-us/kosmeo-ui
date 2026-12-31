@@ -1,20 +1,20 @@
 "use client";
 
+import type { DropdownItem } from "../../../inputs/dropdown/index.js";
 import IconButton from "../../../buttons/iconButton/index.js";
 import Dropdown from "../../../inputs/dropdown/index.js";
-import SortDirection from "./sortDirection.js";
+import RefreshButton from "./refreshButton.js";
 import DeleteButton from "./deleteButton.js";
-import SortBy from "./sortBy.js";
 import Limit from "./limit.js";
+import Sort from "./sort.js";
 import "./styles.css";
 import {
   faDownload,
   faEllipsisVertical,
   faPlus,
-  faRotate,
 } from "@fortawesome/free-solid-svg-icons";
 import type {
-  SortDirection as SortDirectionType,
+  SortDirection,
   InfiniteScrollMenu,
   InfiniteScrollMenuLimitOption,
   InfiniteScrollMenuSortDataKey,
@@ -24,20 +24,21 @@ import type {
 interface HeaderProps<TData> {
   title: string;
   titleAs: NonNullable<InfiniteScrollMenu["titleAs"]>;
-  optionsDropdown?: React.ReactNode;
+  optionsDropdown?: DropdownItem[];
   onDownload?: () => void;
   limitOptions: InfiniteScrollMenuLimitOption[];
   sortBy: InfiniteScrollMenuSortDataKey[];
-  sortDirection?: SortDirectionType;
+  sortDirection?: SortDirection;
   rows: TableRow<TData>[];
   selectedRows: Set<number>;
   allSelected: boolean;
   onLimitChange: (limitOptions: InfiniteScrollMenuLimitOption[]) => void;
   onSortByChange: (sortBy: InfiniteScrollMenuSortDataKey[]) => void;
-  onSortDirectionChange: (sortDirection: SortDirectionType) => void;
+  onSortDirectionChange: (sortDirection: SortDirection) => void;
   onAddNew?: () => void;
   onDelete?: (rows: TableRow<TData>[]) => void;
   onRefetch: () => void;
+  isReloading?: boolean;
 }
 
 const Header = <TData extends object>(props: HeaderProps<TData>) => {
@@ -46,12 +47,9 @@ const Header = <TData extends object>(props: HeaderProps<TData>) => {
     <div className="k-infinite-scroll-header">
       <div className="k-infinite-scroll-header-buttons-container">
         <Title className="k-infinite-scroll-header-title">{props.title}</Title>
-        <IconButton
-          size="sm"
-          variant="secondary"
-          onClick={props.onRefetch}
-          aria-label="Refresh"
-          icon={faRotate}
+        <RefreshButton
+          onRefetch={props.onRefetch}
+          isReloading={props.isReloading}
         />
         {props.onDownload && (
           <IconButton
@@ -77,7 +75,7 @@ const Header = <TData extends object>(props: HeaderProps<TData>) => {
           allSelected={props.allSelected}
           onDelete={props.onDelete}
         />
-        {props.optionsDropdown && (
+        {!!props.optionsDropdown?.length && (
           <Dropdown
             icon={faEllipsisVertical}
             aria-label="More options"
@@ -85,9 +83,8 @@ const Header = <TData extends object>(props: HeaderProps<TData>) => {
             variant="secondary"
             align="left"
             renderCaret={false}
-          >
-            {props.optionsDropdown}
-          </Dropdown>
+            items={props.optionsDropdown}
+          />
         )}
       </div>
       <div className="k-infinite-scroll-header-limit-sort-container">
@@ -96,17 +93,12 @@ const Header = <TData extends object>(props: HeaderProps<TData>) => {
           onLimitChange={props.onLimitChange}
         />
         {props.sortBy.length > 0 && (
-          <div className="k-infinite-scroll-header-sort-container">
-            <p className="k-infinite-scroll-header-sort-title">Sort By:</p>
-            <SortBy
-              sortBy={props.sortBy}
-              handleSortByChange={props.onSortByChange}
-            />
-            <SortDirection
-              sortDirection={props.sortDirection}
-              handleSortDirectionChange={props.onSortDirectionChange}
-            />
-          </div>
+          <Sort
+            sortBy={props.sortBy}
+            sortDirection={props.sortDirection}
+            onSortByChange={props.onSortByChange}
+            onSortDirectionChange={props.onSortDirectionChange}
+          />
         )}
       </div>
     </div>

@@ -194,23 +194,20 @@ describe("Table", () => {
     expect(screen.getAllByRole("row")).toHaveLength(2);
   });
 
-  it("shows the empty message in one cell spanning the visible columns", () => {
-    setup({
-      columns: [...columns, { title: "Secret", dataKey: "name", hidden: true }],
-      rows: [],
-      emptyMessage: "Nobody here",
-    });
+  it.each([undefined, 200])(
+    "shows only the empty message with no rows (maxHeight %s)",
+    (maxHeight) => {
+      setup({ rows: [], emptyMessage: "Nobody here", maxHeight });
 
-    expect(screen.getByRole("cell", { name: "Nobody here" })).toHaveAttribute(
-      "colspan",
-      "2"
-    );
-  });
+      expect(screen.getByText("Nobody here")).toBeVisible();
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    }
+  );
 
-  it("renders no body rows for empty data without an empty message", () => {
-    setup({ rows: [] });
+  it("renders nothing with no rows and no empty message", () => {
+    const { container } = setup({ rows: [] });
 
-    expect(screen.getAllByRole("row")).toHaveLength(1);
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("does not show the empty message when there are rows", () => {
