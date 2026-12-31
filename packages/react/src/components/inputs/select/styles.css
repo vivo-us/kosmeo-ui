@@ -25,17 +25,17 @@
 
 .k-select-sm {
   font-size: var(--k-text-size-sm);
-  padding: 0.69rem 0.75rem;
+  padding: 0.5rem 0.75rem;
 }
 
 .k-select-md {
   font-size: var(--k-text-size-md);
-  padding: 0.84rem 1rem;
+  padding: 0.625rem 1rem;
 }
 
 .k-select-lg {
   font-size: var(--k-text-size-lg);
-  padding: 0.98rem 1.25rem;
+  padding: 0.75rem 1.25rem;
 }
 
 .k-select:focus {
