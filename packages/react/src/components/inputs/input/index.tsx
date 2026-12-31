@@ -153,6 +153,7 @@ const Input = (props: InputProps) => {
     `k-input-${size}`,
     type === "password" && "k-input-password",
     props.onClear && "k-input-clearable",
+    props.dropDown && "k-input-dropdown",
     hasAddon && "k-input-with-addon",
     prefix !== undefined && "k-input-with-prefix",
     suffix !== undefined && "k-input-with-suffix",
