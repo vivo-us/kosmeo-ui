@@ -29,6 +29,7 @@ interface SearchSelectProps<T> extends PropsWithSize {
   placeholder?: string;
   disabled?: boolean;
   required?: boolean;
+  /** **_Optional_** if the drop down should be longer than the default */
   longDropDown?: boolean;
 }
 
@@ -105,7 +106,9 @@ const SearchSelect = <T,>(props: SearchSelectProps<T>) => {
       <ul
         ref={listRef}
         className={`k-search-list-dropdown k-search-list-dropdown-portal ${
-          longDropDown ? "large" : "small"
+          longDropDown
+            ? "k-search-list-dropdown-large"
+            : "k-search-list-dropdown-small"
         }`}
         style={{
           position: "fixed",
