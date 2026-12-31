@@ -50,6 +50,16 @@ interface Series {
   data: Point[];
   areaStyle?: object;
   radius?: unknown;
+  center?: unknown;
+  top?: number;
+  bottom?: number;
+  label?: {
+    formatter?: (slice: {
+      name: string;
+      value: number;
+      percent?: number;
+    }) => string;
+  };
   itemStyle?: object;
   progress: { show?: boolean };
   detail: { formatter: (value: number) => string };
@@ -68,7 +78,13 @@ interface Option {
   color?: string[];
   useUTC?: boolean;
   tooltip: { valueFormatter: (value: number) => string };
-  legend: { show?: boolean };
+  legend: { show?: boolean; data?: string[] };
+  title?: {
+    text?: string;
+    subtext?: string;
+    top?: number | string;
+    bottom?: number;
+  };
 }
 interface GaugeSeries {
   id?: string;
@@ -847,6 +863,246 @@ describe("toOption", () => {
       )
     );
     expect(donut.series[0].radius).toEqual(["38%", "60%"]);
+  });
+
+  describe("a pie's slice labels", () => {
+    const labelOf = (spec: Partial<Extract<ChartSpec, { type: "pie" }>>) =>
+      opt(
+        toOption(
+          { type: "pie", label: "plan", value: "customers", ...spec },
+          result(
+            [
+              ["plan", "string"],
+              ["customers", "number"],
+            ],
+            [["Starter", 1234]]
+          ),
+          theme
+        )
+      ).series[0].label;
+
+    it.each([
+      ["none for a whole number by default", undefined, 1234, 0],
+      ["two for a fraction by default", undefined, 12.345, 2],
+      ["as many as decimals says", 1, 1234, 1],
+    ])(
+      "show the value in parentheses after the name with showValues, its places %s",
+      (_, decimals, value, places) => {
+        const format = labelOf({ showValues: true, decimals })?.formatter;
+
+        expect(format?.({ name: "Starter", value })).toBe(
+          `Starter (${fixed(value, places)})`
+        );
+      }
+    );
+
+    it.each([undefined, false])(
+      "are left as the name alone with showValues %s",
+      (showValues) => {
+        expect(labelOf({ showValues })).not.toHaveProperty("formatter");
+      }
+    );
+  });
+
+  it.each([
+    [0, 0, "0%"],
+    [1, 0, "<1%"],
+    [1, 0.01, "<1%"],
+    [1, 0.99, "<1%"],
+    [1, 1, "1%"],
+    [52, 50.98, "51%"],
+    [52, 100, "100%"],
+  ])(
+    "labels a value of %d, %d percent of the pie, as %s",
+    (value, percent, share) => {
+      const pie = opt(
+        toOption(
+          {
+            type: "pie",
+            label: "plan",
+            value: "customers",
+            showValues: "percent",
+            decimals: 2,
+          },
+          result(
+            [
+              ["plan", "string"],
+              ["customers", "number"],
+            ],
+            [["Starter", 52]]
+          ),
+          theme
+        )
+      );
+
+      expect(
+        pie.series[0].label?.formatter?.({
+          name: "Starter",
+          value,
+          percent,
+        })
+      ).toBe(`Starter (${share})`);
+    }
+  );
+
+  describe("a pie's total", () => {
+    const pieOf = (
+      values: (number | null)[],
+      spec: Partial<Extract<ChartSpec, { type: "pie" }>>
+    ) =>
+      opt(
+        toOption(
+          { type: "pie", label: "plan", value: "customers", ...spec },
+          result(
+            [
+              ["plan", "string"],
+              ["customers", "number"],
+            ],
+            values.map((v, i) => [`p${i}`, v])
+          ),
+          theme
+        )
+      );
+    const titleOf = (...args: Parameters<typeof pieOf>) => pieOf(...args).title;
+
+    it("gives a donut's hole a disc with the whole label and exact total, for its tooltip", () => {
+      const donut = pieOf([12_345, 5], {
+        showTotal: true,
+        donut: true,
+        totalLabel: "Registered conference participants",
+      });
+
+      expect(donut.series[1]).toMatchObject({
+        radius: [0, "38%"],
+        tooltip: { confine: true },
+        data: [{ name: "Registered conference participants", value: 12_350 }],
+      });
+    });
+
+    it("lists only the slices in the legend", () => {
+      const donut = pieOf([1, 2], { showTotal: true, donut: true });
+
+      expect(donut.legend.data).toEqual(["p0", "p1"]);
+    });
+
+    it.each([
+      ["without a total", { donut: true }],
+      ["with the total at the top", { showTotal: true, totalPosition: "top" }],
+      ["on a full pie", { showTotal: true }],
+    ] as const)("adds no disc %s", (_, spec) => {
+      expect(pieOf([1, 2], spec).series).toHaveLength(1);
+    });
+
+    it.each([
+      ["a top total", { totalPosition: "top" }, { top: 24 }],
+      ["a bottom total and the legend", {}, { bottom: 48 }],
+      ["a bottom total alone", { legend: false }, { bottom: 24 }],
+    ] as const)("keeps the slices' labels clear of %s", (_, spec, inset) => {
+      expect(
+        pieOf([1, 2], { showTotal: true, ...spec }).series[0]
+      ).toMatchObject({ ...inset, center: ["50%", "50%"] });
+    });
+
+    it.each([
+      ["without a total", { totalPosition: "top" }],
+      ["with the total in the hole", { showTotal: true, donut: true }],
+    ] as const)("leaves the pie where it is %s", (_, spec) => {
+      const pie = pieOf([1, 2], spec).series[0];
+
+      expect([pie.center, pie.top, pie.bottom]).toEqual([
+        ["50%", "45%"],
+        undefined,
+        undefined,
+      ]);
+    });
+
+    it.each([
+      [9_999.99, 4, fixed(9_999.99, 2)],
+      [9_999.999, undefined, compact(10_000)],
+      [9_999.6, 0, compact(10_000)],
+      [-12_000, undefined, compact(-12_000)],
+    ])(
+      "shows %d with decimals %s as %s in a donut's hole",
+      (value, decimals, text) => {
+        expect(
+          titleOf([value], { showTotal: true, donut: true, decimals })?.text
+        ).toBe(text);
+      }
+    );
+
+    it.each([
+      ["full below 10,000", [9_000, 999], fixed(9_999, 0)],
+      ["compact from 10,000", [9_000, 1_000], compact(10_000)],
+    ])("sits in a donut's hole, %s", (_, values, text) => {
+      expect(titleOf(values, { showTotal: true, donut: true })).toMatchObject({
+        text,
+        subtext: "Total",
+      });
+    });
+
+    it.each([
+      ["in full", [9_000, 1_000], undefined, fixed(10_000, 0)],
+      ["with decimals places", [1, 2], 1, fixed(3, 1)],
+      ["counting an empty value as 0", [5, null], undefined, "5"],
+      [
+        "counting slices folded into Other",
+        Array.from({ length: 10 }, (_, i) => i + 1),
+        undefined,
+        "55",
+      ],
+    ])("sits by a pie, %s", (_, values, decimals, total) => {
+      expect(titleOf(values, { showTotal: true, decimals })?.text).toBe(
+        `Total: ${total}`
+      );
+    });
+
+    it.each([
+      ["a donut", true, undefined, { top: "45%", text: "3" }],
+      ["a donut", true, "center", { top: "45%", text: "3" }],
+      ["a donut", true, "top", { top: 0, text: "Total: 3" }],
+      ["a donut", true, "bottom", { bottom: 24, text: "Total: 3" }],
+      ["a pie", false, undefined, { bottom: 24, text: "Total: 3" }],
+      ["a pie", false, "center", { bottom: 24, text: "Total: 3" }],
+      ["a pie", false, "top", { top: 0, text: "Total: 3" }],
+      ["a pie", false, "bottom", { bottom: 24, text: "Total: 3" }],
+    ] as const)(
+      "is placed on %s (donut %s) with totalPosition %s",
+      (_, donut, totalPosition, placed) => {
+        expect(
+          titleOf([1, 2], { showTotal: true, donut, totalPosition })
+        ).toMatchObject(placed);
+      }
+    );
+
+    it.each([
+      ["top", "Users", { text: "Users: 3" }],
+      ["bottom", "Users", { text: "Users: 3" }],
+      ["bottom", "", { text: "3" }],
+      ["center", "Users", { text: "3", subtext: "Users" }],
+      ["center", "", { text: "3", subtext: "" }],
+    ] as const)(
+      "at the %s takes the word %j in place of Total",
+      (totalPosition, totalLabel, shown) => {
+        expect(
+          titleOf([1, 2], {
+            showTotal: true,
+            donut: true,
+            totalPosition,
+            totalLabel,
+          })
+        ).toMatchObject(shown);
+      }
+    );
+
+    it("sits at the very bottom without a legend", () => {
+      expect(titleOf([1, 2], { showTotal: true, legend: false })?.bottom).toBe(
+        0
+      );
+    });
+
+    it.each([undefined, false])("is absent with showTotal %s", (showTotal) => {
+      expect(titleOf([1, 2], { showTotal, donut: true })).toBeUndefined();
+    });
   });
 
   describe("colours", () => {

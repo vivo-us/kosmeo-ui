@@ -5,6 +5,7 @@ import {
   DatasetComponent,
   GridComponent,
   LegendComponent,
+  TitleComponent,
   TooltipComponent,
 } from "echarts/components";
 
@@ -18,6 +19,7 @@ use([
   PieChart,
   GaugeChart,
   GridComponent,
+  TitleComponent,
   TooltipComponent,
   LegendComponent,
   DatasetComponent,

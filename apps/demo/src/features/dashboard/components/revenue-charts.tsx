@@ -103,7 +103,14 @@ export const RevenueCharts = () => {
           />
         </ChartPanel>
         <ChartPanel title="Customers by plan">
-          <PieChart data={byPlan} label="plan" value="customers" donut />
+          <PieChart
+            data={byPlan}
+            label="plan"
+            value="customers"
+            donut
+            showValues
+            showTotal
+          />
         </ChartPanel>
         <ChartPanel title="Seats by plan" footer="Paid seats at month end.">
           <BarChart data={revenue} x="month" y={["seats"]} series="plan" />

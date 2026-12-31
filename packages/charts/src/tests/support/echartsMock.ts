@@ -21,6 +21,7 @@ export const charts = {
 };
 export const components = {
   GridComponent: {},
+  TitleComponent: {},
   TooltipComponent: {},
   LegendComponent: {},
   DatasetComponent: {},

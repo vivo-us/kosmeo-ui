@@ -10,6 +10,27 @@ describe("chart props", () => {
     >();
   });
 
+  it("takes showValues and showTotal, optional, on a pie", () => {
+    expectTypeOf<PieChartProps["showValues"]>().toEqualTypeOf<
+      boolean | "percent" | undefined
+    >();
+    expectTypeOf<PieChartProps["showTotal"]>().toEqualTypeOf<
+      boolean | undefined
+    >();
+  });
+
+  it("places a pie's total at the center, top or bottom", () => {
+    expectTypeOf<PieChartProps["totalPosition"]>().toEqualTypeOf<
+      "center" | "top" | "bottom" | undefined
+    >();
+  });
+
+  it("takes a word for a pie's total, optional", () => {
+    expectTypeOf<PieChartProps["totalLabel"]>().toEqualTypeOf<
+      string | undefined
+    >();
+  });
+
   it("takes no type on a chart kind's props", () => {
     expectTypeOf<BarChartProps>().not.toHaveProperty("type");
   });
