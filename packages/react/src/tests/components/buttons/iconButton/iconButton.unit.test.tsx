@@ -29,3 +29,20 @@ it("names the button from children next to the icon", () => {
 
   expect(screen.getByRole("button", { name: "Delete" })).toBeVisible();
 });
+
+it("says what it opens, and whether it is open", () => {
+  render(
+    <IconButton
+      icon={faTrash}
+      aria-label="Actions"
+      aria-expanded
+      aria-haspopup="menu"
+      aria-controls="actions"
+    />
+  );
+
+  const button = screen.getByRole("button", { name: "Actions" });
+  expect(button).toHaveAttribute("aria-expanded", "true");
+  expect(button).toHaveAttribute("aria-haspopup", "menu");
+  expect(button).toHaveAttribute("aria-controls", "actions");
+});

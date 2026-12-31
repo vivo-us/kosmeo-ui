@@ -100,6 +100,8 @@ describe("Button", () => {
         aria-label="Submit form"
         aria-pressed
         aria-expanded={false}
+        aria-haspopup="menu"
+        aria-controls="actions"
         title="tip"
       >
         Go
@@ -111,6 +113,8 @@ describe("Button", () => {
     expect(button).toHaveAttribute("form", "f");
     expect(button).toHaveAttribute("aria-pressed", "true");
     expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(button).toHaveAttribute("aria-haspopup", "menu");
+    expect(button).toHaveAttribute("aria-controls", "actions");
     expect(button).toHaveAttribute("title", "tip");
   });
 
