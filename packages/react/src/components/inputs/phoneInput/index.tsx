@@ -77,6 +77,7 @@ const PhoneInput = (props: PhoneInputProps) => {
   const [search, setSearch] = useState("");
 
   const pickerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const lastEmittedRef = useRef<string>("");
 
@@ -147,6 +148,14 @@ const PhoneInput = (props: PhoneInputProps) => {
     }
   };
 
+  const handlePickerKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== "Escape" || !pickerOpen) return;
+    // Keeps the press from also closing a Modal around the field.
+    e.stopPropagation();
+    triggerRef.current?.focus();
+    setPickerOpen(false);
+  };
+
   const orderedCountries = useMemo<CountryCode[]>(() => {
     const all = getCountries();
     const favSet = new Set(FAVORITES);
@@ -171,8 +180,13 @@ const PhoneInput = (props: PhoneInputProps) => {
   }, [orderedCountries, search]);
 
   const prefix = (
-    <div ref={pickerRef} className="k-phone-input-picker">
+    <div
+      ref={pickerRef}
+      className="k-phone-input-picker"
+      onKeyDown={handlePickerKeyDown}
+    >
       <button
+        ref={triggerRef}
         type="button"
         className="k-phone-input-picker-trigger"
         onClick={() => !disabled && setPickerOpen((o) => !o)}

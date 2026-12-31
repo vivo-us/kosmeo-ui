@@ -67,6 +67,12 @@ const Select = <T extends string = string>(props: SelectProps<T>) => {
     }
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLSelectElement>) => {
+    // Focus is on an option only while a customizable picker is open. The
+    // browser closes it; this keeps the press from also closing a Modal.
+    if (e.key === "Escape" && e.target !== e.currentTarget) e.stopPropagation();
+  };
+
   return (
     <FieldShell
       label={props.label}
@@ -82,6 +88,7 @@ const Select = <T extends string = string>(props: SelectProps<T>) => {
           required={required}
           disabled={disabled}
           onChange={handleChange}
+          onKeyDown={handleKeyDown}
           onFocus={props.onFocus}
           onBlur={props.onBlur}
           className={selectClasses}
