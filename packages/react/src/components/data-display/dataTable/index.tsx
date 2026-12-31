@@ -4,6 +4,7 @@ import type { TableColumn, TableLeadingColumn, TableRow } from "./types.js";
 import { useCallback, useMemo, useRef, type RefObject } from "react";
 import parseDataKey, { cellText } from "./utils/parseDataKey.js";
 import useVirtualizerStart from "./utils/useVirtualizerStart.js";
+import TableScrollArea from "../tableScrollArea/index.js";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import handleRowClick from "./utils/rowClick.js";
 import "../table/styles.css";
@@ -213,7 +214,7 @@ const DataTableContent = <TData extends object>(
     .filter(Boolean)
     .join(" ");
 
-  return (
+  const table = (
     <table className={tableClasses}>
       <thead>
         <tr>{tableColumns}</tr>
@@ -229,6 +230,9 @@ const DataTableContent = <TData extends object>(
       </tbody>
     </table>
   );
+
+  // A scroll parent scrolls both ways itself, with its scrollbar in view.
+  return scrollParentRef ? table : <TableScrollArea>{table}</TableScrollArea>;
 };
 
 const DataTable = <TData extends object>(props: DataTableProps<TData>) =>

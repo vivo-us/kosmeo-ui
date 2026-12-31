@@ -8,6 +8,7 @@
 
 .k-list-card-header h3 {
   margin: 0;
+  min-width: 0;
 }
 
 .k-list-card-header-actions {
@@ -40,6 +41,8 @@
 
 .k-list-card dd {
   margin: 0;
+  /* Unlike break-word, also stops a long value widening the card itself. */
+  overflow-wrap: anywhere;
 }
 
 .k-list-card-actions {

@@ -20,7 +20,7 @@ export const LoadingStates = () => {
 
   return (
     <>
-      <Row align="center" size="lg">
+      <Row align="center" size="lg" wrap>
         <Spinner size="sm" />
         <Spinner size="md" />
         <Spinner size="lg" />

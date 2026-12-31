@@ -6,6 +6,12 @@
   text-align: center;
   white-space: nowrap;
   vertical-align: baseline;
+  max-width: 100%;
+}
+
+.k-badge-content {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 button.k-badge {
@@ -23,6 +29,7 @@ button.k-badge {
 
 .k-badge-action {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
   gap: inherit;
   padding: 0;

@@ -1,3 +1,4 @@
+import { Spinner, StatCard, SummaryRow, Tooltip } from "@kosmeo-ui/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useStats } from "../api/get-stats";
 import { useNavigate } from "react-router";
@@ -9,13 +10,6 @@ import {
   faHourglassHalf,
   faUserMinus,
 } from "@fortawesome/free-solid-svg-icons";
-import {
-  Badge,
-  Spinner,
-  StatCard,
-  SummaryRow,
-  Tooltip,
-} from "@kosmeo-ui/react";
 
 export const StatsOverview = () => {
   const navigate = useNavigate();
@@ -31,11 +25,7 @@ export const StatsOverview = () => {
           value={currency(stats.mrr)}
           icon={<FontAwesomeIcon icon={faDollarSign} />}
           iconVariant="primary"
-          trailing={
-            <Badge size="sm" variant="success">
-              +4.2%
-            </Badge>
-          }
+          change={{ value: 4.2 }}
         />
         <StatCard
           label="Active customers"

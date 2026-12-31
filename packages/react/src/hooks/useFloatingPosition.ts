@@ -17,8 +17,12 @@ interface UseFloatingPositionOptions {
   side?: FloatingSide;
   /** Ref to the floating element — required for `top`/`bottom`/`left`/`right`. */
   floatingRef?: RefObject<HTMLElement | null>;
-  /** Distance in px between anchor and floating element (ignored for `below`). */
+  /** Distance in px between anchor and floating element. */
   offset?: number;
+  /** For `below`, which edge of the anchor to line up with. `right` needs `floatingRef`. Defaults to `left`. */
+  align?: "left" | "right";
+  /** For `below`, sit above the anchor when there isn't room below and there is more above. Needs `floatingRef`. */
+  flip?: boolean;
   /** Clamp position inside the viewport. */
   clampViewport?: boolean;
   /** Padding from viewport edges when clamping. */
@@ -35,6 +39,8 @@ const useFloatingPosition = ({
   side = "below",
   floatingRef,
   offset = 0,
+  align = "left",
+  flip = false,
   clampViewport = false,
   padding = 8,
 }: UseFloatingPositionOptions) => {
@@ -51,8 +57,15 @@ const useFloatingPosition = ({
     let left = 0;
 
     if (side === "below") {
-      top = a.bottom;
-      left = a.left;
+      top = a.bottom + offset;
+      left = align === "right" && f ? a.right - f.width : a.left;
+      if (flip && f) {
+        const roomBelow = window.innerHeight - padding - top;
+        const roomAbove = a.top - offset - padding;
+        if (f.height > roomBelow && roomAbove > roomBelow) {
+          top = a.top - offset - f.height;
+        }
+      }
     } else {
       if (!f) return;
       const centerX = a.left + (a.width - f.width) / 2;
@@ -89,7 +102,7 @@ const useFloatingPosition = ({
     }
 
     setPosition({ top, left, width: a.width });
-  }, [side, offset, clampViewport, padding, floatingRef]);
+  }, [side, offset, align, flip, clampViewport, padding, floatingRef]);
 
   useEffect(() => {
     if (!isOpen) {
