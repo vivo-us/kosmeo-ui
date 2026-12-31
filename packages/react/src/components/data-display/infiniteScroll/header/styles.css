@@ -31,37 +31,14 @@
   gap: 1rem;
 }
 
-.k-infinite-scroll-header-sort-container {
+.k-infinite-scroll-header-field {
   display: flex;
-  flex-direction: row;
   align-items: center;
   gap: 0.5rem;
+  white-space: nowrap;
 }
 
-.k-infinite-scroll-header-sort-container {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.k-infinite-scroll-header-sort-title {
-  font-size: 1rem;
-  margin: 0;
-}
-
-.k-infinite-scroll-dropdown-menu {
-  display: flex;
-  flex-direction: column;
-}
-
-.k-limit-container {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.k-limit-container p {
-  margin: 0;
-  font-size: 1rem;
+/* As wide as its value, not the full width a Select takes in a form. */
+.k-infinite-scroll-header-field .k-select-container {
+  width: auto;
 }

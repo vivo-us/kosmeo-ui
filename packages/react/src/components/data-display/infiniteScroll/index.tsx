@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LoadingOverlay from "../../feedback/loadingOverlay/index.js";
 import * as pendingChangesUtil from "./utils/hasPendingChanges.js";
+import type { DropdownItem } from "../../inputs/dropdown/index.js";
 import generateQueryString from "./utils/generateQueryString.js";
 import Button from "../../buttons/button/index.js";
 import Col from "../../layout/col/index.js";
@@ -83,12 +84,8 @@ interface InfiniteScrollProps<TData> {
    * All the rows that are selected will be passed to this function.
    */
   onDelete?: (data: TableRow<TData>[]) => void;
-  /**
-   * An optional element to render in the options menu.
-   *
-   * This can be used to add custom actions or buttons to the menu.
-   */
-  optionsDropdown?: ReactNode;
+  /** Actions for the header's "More options" menu, which shows if there are any. */
+  optionsDropdown?: DropdownItem[];
   /** Callback for a download/export button in the header */
   onDownload?: () => void;
   loadingDataMessage?: string;

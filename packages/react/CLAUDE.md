@@ -86,7 +86,7 @@ import "@kosmeo-ui/react/styles.css";
 
 **Navigation**: `Tabs`, `TabButton`, `Breadcrumbs`, `Stepper`, `Pagination`, `Sidebar` (with `SidebarNavGroup`, `SidebarNavLink`)
 
-> Consolidation history: `PageContainer`/`DetailPage` → `Page` (`fillHeight`/`padded`/`gap`/`maxWidth`/`loading`). `FullScreenModal` → `Modal size="full"`. `DetailGrid` → `FormGrid`. `DetailHeader` → `SectionHeader as="h1"` (with `preface`/`badges`). `WorkflowCard` → `Card` + `footer`/`progress` props. `SymbolInput` → `Input prefix`/`suffix`. `Error` → `Alert variant="danger"` (with optional `heading`). `ImageUpload` → `FileUpload` + `ImagePreview` composition via `renderFiles`. `SectionContainer`/`ContentContainer` deleted (unused). Shared internals: `FieldShell` (Input/TextArea/Select/MultiSelect/DateInput shell), `OptionsGroup` (CheckboxGroup/RadioGroup shell), `Portal` (Modal/Tooltip/Typeahead/SearchList).
+> Consolidation history: `PageContainer`/`DetailPage` → `Page` (`fillHeight`/`padded`/`gap`/`maxWidth`/`loading`). `FullScreenModal` → `Modal size="full"`. `DetailGrid` → `FormGrid`. `DetailHeader` → `SectionHeader as="h1"` (with `preface`/`badges`). `WorkflowCard` → `Card` + `footer`/`progress` props. `SymbolInput` → `Input prefix`/`suffix`. `Error` → `Alert variant="danger"` (with optional `heading`). `ImageUpload` → `FileUpload` + `ImagePreview` composition via `renderFiles`. `SectionContainer`/`ContentContainer` deleted (unused). Shared internals: `DropdownPanel` (Dropdown/filter menus), `FieldShell` (Input/TextArea/Select/MultiSelect/DateInput shell), `OptionsGroup` (CheckboxGroup/RadioGroup shell), `Portal` (Modal/Tooltip/Typeahead/SearchList).
 
 ## Shared Types
 

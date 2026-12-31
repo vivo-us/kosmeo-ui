@@ -5,6 +5,8 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 
+const items = [{ label: "Edit", onClick: () => {} }];
+
 const trigger = (name = "Actions") => screen.getByRole("button", { name });
 const item = () => screen.getByRole("button", { name: "Edit" });
 /**
@@ -13,7 +15,7 @@ const item = () => screen.getByRole("button", { name: "Edit" });
  */
 const menu = () => item().parentElement;
 
-/** A parent that owns the open state, as the InfiniteScroll filters do. */
+/** A parent that owns the open state. */
 const Harness = ({ onOpenChange }: { onOpenChange?: (o: boolean) => void }) => {
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -24,18 +26,15 @@ const Harness = ({ onOpenChange }: { onOpenChange?: (o: boolean) => void }) => {
         setIsOpen(open);
         onOpenChange?.(open);
       }}
-    >
-      <button type="button">Edit</button>
-    </Dropdown>
+      items={items}
+    />
   );
 };
 
 const renderUncontrolled = (align?: "left" | "right") =>
   render(
     <>
-      <Dropdown label="Actions" align={align}>
-        <button type="button">Edit</button>
-      </Dropdown>
+      <Dropdown label="Actions" align={align} items={items} />
       <p>Elsewhere</p>
     </>
   );
@@ -49,9 +48,11 @@ describe("Dropdown", () => {
 
   it("names an icon trigger by its aria-label", () => {
     render(
-      <Dropdown icon={faEllipsisVertical} aria-label="More options">
-        <button type="button">Edit</button>
-      </Dropdown>
+      <Dropdown
+        icon={faEllipsisVertical}
+        aria-label="More options"
+        items={items}
+      />
     );
 
     expect(trigger("More options")).toBeVisible();
@@ -59,9 +60,7 @@ describe("Dropdown", () => {
 
   it("styles the trigger with its variant and size", () => {
     render(
-      <Dropdown label="Actions" variant="secondary" size="sm">
-        <button type="button">Edit</button>
-      </Dropdown>
+      <Dropdown label="Actions" variant="secondary" size="sm" items={items} />
     );
 
     expect(trigger()).toHaveClass(
@@ -88,9 +87,11 @@ describe("Dropdown", () => {
       "icon",
       () =>
         render(
-          <Dropdown icon={faEllipsisVertical} aria-label="More options">
-            <button type="button">Edit</button>
-          </Dropdown>
+          <Dropdown
+            icon={faEllipsisVertical}
+            aria-label="More options"
+            items={items}
+          />
         ),
       "More options",
     ],
@@ -120,9 +121,11 @@ describe("Dropdown", () => {
   it("opens from an icon trigger", async () => {
     const user = userEvent.setup();
     render(
-      <Dropdown icon={faEllipsisVertical} aria-label="More options">
-        <button type="button">Edit</button>
-      </Dropdown>
+      <Dropdown
+        icon={faEllipsisVertical}
+        aria-label="More options"
+        items={items}
+      />
     );
 
     await user.click(trigger("More options"));
@@ -150,14 +153,68 @@ describe("Dropdown", () => {
     expect(menu()).toHaveClass("k-dropdown-menu left", { exact: true });
   });
 
-  it("stays open on a click inside the menu", async () => {
-    const user = userEvent.setup();
-    renderUncontrolled();
-    await user.click(trigger());
+  describe("choosing an item", () => {
+    it("calls its onClick", async () => {
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      render(<Dropdown label="Actions" items={[{ label: "Edit", onClick }]} />);
+      await user.click(trigger());
 
-    await user.click(item());
+      await user.click(item());
 
-    expect(menu()).toHaveClass("k-dropdown-menu left open", { exact: true });
+      expect(onClick).toHaveBeenCalledOnce();
+    });
+
+    it("closes the menu", async () => {
+      const user = userEvent.setup();
+      renderUncontrolled();
+      await user.click(trigger());
+
+      await user.click(item());
+
+      expect(menu()).toHaveClass("k-dropdown-menu left", { exact: true });
+    });
+
+    it("puts focus back on the trigger", async () => {
+      const user = userEvent.setup();
+      renderUncontrolled();
+      await user.click(trigger());
+
+      await user.click(item());
+
+      expect(trigger()).toHaveFocus();
+    });
+
+    it("does nothing when the item is disabled", async () => {
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      render(
+        <Dropdown
+          label="Actions"
+          items={[{ label: "Edit", onClick, disabled: true }]}
+        />
+      );
+      await user.click(trigger());
+
+      await user.click(item());
+
+      expect(onClick).not.toHaveBeenCalled();
+    });
+  });
+
+  it("styles an item with the trigger's size and its own variant", () => {
+    render(
+      <Dropdown
+        label="Actions"
+        size="sm"
+        items={[{ label: "Edit", variant: "danger", onClick: () => {} }]}
+      />
+    );
+
+    expect(item()).toHaveClass(
+      "k-dropdown-item k-dropdown-item-sm k-dropdown-item-danger",
+      { exact: true }
+    );
   });
 
   describe("controlled", () => {
@@ -188,9 +245,12 @@ describe("Dropdown", () => {
     it("stays as the parent says when the trigger is clicked", async () => {
       const user = userEvent.setup();
       render(
-        <Dropdown label="Actions" isOpen onOpenChange={() => {}}>
-          <button type="button">Edit</button>
-        </Dropdown>
+        <Dropdown
+          label="Actions"
+          isOpen
+          onOpenChange={() => {}}
+          items={items}
+        />
       );
 
       await user.click(trigger());
@@ -202,12 +262,32 @@ describe("Dropdown", () => {
       const user = userEvent.setup();
       const onOpenChange = vi.fn();
       render(
-        <Dropdown label="Actions" isOpen onOpenChange={onOpenChange}>
-          <button type="button">Edit</button>
-        </Dropdown>
+        <Dropdown
+          label="Actions"
+          isOpen
+          onOpenChange={onOpenChange}
+          items={items}
+        />
       );
 
       await user.click(trigger());
+
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it("asks the parent to close when an item is chosen", async () => {
+      const user = userEvent.setup();
+      const onOpenChange = vi.fn();
+      render(
+        <Dropdown
+          label="Actions"
+          isOpen
+          onOpenChange={onOpenChange}
+          items={items}
+        />
+      );
+
+      await user.click(item());
 
       expect(onOpenChange).toHaveBeenCalledWith(false);
     });

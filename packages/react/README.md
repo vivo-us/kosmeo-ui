@@ -69,6 +69,16 @@ Charts and chart panels are in [`@kosmeo-ui/charts`](../charts/README.md).
 **Navigation**: `Tabs`, `TabButton`, `Breadcrumbs`, `Stepper`, `Sidebar` (with `SidebarNavGroup`,
 `SidebarNavLink`)
 
+## Design guidelines
+
+When to use what, and why.
+
+### Dropdowns
+
+- **To pick a value, use `Select`** (`MultiSelect` for several, `SearchSelect` for a long list). **To
+  choose an action, use `Dropdown`.** It takes its actions as `items` and draws the rows itself, so
+  every menu looks the same.
+
 ## Shared Types
 
 ```typescript

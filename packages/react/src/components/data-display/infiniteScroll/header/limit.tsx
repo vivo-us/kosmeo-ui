@@ -1,11 +1,8 @@
 "use client";
 
-import { faCheckSquare } from "@fortawesome/free-solid-svg-icons";
 import type { InfiniteScrollMenuLimitOption } from "../types.js";
-import { faSquare } from "@fortawesome/free-regular-svg-icons";
-import IconButton from "../../../buttons/iconButton/index.js";
-import Dropdown from "../../../inputs/dropdown/index.js";
-import { useEffect, useState } from "react";
+import Select from "../../../inputs/select/index.js";
+import { useId } from "react";
 import "./styles.css";
 
 interface LimitProps {
@@ -13,55 +10,36 @@ interface LimitProps {
   onLimitChange: (limitOptions: InfiniteScrollMenuLimitOption[]) => void;
 }
 
-const Limit = (props: LimitProps) => {
-  const [limitOptions, setLimitOptions] = useState(props.limitOptions);
-  const [isOpen, setIsOpen] = useState(false);
+const Limit = ({ limitOptions, onLimitChange }: LimitProps) => {
+  const id = useId();
+  const selected = limitOptions.find((option) => option.selected);
 
-  useEffect(() => {
-    if (!props.limitOptions || props.limitOptions === limitOptions) return;
-    setLimitOptions(props.limitOptions);
-  }, [props.limitOptions, limitOptions]);
-
-  const handleSelect = (value: number, selected: boolean) => {
-    const newOptions = limitOptions.map((limit) => {
-      if (limit.value === value) return { ...limit, selected };
-      else return { ...limit, selected: false };
-    });
-    const oneSelected = newOptions.some((option) => option.selected);
-    if (!oneSelected) return;
-    setLimitOptions(newOptions);
-    props.onLimitChange(newOptions);
-    setIsOpen(false);
+  const handleChange = (value: string | undefined) => {
+    if (value === undefined) return;
+    onLimitChange(
+      limitOptions.map((option) => ({
+        ...option,
+        selected: String(option.value) === value,
+      }))
+    );
   };
 
   return (
-    <div className="k-limit-container">
-      <p>Results Per Page:</p>
-      <Dropdown
-        label={limitOptions.find((o) => o.selected)?.value || "None"}
-        aria-label={`Results per page: ${limitOptions.find((o) => o.selected)?.value || "None"}`}
-        align="right"
+    <div className="k-infinite-scroll-header-field">
+      <label htmlFor={id}>Results Per Page:</label>
+      {/* Select works in strings. */}
+      <Select
+        id={id}
         size="sm"
-        variant="secondary"
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-      >
-        <div className="k-infinite-scroll-dropdown-menu ">
-          {limitOptions.map((key, index: number) => (
-            <IconButton
-              variant="light"
-              size="sm"
-              align="left"
-              shadow={false}
-              key={index}
-              icon={key.selected ? faCheckSquare : faSquare}
-              onClick={() => handleSelect(key.value, !key.selected)}
-            >
-              {key.value}
-            </IconButton>
-          ))}
-        </div>
-      </Dropdown>
+        // Without one, Select would pick the first size by itself.
+        placeholder={selected ? undefined : "None"}
+        value={selected && String(selected.value)}
+        options={limitOptions.map((option) => ({
+          value: String(option.value),
+          label: String(option.value),
+        }))}
+        onChange={handleChange}
+      />
     </div>
   );
 };
