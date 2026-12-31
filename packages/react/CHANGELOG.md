@@ -1,3 +1,41 @@
+# 3.0.0 (2026-12-31)
+
+### 🚀 Features
+
+- A table with no rows is hidden, header included. `InfiniteScroll` and `Table` show only their empty message, `Table`'s centred where the table would be rather than in a cell, and `DataTable` shows nothing unless its new `isLoading` is set. ([#64](https://github.com/vivo-us/kosmeo-ui/pull/64))
+- `InfiniteScroll` ends with the text "End of results" once every page is loaded, instead of a disabled "No More Pages" button. ([#63](https://github.com/vivo-us/kosmeo-ui/pull/63))
+
+  It takes `error` (from `useInfiniteCursor`): after a failed load the list says so and offers "Try again", rather than reading as ended or empty. `useInfiniteCursor`'s `loadMore` retries a failed load.
+
+- `InfiniteScroll`'s Refresh icon turns for a second after a click, and for as long as `isReloading` (from `useInfiniteCursor`) is true, so a reload that brings back the same rows still shows that it ran. `IconButton` takes `spin`. ([#66](https://github.com/vivo-us/kosmeo-ui/pull/66))
+- `SettingsGroup` lays out one group of fields on a settings page: its title and description beside the fields, stacked when there isn't room for both. `ConfirmationModal` takes an `error`, shown at the top of the modal, so a failed action can say why without a toast. ([#69](https://github.com/vivo-us/kosmeo-ui/pull/69))
+- `TableCellLink` and `TableCellButton` look like links: the theme's link colour and an underline, thicker on hover. Before, they looked like plain text until hovered. ([#65](https://github.com/vivo-us/kosmeo-ui/pull/65))
+- A `Table` or `DataTable` wider than its container scrolls sideways inside it, by touch, wheel or keyboard, rather than spill out. The table now sits in a `div`, so a selector such as `.my-card > .k-table` needs updating. A `Dropdown` or filter menu opens over everything, so a table or `Modal` that scrolls no longer cuts it off; it opens upward when there is no room below, and closes when its button scrolls out of view. `useFloatingPosition` takes `align` and `flip` for `below`, and applies `offset` there too. ([#70](https://github.com/vivo-us/kosmeo-ui/pull/70))
+- `DataTable` and `InfiniteScroll` take a `rowKey`, as `Table` does, so a row's state (an open dialog, a typed value) stays with its record when the list reloads with rows inserted, removed or reordered. Without it rows are still keyed by index. ([#58](https://github.com/vivo-us/kosmeo-ui/pull/58))
+- `Skeleton`, a placeholder shaped like the content that is loading: lines of text that take the font size and line height around them, a circle or a block. The README has design guidelines, on when to use what and why: page layout, buttons, forms, modals, confirmations, messages, loading, empty states and tabs. ([#69](https://github.com/vivo-us/kosmeo-ui/pull/69))
+- `Toaster` shows an app's `react-toastify` toasts: bottom-right, in the theme's colours, light and dark, and above any open modal. Errors stay until closed; the rest close after 5 seconds. Render one at the app's root in place of `ToastContainer`; `toast.success(…)` calls stay as they are. A `ToastContainer` inside `#root` sits dimmed behind a modal whatever its `--toastify-z-index`, so remove that override too. `react-toastify` 11 is now a peer dependency. ([#69](https://github.com/vivo-us/kosmeo-ui/pull/69))
+
+### 🩹 Fixes
+
+- The line between `InfiniteScroll`'s filters and its table spans the full width, in line with both. ([#61](https://github.com/vivo-us/kosmeo-ui/pull/61))
+- `Sidebar`'s first link sits directly under the section title's border, so its highlight no longer leaves a thin strip above it. ([#60](https://github.com/vivo-us/kosmeo-ui/pull/60))
+- Long values stay inside their container. Text too long for its box breaks onto another line, everywhere rather than only in headings and paragraphs. A `StatCard` whose number doesn't fit beside its icon puts it on a line of its own, and cards in one grid row match heights. `Alert`, `ListCard`, `SummaryRow`, `EmptyState` and `FileUpload` no longer spill in narrow spaces, `Pagination` and the `RichTextEditor` toolbar wrap, and a `Badge` wider than its container ends in "…". ([#70](https://github.com/vivo-us/kosmeo-ui/pull/70))
+- `DataTable` with a `scrollParentRef`, and so `InfiniteScroll`, keeps the state of the rows in view (an open dialog, a typed value) and its scroll position when the list grows past 100 rows and starts rendering only the visible ones. A row's state is also kept when the list shrinks back to 100. Rows far outside the visible area still unmount. ([#58](https://github.com/vivo-us/kosmeo-ui/pull/58))
+- `Button` and `IconButton` show their focus ring only for keyboard focus, with a gap between the button and the ring. Before, every click, and closing a dialog, drew a ring in the button's own colour, so the button looked like it had grown. ([#59](https://github.com/vivo-us/kosmeo-ui/pull/59))
+- The filter bar's Reset button, in `InfiniteScroll` and `TableFilters`, is `secondary` rather than `danger`: clearing filters destroys nothing. ([#62](https://github.com/vivo-us/kosmeo-ui/pull/62))
+
+### ⚠️  Breaking Changes
+
+- Breaking: `Dropdown` takes its actions as `items` (`{ label, onClick, icon?, variant?: "danger", disabled? }`) instead of `children`, and `InfiniteScroll`'s `optionsDropdown` takes the same list instead of an element. Replace the buttons you rendered inside them with one item each; to pick a value, use `Select`. Choosing an item now closes the menu and puts focus back on its trigger. ([#68](https://github.com/vivo-us/kosmeo-ui/pull/68))
+
+  `Dropdown` and the filter menus look like `Select`'s list, and `InfiniteScroll`'s page size, sort and sort direction are `Select`s: pick "None" to clear the sort. `Select` takes an `aria-label`.
+
+  `Dropdown` and the filter menus close on Escape, with focus back on the trigger, and when Tab leaves them. `InfiniteScroll`'s loading overlay no longer covers an open filter menu.
+
+### ❤️ Thank You
+
+- Cameron Perera @cameronperera-vivo
+
 ## 2.1.0 (2026-12-10)
 
 ### 🚀 Features
