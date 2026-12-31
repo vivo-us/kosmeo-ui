@@ -13,6 +13,8 @@
   overflow-y: auto;
   min-height: 0;
   position: relative;
+  /* Keeps the loading overlay under the filter menus that open over it. */
+  isolation: isolate;
 }
 
 .k-infinite-scroll-menu-table-divider {

@@ -1,13 +1,13 @@
 "use client";
 
 import { faChevronDown, faChevronUp } from "@fortawesome/free-solid-svg-icons";
+import type { FocusEvent, KeyboardEvent, ReactNode, RefObject } from "react";
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import type { PropsWithSize, PropsWithVariant } from "../../types.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import useOutsideClick from "../../../hooks/useOutsideClick.js";
 import IconButton from "../../buttons/iconButton/index.js";
 import Button from "../../buttons/button/index.js";
-import type { ReactNode, RefObject } from "react";
 import { useRef } from "react";
 import "./styles.css";
 
@@ -36,14 +36,41 @@ interface DropdownPanelProps extends DropdownTriggerProps {
 const DropdownPanel = (props: DropdownPanelProps) => {
   const { align = "left", renderCaret = true, isOpen, onOpenChange } = props;
   const containerRef = useRef<HTMLDivElement>(null);
+  const ownTriggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = props.triggerRef ?? ownTriggerRef;
+  const leavingByTab = useRef(false);
 
   useOutsideClick([containerRef], () => onOpenChange(false), isOpen);
 
+  const handleKeyDown = (e: KeyboardEvent) => {
+    leavingByTab.current = e.key === "Tab";
+    if (e.key !== "Escape" || !isOpen) return;
+    // Keeps the press from also closing a Modal around the menu.
+    e.stopPropagation();
+    triggerRef.current?.focus();
+    onOpenChange(false);
+  };
+
+  const handleBlur = (e: FocusEvent) => {
+    // Only Tab: a click on the panel's own text can also move focus out, to a
+    // focusable ancestor such as a Modal.
+    const byTab = leavingByTab.current;
+    leavingByTab.current = false;
+    if (!isOpen || !byTab || !e.relatedTarget) return;
+    if (!e.currentTarget.contains(e.relatedTarget)) onOpenChange(false);
+  };
+
+  const handleTriggerClick = () => {
+    // Safari doesn't focus a clicked button, and Escape is only heard inside.
+    triggerRef.current?.focus();
+    onOpenChange(!isOpen);
+  };
+
   const trigger = {
-    ref: props.triggerRef,
+    ref: triggerRef,
     size: props.size,
     variant: props.variant,
-    onClick: () => onOpenChange(!isOpen),
+    onClick: handleTriggerClick,
     "aria-label": props["aria-label"],
     "aria-expanded": isOpen,
   };
@@ -60,7 +87,12 @@ const DropdownPanel = (props: DropdownPanelProps) => {
   );
 
   return (
-    <div ref={containerRef} className="k-dropdown-container">
+    <div
+      ref={containerRef}
+      className="k-dropdown-container"
+      onKeyDown={handleKeyDown}
+      onBlur={handleBlur}
+    >
       {props.icon ? (
         <IconButton {...trigger} icon={props.icon}>
           {label}

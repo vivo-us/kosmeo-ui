@@ -1,5 +1,6 @@
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
 import Dropdown from "../../../../components/inputs/dropdown/index.js";
+import Modal from "../../../../components/overlays/modal/index.js";
 import { userEvent } from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -151,6 +152,80 @@ describe("Dropdown", () => {
     await user.click(screen.getByText("Elsewhere"));
 
     expect(menu()).toHaveClass("k-dropdown-menu left", { exact: true });
+  });
+
+  describe("from the keyboard", () => {
+    const renderBetween = () =>
+      render(
+        <>
+          <button>Before</button>
+          <Dropdown label="Actions" items={items} />
+          <button>After</button>
+        </>
+      );
+
+    it("closes on Escape and puts focus back on the trigger", async () => {
+      const user = userEvent.setup();
+      renderBetween();
+      await user.click(trigger());
+      await user.tab();
+      expect(item()).toHaveFocus();
+
+      await user.keyboard("{Escape}");
+
+      expect(menu()).toHaveClass("k-dropdown-menu left", { exact: true });
+      expect(trigger()).toHaveFocus();
+    });
+
+    it("stays open while Tab moves inside it", async () => {
+      const user = userEvent.setup();
+      renderBetween();
+      await user.click(trigger());
+
+      await user.tab();
+
+      expect(menu()).toHaveClass("open");
+    });
+
+    it("closes when Tab leaves it", async () => {
+      const user = userEvent.setup();
+      renderBetween();
+      await user.click(trigger());
+
+      await user.tab();
+      await user.tab();
+
+      expect(trigger("After")).toHaveFocus();
+      expect(menu()).toHaveClass("k-dropdown-menu left", { exact: true });
+    });
+
+    it("closes when Shift+Tab leaves it", async () => {
+      const user = userEvent.setup();
+      renderBetween();
+      await user.click(trigger());
+
+      await user.tab({ shift: true });
+
+      expect(trigger("Before")).toHaveFocus();
+      expect(menu()).toHaveClass("k-dropdown-menu left", { exact: true });
+    });
+
+    it("leaves a Modal around it open on the Escape that closes it", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      render(
+        <Modal show onClose={onClose} title="Edit person">
+          <Dropdown label="Actions" items={items} />
+        </Modal>
+      );
+      await user.click(trigger());
+
+      await user.keyboard("{Escape}");
+      expect(onClose).not.toHaveBeenCalled();
+      await user.keyboard("{Escape}");
+
+      expect(onClose).toHaveBeenCalledOnce();
+    });
   });
 
   describe("choosing an item", () => {
