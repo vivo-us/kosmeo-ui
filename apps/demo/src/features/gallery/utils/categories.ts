@@ -107,6 +107,8 @@ const COMPONENT_CATEGORIES: GalleryCategory[] = [
         file: "loading-states",
         title: "Spinner, LoadingOverlay, EmptyState",
       },
+      { file: "skeletons", title: "Skeleton" },
+      { file: "toasts", title: "Toaster" },
       { file: "progress-bars", title: "ProgressBar" },
     ],
   },

@@ -65,6 +65,8 @@ Buckets: `layout/`, `forms/`, `inputs/`, `buttons/`, `overlays/`, `feedback/`,
   styles.
 - Build class lists as an array filtered with `Boolean` and joined, as `Page`
   does, or a template string for a fixed set.
+- Components never raise a toast. They report through a callback (`onError`), and
+  the app decides how to show it.
 - JSDoc each prop the name doesn't explain (`/** Fill parent height … */`).
 - Imports follow the repo order: single-line imports longest → shortest, then
   multi-line imports by the length of their last line. `npm run sort-imports`
@@ -85,8 +87,9 @@ Buckets: `layout/`, `forms/`, `inputs/`, `buttons/`, `overlays/`, `feedback/`,
   `PropsWithVariant`, `PropsWithSize`. Touch it only for new shared types.
 - Any new runtime import must be a declared dependency in `package.json`
   (`react-toastify` once resolved only through hoisting and broke the extracted
-  build). `react`/`react-dom` are peers; `axios` is a dev dependency — hooks take
-  the app's `AxiosInstance` as an argument.
+  build). `react`, `react-dom`, `@tanstack/react-query` and `react-toastify` are
+  peers; `axios` is a dev dependency — hooks take the app's `AxiosInstance` as an
+  argument.
 
 Consumers:
 
@@ -200,7 +203,8 @@ Button-only.
 ## Component catalog
 
 **Check this list before building anything.** If something close exists, extend
-it (add a prop) instead of forking.
+it (add a prop) instead of forking. When to use which, and why, is in the
+[design guidelines](../../../packages/react/README.md#design-guidelines).
 
 ### Layout — `layout/`
 
@@ -260,11 +264,11 @@ it (add a prop) instead of forking.
 
 ### Overlays — `overlays/`
 
-| Component           | Purpose                                    | Key props                                                                                                                                                                                      |
-| ------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Modal`             | Standard modal (focus trap, Escape closes) | `show`, `onClose`, `title`, `footerButtons=[…]`, `size="sm"\|"md"\|"lg"\|"full"` — its overlay is `z-index: 9999`, so an app's toasts need a higher one (react-toastify: `--toastify-z-index`) |
-| `ConfirmationModal` | Confirm/cancel dialog with a danger button | `show`, `handleHide`, `handleConfirm`, `title`, `body` (string), `confirmButtonText`, `cancelButtonText`, `isLoading`                                                                          |
-| `Portal`            | Render into `document.body`                | Building block for Modal, Tooltip, Typeahead, SearchList, SearchSelect                                                                                                                         |
+| Component           | Purpose                                    | Key props                                                                                                                                                                    |
+| ------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Modal`             | Standard modal (focus trap, Escape closes) | `show`, `onClose`, `title`, `footerButtons=[…]`, `size="sm"\|"md"\|"lg"\|"full"` — its overlay is `z-index: 9999` in `document.body`; anything inside `#root` stays below it |
+| `ConfirmationModal` | Confirm/cancel dialog with a danger button | `show`, `handleHide`, `handleConfirm`, `title`, `body` (string), `confirmButtonText`, `cancelButtonText`, `isLoading`                                                        |
+| `Portal`            | Render into `document.body`                | Building block for Modal, Tooltip, Typeahead, SearchList, SearchSelect                                                                                                       |
 
 ### Theme — `theme/`
 
@@ -274,15 +278,17 @@ it (add a prop) instead of forking.
 
 ### Feedback — `feedback/`
 
-| Component        | Purpose                                | Key props                                                                                                |
-| ---------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `Alert`          | Inline banner                          | `variant`, `heading`, `dismissible`, `onDismiss`, `size`                                                 |
-| `Badge`          | Status pill                            | `variant`, `size`, `pill` (default true), `subtle`, `color` (custom), `onRemove`, `startIcon`, `onClick` |
-| `Spinner`        | Inline spinner                         | `size`, `variant` — wrap in `<Centered>` for area loaders                                                |
-| `LoadingOverlay` | Blocking overlay                       | `show`, `message`, `fullPage`                                                                            |
-| `ProgressBar`    | Determinate progress                   | `progress` (0–100), `showPercentage`                                                                     |
-| `EmptyState`     | "No data" placeholder                  | `layout="inline"\|"block"`, `icon`, `action` (block only)                                                |
-| `Tooltip`        | Hover/focus tooltip around one element | `content`, `position`, `fullWidth`, `disabled`                                                           |
+| Component        | Purpose                                                                                  | Key props                                                                                                                                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Alert`          | Inline banner                                                                            | `variant`, `heading`, `dismissible`, `onDismiss`, `size`                                                                                                                                              |
+| `Badge`          | Status pill                                                                              | `variant`, `size`, `pill` (default true), `subtle`, `color` (custom), `onRemove`, `startIcon`, `onClick`                                                                                              |
+| `Spinner`        | Inline spinner                                                                           | `size`, `variant` — wrap in `<Centered>` for area loaders                                                                                                                                             |
+| `Skeleton`       | Placeholder shaped like the content that is loading                                      | `shape="text"\|"circle"\|"block"`, `lines`, `width="sm"\|"md"\|"lg"\|"full"`, `size` (circle diameter, block height; a block without one fills its parent), `label` (announced; one per loading area) |
+| `LoadingOverlay` | Blocking overlay                                                                         | `show`, `message`, `fullPage`                                                                                                                                                                         |
+| `ProgressBar`    | Determinate progress                                                                     | `progress` (0–100), `showPercentage`                                                                                                                                                                  |
+| `EmptyState`     | "No data" placeholder                                                                    | `layout="inline"\|"block"`, `icon`, `action` (block only)                                                                                                                                             |
+| `Toaster`        | Where react-toastify's toasts show: bottom-right, above modals; errors stay until closed | None. One per app, at its root, instead of `ToastContainer`                                                                                                                                           |
+| `Tooltip`        | Hover/focus tooltip around one element                                                   | `content`, `position`, `fullWidth`, `disabled`                                                                                                                                                        |
 
 ### Data display — `data-display/`
 

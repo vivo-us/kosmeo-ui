@@ -18,11 +18,12 @@ The component catalog with key props is in
 ## Install
 
 ```sh
-npm install @kosmeo-ui/react
+npm install @kosmeo-ui/react react-toastify
 ```
 
-Peer dependencies: `react` and `react-dom` 19, and `@tanstack/react-query` 5. The app and the
-library must share one copy of react-query; under Vite, add it to `resolve.dedupe` with React. The
+Peer dependencies: `react` and `react-dom` 19, `@tanstack/react-query` 5 and `react-toastify` 11.
+The app and the library must share one copy of react-query and of react-toastify; under Vite, add
+both to `resolve.dedupe` with React. The
 list hooks take the app's own `AxiosInstance`, so an app that uses them already has `axios`.
 
 Components import their own stylesheets, so the app's bundler must handle CSS imports from
@@ -58,7 +59,8 @@ import "@kosmeo-ui/react/styles.css";
 
 **Overlays**: `Modal`, `ConfirmationModal`, `Portal`
 
-**Feedback**: `Alert`, `Badge`, `Spinner`, `LoadingOverlay`, `ProgressBar`, `EmptyState`, `Tooltip`
+**Feedback**: `Alert`, `Badge`, `Spinner`, `Skeleton`, `LoadingOverlay`, `ProgressBar`, `EmptyState`,
+`Toaster`, `Tooltip`
 
 Charts and chart panels are in [`@kosmeo-ui/charts`](../charts/README.md).
 
@@ -68,6 +70,76 @@ Charts and chart panels are in [`@kosmeo-ui/charts`](../charts/README.md).
 
 **Navigation**: `Tabs`, `TabButton`, `Breadcrumbs`, `Stepper`, `Sidebar` (with `SidebarNavGroup`,
 `SidebarNavLink`)
+
+## Toasts
+
+Render one `Toaster` at the app's root, in place of react-toastify's `ToastContainer`, and raise
+toasts with react-toastify's own `toast`:
+
+```tsx
+import { Toaster } from "@kosmeo-ui/react";
+import { toast } from "react-toastify";
+
+<QueryClientProvider client={queryClient}>
+  <App />
+  <Toaster />
+</QueryClientProvider>;
+
+toast.success("Settings saved");
+```
+
+It takes no props, so toasts look and behave the same in every app: bottom-right, newest first and
+in the theme's colours. A click closes a toast. An error stays until then, even with an `autoClose`
+of its own; the rest close after 5 seconds, or after the `autoClose` they set.
+
+Errors that stay can pile up, so give one that can repeat, such as a failed request, a `toastId`:
+while it is open, the same id isn't shown twice.
+
+`Toaster` renders into `document.body`, above any open modal. A `ToastContainer` inside `#root`
+can't be: `styles.css` isolates `#root`, so its toasts sit dimmed behind a modal whatever their
+`--toastify-z-index`. Remove every other `ToastContainer` too. Two of them share one id, and when
+one unmounts the other stops showing toasts.
+
+## Design guidelines
+
+When to use what, and why.
+
+### Buttons
+
+- **The primary button is always rightmost**, on pages, in forms and in modals. `FormActions` and
+  `Modal`'s `footerButtons` sit on the right and keep the order you give them, so put Cancel first
+  and the primary button last. With one rule everywhere, people never have to look for the button
+  that finishes the job.
+
+### Forms
+
+- **Mark required fields, and only those.** Set `required` on the field: it adds the asterisk and
+  tells screen readers. Don't write "(optional)" in a label. Every required field is marked, so an
+  unmarked one is already known to be optional.
+
+### Modals
+
+- **A modal that holds a form takes `dismissible={false}`.** By default, Escape or a click on the
+  backdrop closes a modal, and in a form that throws away everything typed. With it off, only the
+  modal's own buttons close it, so always include a Cancel button. Leave the default on a modal that
+  only shows information, where nothing is lost.
+- **No multi-step flows in a modal.** Use a page with a `Stepper`. A modal has no address to link or
+  come back to, closing it loses every step, and it covers the page people may need to check.
+
+### Loading
+
+- **Use a `Skeleton` where you know the shape of what's coming**, such as a table, a card or a list,
+  so the page doesn't jump when it arrives. Keep the headings and labels you already have and stand
+  in only for the data. Use a `Spinner` for everything else, never both in one place.
+- **Give one `Skeleton` per loading area a `label`** ("Loading customers"). The shapes
+  themselves are silent to screen readers.
+
+### Toasts
+
+- **Toasts are always bottom-right**, so people learn one place to look. `Toaster` sets this; don't
+  pass a `position` to a toast.
+- **An error stays until someone closes it**; every other toast closes after 5 seconds. Someone who
+  looked away still finds out that something failed, and has time to read why.
 
 ## Shared Types
 

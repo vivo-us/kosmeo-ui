@@ -1,0 +1,106 @@
+@keyframes k-skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.k-skeleton {
+  /* Holds the label, which is absolutely positioned: with nothing to hold it
+     inside a scrolling area, it would stretch the whole page. */
+  position: relative;
+  display: block;
+  animation: k-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+/* Each bar and the space around it add up to one line of the surrounding text,
+   so nothing moves when the text replaces it. */
+.k-skeleton-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(1lh - 0.75em);
+  padding-block: calc((1lh - 0.75em) / 2);
+}
+
+/* A parent sized to its content (InfoRow's value) would collapse a width given
+   as a share of it to nothing. */
+.k-skeleton-text,
+.k-skeleton-block {
+  min-width: 4rem;
+}
+
+/* Mixed with transparent, not a surface token: it has to show on a page, a card
+   and a striped row alike. */
+.k-skeleton-line,
+.k-skeleton-circle,
+.k-skeleton-block {
+  background-color: color-mix(in srgb, var(--k-text-color) 14%, transparent);
+}
+
+.k-skeleton-line {
+  height: 0.75em;
+  border-radius: 0.25rem;
+}
+
+.k-skeleton-line + .k-skeleton-line:last-child {
+  width: 60%;
+}
+
+.k-skeleton-circle {
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.k-skeleton-circle-sm {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.k-skeleton-circle-md {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.k-skeleton-circle-lg {
+  width: 4rem;
+  height: 4rem;
+}
+
+.k-skeleton-block {
+  height: 100%;
+  min-height: 4rem;
+  border-radius: 0.5rem;
+}
+
+.k-skeleton-block-sm {
+  height: 4rem;
+}
+
+.k-skeleton-block-md {
+  height: 8rem;
+}
+
+.k-skeleton-block-lg {
+  height: 16rem;
+}
+
+.k-skeleton-width-sm {
+  width: 25%;
+}
+
+.k-skeleton-width-md {
+  width: 50%;
+}
+
+.k-skeleton-width-lg {
+  width: 75%;
+}
+
+.k-skeleton-width-full {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-skeleton {
+    animation: none;
+  }
+}

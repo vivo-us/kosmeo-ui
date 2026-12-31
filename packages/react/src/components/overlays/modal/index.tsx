@@ -16,7 +16,7 @@ interface ModalProps extends PropsWithChildren {
   title?: React.ReactNode;
   /** **_Optional_** flag for whether or not to show the Modal */
   show?: boolean;
-  /** Options buttons to add to the bottom of the modal */
+  /** Buttons for the bottom of the modal, left to right: the primary one goes last */
   footerButtons?: React.ReactNode[];
   /**
    * **_Optional_** size variant. `full` renders edge-to-edge at ~90% of the
@@ -24,7 +24,12 @@ interface ModalProps extends PropsWithChildren {
    * editors) that would feel cramped at `lg`.
    */
   size?: ModalSize;
-  /** **_Optional_** whether Escape and a click on the backdrop close the modal. When `false`, only the modal's own buttons can close it. Defaults to `true` */
+  /**
+   * **_Optional_** whether Escape and a click on the backdrop close the modal.
+   * Set `false` on a modal that holds a form: a stray click would throw away
+   * what was typed. Then only the modal's own buttons close it, so give it a
+   * Cancel. Defaults to `true`
+   */
   dismissible?: boolean;
 }
 

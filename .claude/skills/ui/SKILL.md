@@ -31,7 +31,7 @@ in the browser. A demo on mocked data has no Tereo sign-in, live updates, image 
 ```
 main.tsx                    # Mounts <App />; imports "@kosmeo-ui/react/styles.css" once
 app/
-  provider.tsx              # QueryClientProvider, the Tereo auth provider, ThemeProvider, ToastContainer
+  provider.tsx              # QueryClientProvider, the Tereo auth provider, ThemeProvider, Toaster
   router.tsx                # The route table; pages lazy-loaded from app/routes/
   routes/                   # One file per page or section: composes features, owns no logic
   layouts/                  # App shell: top bar, section layouts with sidebars
@@ -164,9 +164,10 @@ The demo isn't served by a service, so it has no reserved prefixes.
 
 ## Toasts and Icons
 
-- One `ToastContainer` in `app/provider.tsx`, themed to match; call `toast.success(…)` /
-  `toast.error(…)` from mutation callbacks. The library's modal overlay sits high in the stacking
-  order, so the toast container needs a higher `--toastify-z-index`.
+- One `Toaster` from `@kosmeo-ui/react` in `app/provider.tsx`, never react-toastify's
+  `ToastContainer`: inside `#root` its toasts sit dimmed behind an open modal, whatever their
+  z-index. Call react-toastify's `toast.success(…)` / `toast.error(…)` from mutation callbacks.
+  Errors stay until closed, so give one that can repeat a `toastId`.
 - Icons are Font Awesome (`@fortawesome/react-fontawesome`), imported one by one
   (`import { faTrash } from "@fortawesome/free-solid-svg-icons"`) so the bundle tree-shakes.
 

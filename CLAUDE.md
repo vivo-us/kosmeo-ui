@@ -48,10 +48,11 @@ is not.
 - **Zero app dependencies.** A package here never imports an app. App concerns — routing, auth,
   HTTP clients — come in as props (callbacks, an `AxiosInstance`, an `as` element).
 - **Peers, not dependencies**, for anything the app must share a single copy of: `react`,
-  `react-dom`, `@tanstack/react-query` (its `QueryClient` is read from context); for
-  `@kosmeo-ui/charts` also `echarts` and `@kosmeo-ui/react`. A package used
-  only for types (`axios`, `@fortawesome/fontawesome-svg-core`) is a devDependency; `pack:check`
-  fails on a declared dependency the build never imports.
+  `react-dom`, `@tanstack/react-query` (its `QueryClient` is read from context), `react-toastify`
+  (its `toast` reaches only a container from the same copy); for `@kosmeo-ui/charts` also `echarts`
+  and `@kosmeo-ui/react`. A package used only for types (`axios`,
+  `@fortawesome/fontawesome-svg-core`) is a devDependency; `pack:check` fails on a declared
+  dependency the build never imports.
 - **Published files**: `dist`, `README.md`, `CHANGELOG.md`, `LICENSE` and `NOTICE`; no `src` or
   declaration maps. `publishConfig.access` is `public` (a scoped package otherwise publishes
   private). `npm run pack:check` checks the tarball after a build.

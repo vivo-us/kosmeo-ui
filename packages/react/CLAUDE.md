@@ -4,6 +4,8 @@ React component library — production components with CSS variable theming (lig
 
 **Component catalog and patterns**: [.claude/skills/components/SKILL.md](../../.claude/skills/components/SKILL.md)
 
+**When to use what**: the _Design guidelines_ in [README.md](README.md#design-guidelines)
+
 ## Structure
 
 ```
@@ -25,8 +27,8 @@ src/
 │   │                           # RichTextEditor, FileUpload, FileDropZone
 │   ├── buttons/                # Button, IconButton, RowActions
 │   ├── overlays/               # Modal, ConfirmationModal, Portal
-│   ├── feedback/               # Alert, Spinner, LoadingOverlay, ProgressBar,
-│   │                           # EmptyState, Tooltip, Badge
+│   ├── feedback/               # Alert, Spinner, Skeleton, LoadingOverlay,
+│   │                           # ProgressBar, EmptyState, Toaster, Tooltip, Badge
 │   ├── data-display/           # Table, DataTable, InfiniteScroll, TableFilters, ListCard, ListRow,
 │   │                           # TagCard, ImagePreview, ColorSwatch, AddressBlock,
 │   │                           # RecoveryCodeGrid, SecretDisplay, StatCard, SummaryRow
@@ -80,7 +82,7 @@ import "@kosmeo-ui/react/styles.css";
 
 **Theme**: `ThemeProvider`
 
-**Feedback**: `Alert`, `Badge`, `Spinner`, `LoadingOverlay`, `ProgressBar`, `EmptyState`, `Tooltip`
+**Feedback**: `Alert`, `Badge`, `Spinner`, `Skeleton`, `LoadingOverlay`, `ProgressBar`, `EmptyState`, `Toaster`, `Tooltip`
 
 **Data display**: `Table` (with `TableCellLink`, `TableCellButton`), `DataTable`, `InfiniteScroll`, `TableFilters`, `ListCard`, `ListRow`, `TagCard`, `ImagePreview`, `ColorSwatch`, `AddressBlock`, `RecoveryCodeGrid`, `SecretDisplay`, `StatCard`, `SummaryRow`
 

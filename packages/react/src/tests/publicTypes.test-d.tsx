@@ -5,6 +5,7 @@ import type {
   Button,
   DataTable,
   InfiniteScroll,
+  Skeleton,
   useInfiniteCursor,
   usePaginated,
 } from "../index.js";
@@ -45,6 +46,15 @@ describe("shared types", () => {
       Variant | undefined
     >();
     expectTypeOf<ComponentProps<typeof Badge>>().not.toBeAny();
+  });
+
+  it("Skeleton takes the shared sizes, and a full width besides", () => {
+    type Props = ComponentProps<typeof Skeleton>;
+    expectTypeOf<Props["shape"]>().toEqualTypeOf<
+      "text" | "circle" | "block" | undefined
+    >();
+    expectTypeOf<Props["size"]>().toEqualTypeOf<Size | undefined>();
+    expectTypeOf<Props["width"]>().toEqualTypeOf<Size | "full" | undefined>();
   });
 });
 

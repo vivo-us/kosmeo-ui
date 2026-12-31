@@ -1,10 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Centered, Spinner, Toaster } from "@kosmeo-ui/react";
 import { MainErrorFallback } from "@/components/errors/main";
 import { useState, Suspense, type ReactNode } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { Centered, Spinner } from "@kosmeo-ui/react";
 import { queryConfig } from "@/lib/react-query";
-import { ToastContainer } from "react-toastify";
 import { useTheme } from "@/hooks/use-theme";
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
@@ -24,7 +23,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       <ErrorBoundary FallbackComponent={MainErrorFallback}>
         <QueryClientProvider client={queryClient}>
           {children}
-          <ToastContainer position="bottom-right" autoClose={3000} />
+          <Toaster />
         </QueryClientProvider>
       </ErrorBoundary>
     </Suspense>
