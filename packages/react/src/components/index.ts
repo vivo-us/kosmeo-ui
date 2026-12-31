@@ -117,6 +117,7 @@ export type {
   AppTopBarProps,
   AppTopBarLinkProps,
 } from "./layout/appTopBar/index.js";
+export type { DropdownItem, DropdownProps } from "./inputs/dropdown/index.js";
 export type { FormGridProps } from "./forms/formGrid/index.js";
 export type { InfoRowProps } from "./forms/infoRow/index.js";
 export type {

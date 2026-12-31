@@ -15,6 +15,8 @@ interface SelectProps<T = string> extends PropsWithSize {
   disabled?: boolean;
   /** **_Optional_** label that appears above the select */
   label?: string;
+  /** **_Optional_** accessible name, for a select with no visible label */
+  "aria-label"?: string;
   /** **_Optional_** whether the field is required (shows red asterisk and enables validation) */
   required?: boolean;
   /** **_Optional_** ID of the field. If one is not provided, it will be randomly generated */
@@ -75,6 +77,7 @@ const Select = <T extends string = string>(props: SelectProps<T>) => {
       <div className="k-select-wrapper">
         <select
           id={selectId}
+          aria-label={props["aria-label"]}
           value={props.value || ""}
           required={required}
           disabled={disabled}

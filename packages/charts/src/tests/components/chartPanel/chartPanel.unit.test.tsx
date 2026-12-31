@@ -292,9 +292,10 @@ describe("ChartPanel folding actions", () => {
       <ChartPanel
         title="Revenue"
         actions={
-          <Dropdown label="Export">
-            <button type="button">CSV</button>
-          </Dropdown>
+          <Dropdown
+            label="Export"
+            items={[{ label: "CSV", onClick: () => {} }]}
+          />
         }
       />
     );
@@ -316,9 +317,10 @@ describe("ChartPanel folding actions", () => {
       <ChartPanel
         title="Revenue"
         actions={
-          <Dropdown label="Export">
-            <button type="button">CSV</button>
-          </Dropdown>
+          <Dropdown
+            label="Export"
+            items={[{ label: "CSV", onClick: () => {} }]}
+          />
         }
       />
     );

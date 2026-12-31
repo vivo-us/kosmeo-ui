@@ -81,7 +81,7 @@ These apply whenever a test renders. A util test renders nothing and skips them.
    icon-only button needs `aria-label`, and a field named only by its `placeholder` has
    no accessible name (Testing Library does not use it) — give it `aria-label`. A
    trigger named after its current choice ("25", "Descending") collides with that
-   option; name it for what it controls ("Results per page: 25"). A mouse-only control
+   option; name it for what it controls ("Sort direction"). A mouse-only control
    hidden from assistive tech
    (`aria-hidden`, `tabIndex={-1}`, as MultiSelect's chip × buttons) still gets an
    `aria-label`, and is found with `getByLabelText("Remove Apple")`:

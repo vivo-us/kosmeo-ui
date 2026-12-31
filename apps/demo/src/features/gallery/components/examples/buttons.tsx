@@ -2,6 +2,8 @@ import { Button, Dropdown, IconButton, Row, Tooltip } from "@kosmeo-ui/react";
 import type { Size, Variant } from "@kosmeo-ui/react";
 import { toast } from "react-toastify";
 import {
+  faBoxArchive,
+  faCopy,
   faDownload,
   faPen,
   faPlus,
@@ -51,26 +53,28 @@ export const Buttons = () => (
       <Tooltip content="Delete" position="bottom">
         <IconButton icon={faTrash} variant="danger" aria-label="Delete" />
       </Tooltip>
-      <Dropdown label="Actions" variant="secondary">
-        <div className="demo-menu">
-          <Button
-            variant="light"
-            fullWidth
-            align="left"
-            onClick={() => toast("Duplicated")}
-          >
-            Duplicate
-          </Button>
-          <Button
-            variant="light"
-            fullWidth
-            align="left"
-            onClick={() => toast("Archived")}
-          >
-            Archive
-          </Button>
-        </div>
-      </Dropdown>
+      <Dropdown
+        label="Actions"
+        variant="secondary"
+        items={[
+          {
+            label: "Duplicate",
+            icon: faCopy,
+            onClick: () => toast("Duplicated"),
+          },
+          {
+            label: "Archive",
+            icon: faBoxArchive,
+            onClick: () => toast("Archived"),
+          },
+          {
+            label: "Delete",
+            icon: faTrash,
+            variant: "danger",
+            onClick: () => toast("Deleted"),
+          },
+        ]}
+      />
     </Row>
     <Button fullWidth variant="primary">
       Full-width button

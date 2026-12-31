@@ -115,14 +115,6 @@ body {
   gap: 1rem;
 }
 
-.demo-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 11rem;
-  padding: 0.25rem;
-}
-
 .demo-code {
   border: 1px solid var(--k-border-color);
   border-radius: 0.5rem;

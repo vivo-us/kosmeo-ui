@@ -1,7 +1,7 @@
 "use client";
 
+import DropdownPanel from "../../../inputs/dropdownPanel/index.js";
 import { faSquareCheck } from "@fortawesome/free-solid-svg-icons";
-import Dropdown from "../../../inputs/dropdown/index.js";
 import { useEffect, useMemo, useState } from "react";
 import Input from "../../../inputs/input/index.js";
 import "./styles.css";
@@ -72,7 +72,7 @@ const SelectFilter = (props: InfiniteScrollSelectFilterProps) => {
   }, [options, optionSearch]);
 
   return (
-    <Dropdown
+    <DropdownPanel
       size="sm"
       variant="secondary"
       icon={faSquareCheck}
@@ -91,7 +91,7 @@ const SelectFilter = (props: InfiniteScrollSelectFilterProps) => {
         />
         <div className="k-select-filter-menu-options">{optionComponents}</div>
       </div>
-    </Dropdown>
+    </DropdownPanel>
   );
 };
 
