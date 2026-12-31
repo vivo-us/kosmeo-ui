@@ -20,6 +20,7 @@ const Harness = ({
   required,
   placeholder,
   renderOption,
+  longDropDown,
 }: {
   initial?: Fruit | null;
   onSelect: (fruit: Fruit) => void;
@@ -27,6 +28,7 @@ const Harness = ({
   required?: boolean;
   placeholder?: string;
   renderOption?: (fruit: Fruit) => ReactNode;
+  longDropDown?: boolean;
 }) => {
   const [value, setValue] = useState<Fruit | null>(initial);
   return (
@@ -45,6 +47,7 @@ const Harness = ({
         required={required}
         placeholder={placeholder}
         renderOption={renderOption}
+        longDropDown={longDropDown}
       />
       <p>Elsewhere</p>
     </>
@@ -110,6 +113,21 @@ describe("SearchSelect", () => {
     await user.click(input);
 
     expect(shown()).toEqual([]);
+  });
+
+  it.each([
+    ["a short list by default", undefined, "k-search-list-dropdown-small"],
+    ["a long one with longDropDown", true, "k-search-list-dropdown-large"],
+  ])("opens %s", async (_case, longDropDown, sizeClass) => {
+    const user = newUser();
+    const { input } = setup({ longDropDown });
+
+    await user.click(input);
+
+    expect(screen.getByText("Apple").parentElement).toHaveClass(
+      `k-search-list-dropdown k-search-list-dropdown-portal ${sizeClass}`,
+      { exact: true }
+    );
   });
 
   it("starts closed", () => {
