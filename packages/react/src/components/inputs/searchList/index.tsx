@@ -75,6 +75,7 @@ const SearchList = <T,>(props: SearchListProps<T>) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const blurTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const listboxId = `${useId()}-listbox`;
   const optionId = (index: number) => `${listboxId}-option-${index}`;
   const { anchorRef: inputWrapperRef, position: dropdownPos } =
@@ -128,6 +129,8 @@ const SearchList = <T,>(props: SearchListProps<T>) => {
 
   useOutsideClick([dropdownRef, listRef], () => setIsOpen(false));
 
+  useEffect(() => () => clearTimeout(blurTimerRef.current), []);
+
   useScrollIntoView(optionRefs, highlightedIndex, isOpen);
 
   const handleOptionClick = (option: T, event?: React.MouseEvent) => {
@@ -173,7 +176,8 @@ const SearchList = <T,>(props: SearchListProps<T>) => {
   };
 
   const handleInputBlur = () => {
-    setTimeout(() => {
+    clearTimeout(blurTimerRef.current);
+    blurTimerRef.current = setTimeout(() => {
       if (isOpen) return;
       if (selected) {
         setInputValue(String(selected[props.labelKey]));

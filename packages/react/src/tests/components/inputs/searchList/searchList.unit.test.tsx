@@ -222,6 +222,45 @@ describe("SearchList", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
+  describe("after a blur with a value picked", () => {
+    const blurWithPick = async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const onSelect = vi.fn();
+      const { unmount } = render(
+        <SearchList<City>
+          label="City"
+          labelKey="name"
+          searchKey="name"
+          queryFn={searchCities()}
+          value={cities[0]}
+          onSelect={onSelect}
+        />
+      );
+      await user.click(screen.getByRole("combobox", { name: "City" }));
+      await user.keyboard("{Escape}");
+      await user.tab();
+      onSelect.mockClear();
+      return { onSelect, unmount };
+    };
+
+    it("reports the pick again", async () => {
+      const { onSelect } = await blurWithPick();
+
+      await settle();
+
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith(cities[0]);
+    });
+
+    it("reports nothing once unmounted", async () => {
+      const { onSelect, unmount } = await blurWithPick();
+
+      unmount();
+      await settle();
+
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+  });
+
   describe("uncontrolled, with no value prop", () => {
     const setupUncontrolled = () => {
       const onSelect = vi.fn();
