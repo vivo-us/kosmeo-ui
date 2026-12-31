@@ -25,6 +25,18 @@ describe("ConfirmationModal", () => {
     );
   });
 
+  it("shows why the last confirm failed", () => {
+    render(<ConfirmationModal {...props({ error: "Project not found" })} />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Project not found");
+  });
+
+  it("has no alert without an error", () => {
+    render(<ConfirmationModal {...props()} />);
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("confirms from the confirm button", async () => {
     const user = userEvent.setup();
     const p = props();

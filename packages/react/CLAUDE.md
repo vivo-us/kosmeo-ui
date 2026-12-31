@@ -4,6 +4,8 @@ React component library — production components with CSS variable theming (lig
 
 **Component catalog and patterns**: [.claude/skills/components/SKILL.md](../../.claude/skills/components/SKILL.md)
 
+**When to use what**: the _Design guidelines_ in [README.md](README.md#design-guidelines)
+
 ## Structure
 
 ```
@@ -15,7 +17,7 @@ src/
 │   ├── types.ts                # Variant, Size, FlexAlign, FlexJustify shared types
 │   ├── layout/                 # Page, AuthPage, BorderedSection, SectionHeader, Card,
 │   │                           # Centered, Row, Col, AppTopBar (+ AppTopBarLink),
-│   │                           # SectionLayout
+│   │                           # SectionLayout, SettingsGroup
 │   ├── forms/                  # Form, FormGrid, FormActions (+ FormError), DetailField,
 │   │                           # InfoRow, FieldShell, OptionsGroup, RequiredAsterisk
 │   ├── inputs/                 # Input, TextArea, Select, MultiSelect, Checkbox,
@@ -25,8 +27,8 @@ src/
 │   │                           # RichTextEditor, FileUpload, FileDropZone
 │   ├── buttons/                # Button, IconButton, RowActions
 │   ├── overlays/               # Modal, ConfirmationModal, Portal
-│   ├── feedback/               # Alert, Spinner, LoadingOverlay, ProgressBar,
-│   │                           # EmptyState, Tooltip, Badge
+│   ├── feedback/               # Alert, Spinner, Skeleton, LoadingOverlay,
+│   │                           # ProgressBar, EmptyState, Toaster, Tooltip, Badge
 │   ├── data-display/           # Table, DataTable, InfiniteScroll, TableFilters, ListCard, ListRow,
 │   │                           # TagCard, ImagePreview, ColorSwatch, AddressBlock,
 │   │                           # RecoveryCodeGrid, SecretDisplay, StatCard, SummaryRow
@@ -68,7 +70,7 @@ import "@kosmeo-ui/react/styles.css";
 
 ## Components
 
-**Layout**: `Row`, `Col`, `Card`, `Centered`, `Page`, `AuthPage`, `BorderedSection`, `SectionHeader`, `AppTopBar` (with `AppTopBarLink`), `SectionLayout`
+**Layout**: `Row`, `Col`, `Card`, `Centered`, `Page`, `AuthPage`, `BorderedSection`, `SectionHeader`, `AppTopBar` (with `AppTopBarLink`), `SectionLayout`, `SettingsGroup`
 
 **Forms**: `Form`, `FormGrid`, `FormActions`, `FormError`, `DetailField`, `InfoRow`
 
@@ -80,7 +82,7 @@ import "@kosmeo-ui/react/styles.css";
 
 **Theme**: `ThemeProvider`
 
-**Feedback**: `Alert`, `Badge`, `Spinner`, `LoadingOverlay`, `ProgressBar`, `EmptyState`, `Tooltip`
+**Feedback**: `Alert`, `Badge`, `Spinner`, `Skeleton`, `LoadingOverlay`, `ProgressBar`, `EmptyState`, `Toaster`, `Tooltip`
 
 **Data display**: `Table` (with `TableCellLink`, `TableCellButton`), `DataTable`, `InfiniteScroll`, `TableFilters`, `ListCard`, `ListRow`, `TagCard`, `ImagePreview`, `ColorSwatch`, `AddressBlock`, `RecoveryCodeGrid`, `SecretDisplay`, `StatCard`, `SummaryRow`
 

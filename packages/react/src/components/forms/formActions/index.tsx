@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import "./styles.css";
 
 export interface FormActionsProps {
+  /** The buttons, left to right: the primary one goes last. */
   children: ReactNode;
   /** Defaults to "right". "between" for split (cancel left, submit right).
    * "fill" makes the buttons split the row evenly (equal width side-by-side),

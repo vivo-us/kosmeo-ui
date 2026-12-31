@@ -1,3 +1,7 @@
 .k-confirmation-modal-check {
   margin-top: 1rem;
 }
+
+.k-confirmation-modal-error {
+  margin-bottom: 1rem;
+}

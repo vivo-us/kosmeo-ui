@@ -234,3 +234,53 @@ body {
   flex: 1;
   min-height: 0;
 }
+
+/* Do's and don'ts: side by side where both fit. */
+.demo-do-dont {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.demo-do-dont figure {
+  display: grid;
+  /* Shared rows, so the examples line up when only one caption wraps. */
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  /* A chart's canvas keeps its width, so its column couldn't shrink. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--k-border-color);
+  border-top-width: 0.25rem;
+  border-radius: 0.5rem;
+  background: var(--k-background-color);
+}
+
+.demo-do-dont figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.demo-do-dont-example {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.demo-do-dont .demo-do {
+  border-top-color: var(--k-success-color);
+}
+
+.demo-do strong {
+  color: var(--k-success-color-text);
+}
+
+.demo-do-dont .demo-dont {
+  border-top-color: var(--k-danger-color);
+}
+
+.demo-dont strong {
+  color: var(--k-danger-color-text);
+}

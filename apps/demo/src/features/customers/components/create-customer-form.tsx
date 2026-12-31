@@ -1,6 +1,7 @@
 import { PLAN_LABELS, PLAN_PRICES, TAG_OPTIONS } from "../utils/labels";
 import { useCreateCustomer } from "../api/create-customer";
 import { useEffect, useMemo, useState } from "react";
+import { getErrorMessage } from "@/lib/api-client";
 import { useNavigate } from "react-router";
 import { currency } from "@/utils/format";
 import type { Plan } from "@/types/api";
@@ -10,6 +11,7 @@ import {
   Button,
   Card,
   CheckboxGroup,
+  Col,
   ColorPicker,
   DateInput,
   DetailField,
@@ -345,22 +347,30 @@ export const CreateCustomerForm = () => {
         )}
 
         {step === 3 && (
-          <FormGrid columns={2}>
-            <DetailField label="Name" value={draft.name || "—"} />
-            <DetailField label="Email" value={draft.email || "—"} />
-            <DetailField label="Company" value={draft.company || "—"} />
-            <DetailField label="Industry" value={draft.industry?.name ?? "—"} />
-            <DetailField
-              label="Plan"
-              value={`${PLAN_LABELS[draft.plan]} × ${draft.seats} seats`}
-            />
-            <DetailField
-              label={
-                draft.billing === "annual" ? "Annual total" : "Monthly total"
-              }
-              value={currency(total)}
-            />
-          </FormGrid>
+          <Col>
+            {createCustomer.error && (
+              <FormError>{getErrorMessage(createCustomer.error)}</FormError>
+            )}
+            <FormGrid columns={2}>
+              <DetailField label="Name" value={draft.name || "—"} />
+              <DetailField label="Email" value={draft.email || "—"} />
+              <DetailField label="Company" value={draft.company || "—"} />
+              <DetailField
+                label="Industry"
+                value={draft.industry?.name ?? "—"}
+              />
+              <DetailField
+                label="Plan"
+                value={`${PLAN_LABELS[draft.plan]} × ${draft.seats} seats`}
+              />
+              <DetailField
+                label={
+                  draft.billing === "annual" ? "Annual total" : "Monthly total"
+                }
+                value={currency(total)}
+              />
+            </FormGrid>
+          </Col>
         )}
 
         <FormActions align="between">

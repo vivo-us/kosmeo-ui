@@ -4,6 +4,7 @@ import { CodeBlock } from "./code-block";
 import {
   BorderedSection,
   Col,
+  SectionHeader,
   Switch,
   useLocalStorage,
 } from "@kosmeo-ui/react";
@@ -23,7 +24,9 @@ const sources = import.meta.glob<string>("./examples/**/*.tsx", {
 if (import.meta.env.DEV) {
   const listed = new Set(
     GALLERY_LIBRARIES.flatMap((l) => l.categories).flatMap((c) =>
-      c.examples.map((e) => `./examples/${e.file}.tsx`)
+      c.examples
+        .flatMap((e) => [e, ...(e.dosAndDonts ?? [])])
+        .map((e) => `./examples/${e.file}.tsx`)
     )
   );
   for (const path of Object.keys(modules)) {
@@ -45,33 +48,50 @@ export const ComponentGallery = ({
   const toggle = (file: string, show: boolean) =>
     setStored(show ? [...open, file] : open.filter((f) => f !== file));
 
-  return category.examples.map(({ file, title }) => {
+  const codeSwitch = (file: string) => (
+    <Switch
+      size="sm"
+      label="Show code"
+      checked={open.includes(file)}
+      onChange={(e) => toggle(file, e.target.checked)}
+    />
+  );
+
+  const example = (file: string) => {
     const path = `./examples/${file}.tsx`;
     const [Example] = Object.values(modules[path]);
-    const isOpen = open.includes(file);
 
     return (
-      <BorderedSection
-        key={file}
-        title={title}
-        as="h2"
-        actions={
-          <Switch
-            size="sm"
-            label="Show code"
-            checked={isOpen}
-            onChange={(e) => toggle(file, e.target.checked)}
-          />
-        }
-      >
-        {/* BorderedSection's stack layout has no gap between children. */}
-        <Col size="md">
-          <Example />
-          {isOpen && (
-            <CodeBlock code={sources[path]} fileName={`${file}.tsx`} />
-          )}
-        </Col>
-      </BorderedSection>
+      <>
+        <Example />
+        {open.includes(file) && (
+          <CodeBlock code={sources[path]} fileName={`${file}.tsx`} />
+        )}
+      </>
     );
-  });
+  };
+
+  return category.examples.map(({ file, title, dosAndDonts = [] }) => (
+    <BorderedSection
+      key={file}
+      title={title}
+      as="h2"
+      actions={codeSwitch(file)}
+    >
+      {/* BorderedSection's stack layout has no gap between children. */}
+      <Col size="md">
+        {example(file)}
+        {dosAndDonts.map((guideline) => (
+          <Col key={guideline.file} size="md" divider="solid-top">
+            <SectionHeader
+              dense
+              title={guideline.title}
+              actions={codeSwitch(guideline.file)}
+            />
+            {example(guideline.file)}
+          </Col>
+        ))}
+      </Col>
+    </BorderedSection>
+  ));
 };

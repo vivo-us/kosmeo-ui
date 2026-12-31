@@ -1,0 +1,31 @@
+/* Wraps by its own width, not the screen's: it may sit beside a sidebar. */
+.k-settings-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  padding: 1.5rem 0;
+}
+
+.k-settings-group + .k-settings-group {
+  border-top: 1px solid var(--k-border-color);
+}
+
+.k-settings-group-intro {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.k-settings-group-fields {
+  flex: 2 1 24rem;
+  min-width: 0;
+}
+
+.k-settings-group-title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.k-settings-group-description {
+  color: var(--k-text-color-secondary);
+}

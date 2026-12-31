@@ -2,6 +2,7 @@ import { useCustomerColumns } from "../hooks/use-customer-columns";
 import { useDeleteCustomers } from "../api/delete-customers";
 import { useCustomers } from "../api/get-customers";
 import { CUSTOMER_FILTERS } from "../utils/filters";
+import { getErrorMessage } from "@/lib/api-client";
 import { downloadCsv } from "../utils/to-csv";
 import type { Customer } from "@/types/api";
 import { useNavigate } from "react-router";
@@ -88,13 +89,17 @@ export const CustomersList = () => {
         title="Delete customers"
         body={`Delete ${plural(pendingDelete.length)}? This can't be undone.`}
         confirmButtonText="Delete"
-        handleHide={() => setPendingDelete([])}
+        handleHide={() => {
+          deleteCustomers.reset();
+          setPendingDelete([]);
+        }}
         handleConfirm={() =>
           deleteCustomers.mutate({
             customerIds: pendingDelete.map((row) => row.data.id),
           })
         }
         isLoading={deleteCustomers.isPending}
+        error={deleteCustomers.error && getErrorMessage(deleteCustomers.error)}
       />
     </>
   );

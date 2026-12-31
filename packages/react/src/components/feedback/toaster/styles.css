@@ -1,0 +1,67 @@
+/* Set here rather than on :root, which react-toastify styles at runtime. */
+.k-toaster {
+  /* Above modals (9999) and the menus opened from them (10000). */
+  --toastify-z-index: 10001;
+
+  --toastify-toast-bd-radius: 0.5rem;
+  --toastify-toast-shadow: 0 0.25rem 0.75rem var(--k-shadow-color-hover);
+
+  /* The tokens follow data-theme, so both of react-toastify's themes match. */
+  --toastify-color-light: var(--k-background-color-light);
+  --toastify-color-dark: var(--k-background-color-light);
+  --toastify-text-color-light: var(--k-text-color);
+  --toastify-text-color-dark: var(--k-text-color);
+
+  --toastify-color-info: var(--k-primary-color);
+  --toastify-color-success: var(--k-success-color);
+  --toastify-color-warning: var(--k-warning-color);
+  --toastify-color-error: var(--k-danger-color);
+  --toastify-text-color-warning: var(--k-warning-color-contrast);
+
+  --toastify-icon-color-info: var(--k-primary-color-text);
+  --toastify-icon-color-success: var(--k-success-color-text);
+  --toastify-icon-color-warning: var(--k-warning-color-text);
+  --toastify-icon-color-error: var(--k-danger-color-text);
+
+  --toastify-color-progress-light: var(--k-secondary-color);
+  --toastify-color-progress-dark: var(--k-secondary-color);
+  --toastify-color-progress-info: var(--k-primary-color);
+  --toastify-color-progress-success: var(--k-success-color);
+  --toastify-color-progress-warning: var(--k-warning-color);
+  --toastify-color-progress-error: var(--k-danger-color);
+
+  --toastify-spinner-color: var(--k-text-color-secondary);
+  --toastify-spinner-color-empty-area: var(--k-border-color);
+}
+
+.k-toaster .Toastify__toast {
+  border: 0.0625rem solid var(--k-border-color);
+  font-family: inherit;
+}
+
+/* Keeps an error open until it is closed: react-toastify closes a toast when
+   this bar's animation ends, and a hidden bar has none. */
+.k-toaster .Toastify__toast--error .Toastify__progress-bar--wrp {
+  display: none;
+}
+
+.k-toaster .Toastify__close-button {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.k-toaster .Toastify__close-button:hover,
+.k-toaster .Toastify__close-button:focus-visible {
+  opacity: 1;
+}
+
+.k-toaster .Toastify__close-button:focus-visible {
+  outline: 0.125rem solid var(--k-primary-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Not `none`: react-toastify starts and removes a toast when these end. */
+  .k-toaster .Toastify--animate {
+    animation-duration: 1ms;
+  }
+}

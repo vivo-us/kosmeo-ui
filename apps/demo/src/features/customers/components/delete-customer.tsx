@@ -1,5 +1,6 @@
 import { useDeleteCustomers } from "../api/delete-customers";
 import { ConfirmationModal } from "@kosmeo-ui/react";
+import { getErrorMessage } from "@/lib/api-client";
 import type { Customer } from "@/types/api";
 import { useNavigate } from "react-router";
 import { paths } from "@/config/paths";
@@ -30,11 +31,15 @@ export const DeleteCustomer = ({
       title="Delete customer"
       body={`Delete ${customer.name}? This can't be undone.`}
       confirmButtonText="Delete"
-      handleHide={onClose}
+      handleHide={() => {
+        deleteCustomers.reset();
+        onClose();
+      }}
       handleConfirm={() =>
         deleteCustomers.mutate({ customerIds: [customer.id] })
       }
       isLoading={deleteCustomers.isPending}
+      error={deleteCustomers.error && getErrorMessage(deleteCustomers.error)}
     />
   );
 };

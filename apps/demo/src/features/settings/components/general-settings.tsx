@@ -4,16 +4,14 @@ import { paths } from "@/config/paths";
 import { toast } from "react-toastify";
 import {
   Alert,
-  BorderedSection,
   Button,
   Checkbox,
-  Col,
   DateTimeInput,
   FileDropZone,
   FormActions,
-  FormGrid,
   LanguageSelect,
   Page,
+  SettingsGroup,
   Switch,
   TimeInput,
 } from "@kosmeo-ui/react";
@@ -36,8 +34,12 @@ export const GeneralSettings = ({
 
   return (
     <Page gap="md" maxWidth="none">
-      <BorderedSection as="h2" title="Preferences">
-        <FormGrid columns={2}>
+      <div>
+        <SettingsGroup
+          as="h2"
+          title="Preferences"
+          description="Defaults for everyone in the workspace."
+        >
           <LanguageSelect
             label="Interface language"
             value={language}
@@ -50,12 +52,13 @@ export const GeneralSettings = ({
             onChange={setMaintenance}
             helperText="Shown to customers in a banner"
           />
-        </FormGrid>
-      </BorderedSection>
+        </SettingsGroup>
 
-      <BorderedSection as="h2" title="Notifications">
-        {/* The gap keeps the checkboxes' targets from touching (WCAG 2.5.8). */}
-        <Col size="sm">
+        <SettingsGroup
+          as="h2"
+          title="Notifications"
+          description="What we email you about."
+        >
           <Switch
             label="Daily digest"
             checked={digest}
@@ -80,35 +83,39 @@ export const GeneralSettings = ({
             checked={marketing}
             onChange={(e) => setMarketing(e.target.checked)}
           />
-        </Col>
-      </BorderedSection>
+        </SettingsGroup>
 
-      <BorderedSection as="h2" title="Import customers">
-        <FileDropZone
-          label="Drop CSV files here, or click to browse"
-          accept=".csv"
-          maxFiles={3}
-          onFilesSelected={(files) => {
-            setImporting(true);
-            setTimeout(() => {
-              setImported(files);
-              setImporting(false);
-              toast.success(`Queued ${files.length} file(s) for import`);
-            }, 900);
-          }}
-          onError={(msg) => toast.error(msg)}
-        />
-        {importing && (
-          <Alert variant="primary" size="sm">
-            Uploading…
-          </Alert>
-        )}
-        {imported.length > 0 && (
-          <Alert variant="success" size="sm">
-            Queued: {imported.map((f) => f.name).join(", ")}
-          </Alert>
-        )}
-      </BorderedSection>
+        <SettingsGroup
+          as="h2"
+          title="Import customers"
+          description="Add customers in bulk from up to three CSV files."
+        >
+          <FileDropZone
+            label="Drop CSV files here, or click to browse"
+            accept=".csv"
+            maxFiles={3}
+            onFilesSelected={(files) => {
+              setImporting(true);
+              setTimeout(() => {
+                setImported(files);
+                setImporting(false);
+                toast.success(`Queued ${files.length} file(s) for import`);
+              }, 900);
+            }}
+            onError={(msg) => toast.error(msg)}
+          />
+          {importing && (
+            <Alert variant="primary" size="sm">
+              Uploading…
+            </Alert>
+          )}
+          {imported.length > 0 && (
+            <Alert variant="success" size="sm">
+              Queued: {imported.map((f) => f.name).join(", ")}
+            </Alert>
+          )}
+        </SettingsGroup>
+      </div>
 
       <FormActions>
         <Button

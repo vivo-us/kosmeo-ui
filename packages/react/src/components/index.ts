@@ -17,6 +17,7 @@ export { default as RichTextEditor } from "./inputs/richTextEditor/index.js";
 export { default as ColorSwatch } from "./data-display/colorSwatch/index.js";
 export { default as CheckboxGroup } from "./inputs/checkboxGroup/index.js";
 export { default as SectionHeader } from "./layout/sectionHeader/index.js";
+export { default as SettingsGroup } from "./layout/settingsGroup/index.js";
 export { default as SummaryRow } from "./data-display/summaryRow/index.js";
 export { default as Breadcrumbs } from "./navigation/breadcrumbs/index.js";
 export { default as FileDropZone } from "./inputs/fileDropZone/index.js";
@@ -49,6 +50,8 @@ export { default as Dropdown } from "./inputs/dropdown/index.js";
 export { default as TextArea } from "./inputs/textArea/index.js";
 export { default as Tooltip } from "./feedback/tooltip/index.js";
 export { default as Spinner } from "./feedback/spinner/index.js";
+export { default as Skeleton } from "./feedback/skeleton/index.js";
+export { default as Toaster } from "./feedback/toaster/index.js";
 export {
   TableCellLink,
   TableCellButton,
@@ -103,8 +106,14 @@ export type { FormErrorProps } from "./forms/formActions/formError.js";
 export type { FormProps } from "./forms/form/index.js";
 export type { ColorSwatchProps } from "./data-display/colorSwatch/index.js";
 export type { SectionHeaderProps } from "./layout/sectionHeader/index.js";
+export type { SettingsGroupProps } from "./layout/settingsGroup/index.js";
 export type { LanguageOption } from "./inputs/languageSelect/index.js";
 export type { EmptyStateProps } from "./feedback/emptyState/index.js";
+export type {
+  SkeletonProps,
+  SkeletonShape,
+  SkeletonWidth,
+} from "./feedback/skeleton/index.js";
 export type { ColorPickerProps } from "./inputs/colorPicker/index.js";
 export type { TabItem, TabsProps } from "./navigation/tabs/index.js";
 export type { RowActionsProps } from "./buttons/rowActions/index.js";
