@@ -9,7 +9,11 @@ export const deleteCustomers = async ({
 }: {
   customerIds: string[];
 }) => {
-  await Promise.all(customerIds.map((id) => api.delete(`/customers/${id}`)));
+  await Promise.all(
+    customerIds.map((id) =>
+      api.delete(`/customers/${id}`, { toastErrors: false })
+    )
+  );
 };
 
 type UseDeleteCustomersOptions = {

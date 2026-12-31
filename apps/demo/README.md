@@ -74,9 +74,17 @@ app at a real API instead.
 | Customers         | `InfiniteScroll` + `useInfiniteCursor`: filters, sort, select, delete, CSV download                                                                   |
 | Customer detail   | `Breadcrumbs`, `SectionHeader`, `Tabs`, `Stepper`, `DetailField`, `AddressBlock`, `TagCard`, `ListCard`, `Dropdown`, `Modal`, `ConfirmationModal`     |
 | New customer      | A `Stepper` wizard of `Form`s using most of the inputs                                                                                                |
-| Settings          | `LanguageSelect`, `SearchList`, date/time inputs, `FileDropZone`, `SecretDisplay`, `RecoveryCodeGrid`                                                 |
+| Settings          | `SettingsGroup`, `LanguageSelect`, `SearchList`, date/time inputs, `FileDropZone`, `SecretDisplay`, `RecoveryCodeGrid`                                |
 | Sign-in page      | `AuthPage`                                                                                                                                            |
 | Component library | Every component, one sidebar page per library category (`/components/<category>`), each example with a "Show code" switch that reveals its source     |
 | Chart library     | Every `@kosmeo-ui/charts` chart, `ChartPanel` and helper, one sidebar page per kind of chart (`/charts/<category>`), with the same "Show code" switch |
+
+Under a component's example are its do's and don'ts: the design guidelines about it, as live pairs
+with the reason for each. To add one, write an example in `components/examples/guidelines/`
+(`charts/guidelines/` for a chart) with `DoDont`, `Do` and `Dont`, and list it in the `dosAndDonts`
+of the example it belongs with, in the gallery's `categories.ts`. Agree the guideline first, and add
+it to the "Design guidelines" in the package's README
+([react](../../packages/react/README.md#design-guidelines),
+[charts](../../packages/charts/README.md#design-guidelines)).
 
 The sidebar switch toggles `data-theme` on `<html>` and stores the choice with `useLocalStorage`.

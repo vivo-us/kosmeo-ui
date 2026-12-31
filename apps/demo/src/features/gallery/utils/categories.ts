@@ -16,12 +16,22 @@ import {
   type IconDefinition,
 } from "@fortawesome/free-solid-svg-icons";
 
+interface GalleryFile {
+  /** A module in components/examples, without `.tsx`. */
+  file: string;
+  title: string;
+}
+
+export interface GalleryExample extends GalleryFile {
+  /** Design guidelines shown under the example. The READMEs have the full list. */
+  dosAndDonts?: GalleryFile[];
+}
+
 export interface GalleryCategory {
   slug: string;
   title: string;
   icon: IconDefinition;
-  /** `file` names a module in components/examples, without `.tsx`. */
-  examples: { file: string; title: string }[];
+  examples: GalleryExample[];
 }
 
 /** A package's examples: one sidebar group, one page per category. */
@@ -44,6 +54,7 @@ const COMPONENT_CATEGORIES: GalleryCategory[] = [
       { file: "section-headers", title: "SectionHeader, BorderedSection" },
       { file: "cards", title: "Card" },
       { file: "auth-page", title: "AuthPage" },
+      { file: "settings-groups", title: "SettingsGroup" },
       {
         file: "app-shell",
         title: "AppTopBar, AppTopBarLink, SectionLayout",
@@ -55,7 +66,17 @@ const COMPONENT_CATEGORIES: GalleryCategory[] = [
     title: "Forms",
     icon: faFileLines,
     examples: [
-      { file: "forms", title: "Form, FormGrid, FormActions, FormError" },
+      {
+        file: "forms",
+        title: "Form, FormGrid, FormActions, FormError",
+        dosAndDonts: [
+          {
+            file: "guidelines/required-fields",
+            title: "Mark required fields, and only those",
+          },
+          { file: "guidelines/no-reset", title: "Leave out the Reset button" },
+        ],
+      },
       { file: "detail-fields", title: "DetailField" },
       { file: "info-rows", title: "InfoRow" },
     ],
@@ -65,12 +86,30 @@ const COMPONENT_CATEGORIES: GalleryCategory[] = [
     title: "Inputs",
     icon: faKeyboard,
     examples: [
-      { file: "text-inputs", title: "Input, TextArea" },
+      {
+        file: "text-inputs",
+        title: "Input, TextArea",
+        dosAndDonts: [
+          {
+            file: "guidelines/field-labels",
+            title: "Give every field a label",
+          },
+        ],
+      },
       {
         file: "selects",
         title: "Select, MultiSelect, SearchSelect, LanguageSelect",
       },
-      { file: "choices", title: "Checkbox, CheckboxGroup, RadioGroup, Switch" },
+      {
+        file: "choices",
+        title: "Checkbox, CheckboxGroup, RadioGroup, Switch",
+        dosAndDonts: [
+          {
+            file: "guidelines/few-options",
+            title: "Show a few options at once",
+          },
+        ],
+      },
       {
         file: "date-and-phone-inputs",
         title: "DateInput, DateTimeInput, TimeInput, PhoneInput",
@@ -85,14 +124,54 @@ const COMPONENT_CATEGORIES: GalleryCategory[] = [
     slug: "buttons",
     title: "Buttons",
     icon: faHandPointer,
-    examples: [{ file: "buttons", title: "Button, IconButton, Dropdown" }],
+    examples: [
+      {
+        file: "buttons",
+        title: "Button, IconButton, Dropdown",
+        dosAndDonts: [
+          {
+            file: "guidelines/primary-button-last",
+            title: "Put the primary button last",
+          },
+          {
+            file: "guidelines/one-primary-button",
+            title: "Use one primary button per view",
+          },
+          {
+            file: "guidelines/button-labels",
+            title: "Label a button with what it does",
+          },
+        ],
+      },
+    ],
   },
   {
     slug: "overlays",
     title: "Overlays",
     icon: faWindowRestore,
     examples: [
-      { file: "modals", title: "Modal, ConfirmationModal" },
+      {
+        file: "modals",
+        title: "Modal, ConfirmationModal",
+        dosAndDonts: [
+          {
+            file: "guidelines/forms-in-modals",
+            title: "Don't let a stray click close a form",
+          },
+          {
+            file: "guidelines/failed-saves",
+            title: "Keep the modal open until the save succeeds",
+          },
+          {
+            file: "guidelines/multi-step-flows",
+            title: "Give a multi-step flow a page, not a modal",
+          },
+          {
+            file: "guidelines/confirmations",
+            title: "Say what a confirmation will do",
+          },
+        ],
+      },
       { file: "portal", title: "Portal" },
     ],
   },
@@ -101,14 +180,44 @@ const COMPONENT_CATEGORIES: GalleryCategory[] = [
     title: "Feedback",
     icon: faBell,
     examples: [
-      { file: "alerts", title: "Alert" },
+      {
+        file: "alerts",
+        title: "Alert",
+        dosAndDonts: [
+          {
+            file: "guidelines/message-colours",
+            title: "Keep red for problems",
+          },
+        ],
+      },
       { file: "badges", title: "Badge" },
       {
         file: "loading-states",
         title: "Spinner, LoadingOverlay, EmptyState",
+        dosAndDonts: [
+          { file: "guidelines/empty-states", title: "Explain an empty page" },
+        ],
       },
-      { file: "skeletons", title: "Skeleton" },
-      { file: "toasts", title: "Toaster" },
+      {
+        file: "skeletons",
+        title: "Skeleton",
+        dosAndDonts: [
+          {
+            file: "guidelines/loading-placeholders",
+            title: "Load in the shape of the content",
+          },
+        ],
+      },
+      {
+        file: "toasts",
+        title: "Toaster",
+        dosAndDonts: [
+          {
+            file: "guidelines/toast-position",
+            title: "Keep toasts in one place",
+          },
+        ],
+      },
       { file: "progress-bars", title: "ProgressBar" },
     ],
   },
@@ -117,7 +226,13 @@ const COMPONENT_CATEGORIES: GalleryCategory[] = [
     title: "Data display",
     icon: faTable,
     examples: [
-      { file: "tables", title: "Table, DataTable, RowActions" },
+      {
+        file: "tables",
+        title: "Table, DataTable, RowActions",
+        dosAndDonts: [
+          { file: "guidelines/table-rows", title: "Keep table rows quiet" },
+        ],
+      },
       { file: "infinite-scroll", title: "InfiniteScroll + useInfiniteCursor" },
       {
         file: "paged-table",
@@ -161,6 +276,12 @@ const CHART_CATEGORIES: GalleryCategory[] = [
       {
         file: "charts/axis-types",
         title: "Axes by column type: date, timestamp, number, string",
+        dosAndDonts: [
+          {
+            file: "charts/guidelines/date-columns",
+            title: "Type dates as dates, and leave gaps as gaps",
+          },
+        ],
       },
     ],
   },
@@ -178,7 +299,16 @@ const CHART_CATEGORIES: GalleryCategory[] = [
     title: "Pie and gauge",
     icon: faChartPie,
     examples: [
-      { file: "charts/pie-charts", title: "PieChart" },
+      {
+        file: "charts/pie-charts",
+        title: "PieChart",
+        dosAndDonts: [
+          {
+            file: "charts/guidelines/pie-slices",
+            title: "Keep a pie to a few slices",
+          },
+        ],
+      },
       { file: "charts/gauges", title: "Gauge" },
     ],
   },
@@ -187,10 +317,30 @@ const CHART_CATEGORIES: GalleryCategory[] = [
     title: "Panels",
     icon: faTableCellsLarge,
     examples: [
-      { file: "charts/chart-panels", title: "ChartPanel" },
+      {
+        file: "charts/chart-panels",
+        title: "ChartPanel",
+        dosAndDonts: [
+          {
+            file: "charts/guidelines/titles-and-units",
+            title: "Title a chart in plain words",
+          },
+          { file: "charts/guidelines/chart-names", title: "Name every chart" },
+        ],
+      },
       {
         file: "charts/chart-panel-states",
         title: "ChartPanel: loading, message",
+        dosAndDonts: [
+          {
+            file: "charts/guidelines/reloading",
+            title: "Keep the chart while it reloads",
+          },
+          {
+            file: "charts/guidelines/nothing-to-draw",
+            title: "Say why there is no chart",
+          },
+        ],
       },
     ],
   },
@@ -214,8 +364,26 @@ const CHART_CATEGORIES: GalleryCategory[] = [
     title: "Theme and custom",
     icon: faPalette,
     examples: [
-      { file: "charts/chart-theme", title: "useChartTheme" },
-      { file: "charts/echart", title: "EChart" },
+      {
+        file: "charts/chart-theme",
+        title: "useChartTheme",
+        dosAndDonts: [
+          {
+            file: "charts/guidelines/series-colours",
+            title: "Keep a series the same colour",
+          },
+        ],
+      },
+      {
+        file: "charts/echart",
+        title: "EChart",
+        dosAndDonts: [
+          {
+            file: "charts/guidelines/theme-colours",
+            title: "Take colours from the theme",
+          },
+        ],
+      },
     ],
   },
 ];

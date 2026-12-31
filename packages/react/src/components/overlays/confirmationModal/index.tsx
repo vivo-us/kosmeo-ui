@@ -1,7 +1,9 @@
 "use client";
 
+import FormError from "../../forms/formActions/formError.js";
 import Button from "../../buttons/button/index.js";
 import Input from "../../inputs/input/index.js";
+import type { ReactNode } from "react";
 import Modal from "../modal/index.js";
 import { useState } from "react";
 import "./styles.css";
@@ -15,6 +17,8 @@ export interface ConfirmationModalProps {
   confirmButtonText: string;
   cancelButtonText?: string;
   isLoading?: boolean;
+  /** **_Optional_** why the last confirm failed, shown above the body. Keep the modal open with it, so the user can try again */
+  error?: ReactNode;
   /** **_Optional_** text the user must type, exactly, before the confirm button enables (e.g. the name of what's being deleted) */
   confirmationText?: string;
   /** **_Optional_** whether Escape and a click outside close the modal. Defaults to `true` */
@@ -63,6 +67,11 @@ const ConfirmationModal = (props: ConfirmationModalProps) => {
         </Button>,
       ]}
     >
+      {props.error && (
+        <div className="k-confirmation-modal-error">
+          <FormError>{props.error}</FormError>
+        </div>
+      )}
       {props.body}
       {props.confirmationText !== undefined && (
         <div className="k-confirmation-modal-check">

@@ -10,7 +10,9 @@ export const createCustomer = async ({
 }: {
   data: CustomerInput;
 }): Promise<Customer> => {
-  const res = await api.post<Customer>("/customers", data);
+  const res = await api.post<Customer>("/customers", data, {
+    toastErrors: false,
+  });
   return res.data;
 };
 

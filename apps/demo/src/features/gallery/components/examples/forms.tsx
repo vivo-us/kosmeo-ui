@@ -70,17 +70,8 @@ export const Forms = () => {
       </FormGrid>
       {error && <FormError>{error}</FormError>}
       <FormActions align="between">
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setName("");
-            setEmail("");
-            setError(null);
-          }}
-        >
-          Reset
-        </Button>
-        <Button type="submit">Submit</Button>
+        <Button variant="secondary">Cancel</Button>
+        <Button type="submit">Save changes</Button>
       </FormActions>
     </Form>
   );

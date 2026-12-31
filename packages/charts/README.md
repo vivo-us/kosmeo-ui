@@ -9,7 +9,8 @@ charts drawn with [Apache ECharts](https://echarts.apache.org), in the theme's c
 the page switches between light and dark; and `ChartPanel`, the bordered panel a dashboard shows
 each chart in. A package of its own, so ECharts ships only to apps that draw charts.
 
-The [live demo](https://vivo-us.github.io/kosmeo-ui/)'s dashboard shows them.
+The [live demo](https://vivo-us.github.io/kosmeo-ui/)'s dashboard shows them, and its
+[chart library](https://vivo-us.github.io/kosmeo-ui/charts) shows each one with its do's and don'ts.
 
 ## Install
 
@@ -126,6 +127,44 @@ its body.
 | `loading` | A spinner: in the header over content or a message it keeps, else in the body                                                                  |
 | `message` | In the body instead of the chart: an error, or why there is nothing                                                                            |
 | `footer`  | A note under the body: "Showing the first 1,000 rows."                                                                                         |
+
+## Design guidelines
+
+When to use what, and why. Empty, failed and loading panels follow
+[`@kosmeo-ui/react`'s guidelines](../react/README.md#design-guidelines) too.
+
+- **Pick the chart by the question it answers**:
+
+  | Question                               | Use                                  |
+  | -------------------------------------- | ------------------------------------ |
+  | Which is bigger?                       | `BarChart`                           |
+  | How has it changed over time?          | `LineChart`                          |
+  | How have the parts of a total changed? | `AreaChart` or `BarChart`, `stacked` |
+  | What share does each have now?         | `PieChart`                           |
+  | How close is it to a target?           | `Gauge`                              |
+  | What is the number?                    | `StatCard`, from `@kosmeo-ui/react`  |
+
+- **Start bars and areas at zero**, as these charts do: their size is the value. In an `EChart` of
+  your own, only a line may start higher.
+- **Keep a pie to five or six slices**, with the rest summed as "Other", or use a horizontal
+  `BarChart`. The nine a pie can draw is a limit, not a target.
+- **Type dates as `date` and instants as `timestamp`**, so a line's points sit at their own time
+  rather than evenly spaced.
+- **Leave a gap where data is missing.** Give the missing day a row with `null`: a day with no row is
+  drawn over as if it had been measured. Bars are always evenly spaced, so they need the row too.
+- **Keep a series the same colour across a dashboard.** Colours are given out in order, so list `y`
+  and the rows in the same order in every chart.
+- **Don't give a series a red, amber or green of your own unless it is a status**: they say bad,
+  warning and good. The theme's chart colours, given out in order, are fine for any series.
+- **Put the key numbers first on a dashboard**, in `StatCard`s or a `SummaryRow`, with the most
+  important top left. Show few.
+- **Write titles in plain words, with the unit**: "Revenue by month (USD)".
+- **Keep the chart while it reloads.** Set `loading` and leave the children in place: the spinner
+  moves to the header.
+- **Say why there is no chart**, in `message`. Bare axes could mean no orders, a failed query or a
+  filter that matches nothing.
+- **Take an `EChart`'s colours from `useChartTheme()`**, so it follows light and dark.
+- **Give every chart an `ariaLabel`.** A screen reader can't read its canvas.
 
 ## Theming
 

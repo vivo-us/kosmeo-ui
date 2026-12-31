@@ -19,9 +19,10 @@ interface ModalProps extends PropsWithChildren {
   /** Buttons for the bottom of the modal, left to right: the primary one goes last */
   footerButtons?: React.ReactNode[];
   /**
-   * **_Optional_** size variant. `full` renders edge-to-edge at ~90% of the
-   * viewport — use for dense content (tables, search results, side-by-side
-   * editors) that would feel cramped at `lg`.
+   * **_Optional_** size variant: `sm` for a sentence, `md` (the default) for a
+   * short form, `lg` for a small table. `full` renders edge-to-edge at ~90% of
+   * the viewport, for dense content such as side-by-side editors; content that
+   * needs it often belongs on a page instead.
    */
   size?: ModalSize;
   /**

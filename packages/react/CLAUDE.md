@@ -17,7 +17,7 @@ src/
 │   ├── types.ts                # Variant, Size, FlexAlign, FlexJustify shared types
 │   ├── layout/                 # Page, AuthPage, BorderedSection, SectionHeader, Card,
 │   │                           # Centered, Row, Col, AppTopBar (+ AppTopBarLink),
-│   │                           # SectionLayout
+│   │                           # SectionLayout, SettingsGroup
 │   ├── forms/                  # Form, FormGrid, FormActions (+ FormError), DetailField,
 │   │                           # InfoRow, FieldShell, OptionsGroup, RequiredAsterisk
 │   ├── inputs/                 # Input, TextArea, Select, MultiSelect, Checkbox,
@@ -70,7 +70,7 @@ import "@kosmeo-ui/react/styles.css";
 
 ## Components
 
-**Layout**: `Row`, `Col`, `Card`, `Centered`, `Page`, `AuthPage`, `BorderedSection`, `SectionHeader`, `AppTopBar` (with `AppTopBarLink`), `SectionLayout`
+**Layout**: `Row`, `Col`, `Card`, `Centered`, `Page`, `AuthPage`, `BorderedSection`, `SectionHeader`, `AppTopBar` (with `AppTopBarLink`), `SectionLayout`, `SettingsGroup`
 
 **Forms**: `Form`, `FormGrid`, `FormActions`, `FormError`, `DetailField`, `InfoRow`
 
