@@ -40,6 +40,7 @@
 }
 
 .k-card-header-title {
+  min-width: 0;
   font-weight: 600;
   font-size: 1rem;
 }
@@ -94,11 +95,11 @@
 }
 
 /* The card already draws the outer edge and the line under the header. */
-.k-card-padding-none .k-card-body > .k-table {
+.k-card-padding-none .k-card-body > .k-table-scroll-area > .k-table {
   border: none;
 }
 
-.k-card-padding-none .k-card-body > .k-table thead th {
+.k-card-padding-none .k-card-body > .k-table-scroll-area > .k-table thead th {
   border-top: none;
 }
 

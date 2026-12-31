@@ -69,6 +69,7 @@
 
 .k-editor-toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   padding: 0.5rem;
   background-color: var(--k-background-color-dark);

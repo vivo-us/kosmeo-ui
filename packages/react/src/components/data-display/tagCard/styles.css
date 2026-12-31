@@ -7,6 +7,10 @@
   gap: 0.5rem;
 }
 
+.k-tag-card-list li {
+  max-width: 100%;
+}
+
 .k-tag-card-empty-text {
   color: var(--k-text-color-secondary);
   font-style: italic;

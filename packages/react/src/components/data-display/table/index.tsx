@@ -3,6 +3,7 @@
 import parseDataKey, { cellText } from "../dataTable/utils/parseDataKey.js";
 import type { TableColumn, TableRow } from "../dataTable/types.js";
 import handleRowClick from "../dataTable/utils/rowClick.js";
+import TableScrollArea from "../tableScrollArea/index.js";
 import "./styles.css";
 import type {
   ButtonHTMLAttributes,
@@ -152,7 +153,7 @@ const Table = <TData,>({
   );
 
   if (maxHeight === undefined) {
-    return table;
+    return <TableScrollArea>{table}</TableScrollArea>;
   }
 
   const resolvedMaxHeight =

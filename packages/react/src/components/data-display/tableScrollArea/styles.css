@@ -1,0 +1,13 @@
+.k-table-scroll-area {
+  width: 100%;
+  min-width: 0;
+}
+
+.k-table-scroll-area-active {
+  overflow-x: auto;
+}
+
+.k-table-scroll-area:focus-visible {
+  outline: 0.125rem solid var(--k-border-color-active);
+  outline-offset: 0.125rem;
+}

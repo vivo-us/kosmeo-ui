@@ -4,6 +4,8 @@
   align-items: stretch;
   gap: 1rem;
   width: 100%;
+  /* In a grid, a long file name would otherwise widen the whole column. */
+  min-width: 0;
 }
 
 .k-file-upload-input {
@@ -17,6 +19,7 @@
 
 .k-file-upload-empty-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   width: 100%;
 }
@@ -40,6 +43,8 @@
 
 .k-file-list-header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   justify-content: space-between;
   align-items: center;
   padding: 0.75rem 1rem;
@@ -91,7 +96,10 @@
 }
 
 .k-file-name {
+  min-width: 3rem;
   font-weight: 500;
+  /* Shortens before the size does. */
+  flex-shrink: 1000;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -100,5 +108,7 @@
 .k-file-size {
   color: var(--k-text-color-secondary);
   font-size: 0.875rem;
-  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

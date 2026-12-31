@@ -26,7 +26,12 @@ const setup = (
   side: FloatingSide,
   anchor: DOMRect,
   floating: DOMRect,
-  options: { offset?: number; clampViewport?: boolean } = {}
+  options: {
+    offset?: number;
+    align?: "left" | "right";
+    flip?: boolean;
+    clampViewport?: boolean;
+  } = {}
 ) => {
   const floatingRef = { current: element(floating) };
   const hook = renderHook(
@@ -73,6 +78,33 @@ describe("useFloatingPosition", () => {
     });
 
     expect(result.current.position).toEqual({ ...expected, width: 200 });
+  });
+
+  it("lines up with the anchor's right edge, below by the offset", () => {
+    const { result } = setup(
+      "below",
+      rect(100, 50, 200, 30),
+      rect(0, 0, 80, 40),
+      { align: "right", offset: 4 }
+    );
+
+    expect(result.current.position).toEqual({ top: 84, left: 220, width: 200 });
+  });
+
+  // The viewport is 800 high, with 8 kept clear at its edges.
+  it.each([
+    ["stays below while it fits", 700, 50, 734],
+    ["flips above without room below", 740, 50, 740 - 4 - 50],
+    ["stays below when there is even less room above", 300, 600, 334],
+  ])("%s", (_, anchorTop, height, top) => {
+    const { result } = setup(
+      "below",
+      rect(100, anchorTop, 200, 30),
+      rect(0, 0, 80, height),
+      { flip: true, offset: 4 }
+    );
+
+    expect(result.current.position).toMatchObject({ top });
   });
 
   it("clamps inside the viewport", () => {

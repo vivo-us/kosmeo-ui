@@ -14,6 +14,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 0.375rem;
+  max-width: 100%;
 }
 
 .k-summary-row-label {
@@ -22,5 +23,6 @@
 }
 
 .k-summary-row-value {
+  min-width: 0;
   color: var(--k-text-color);
 }

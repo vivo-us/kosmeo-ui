@@ -117,6 +117,15 @@ class and a rule in its own `styles.css`:
   from props (`k-page-gap-${gap}`, `k-form-grid-${columns}col`).
 - CSS custom properties are `--k-` prefixed too (`--k-text-color`), and so are
   `@keyframes` names (`k-spin`, `k-fade-in`): both are global, like classes.
+- Data can always be longer than the example. `body` sets `overflow-wrap:
+break-word`, but a flex or grid item won't shrink below its longest word, so
+  one that holds data also needs `min-width: 0` (or `max-width: 100%` where the
+  row should wrap instead, as in `StatCard`). Rows of buttons or controls take
+  `flex-wrap: wrap`. Try each at 390px with a long unbroken value.
+- What opens over the page must not be clipped by a box that scrolls: use
+  `inputs/dropdownPanel` (a `popover`, positioned by `useFloatingPosition`) or
+  a `Portal`, not `position: absolute` alone. A table scrolls sideways when it
+  is too wide (`data-display/tableScrollArea`).
 
 ### Acceptable inline-style cases (rare)
 

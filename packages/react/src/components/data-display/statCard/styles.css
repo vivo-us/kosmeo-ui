@@ -4,6 +4,11 @@
   text-decoration: none;
 }
 
+/* Cards in one grid row match heights when one of them wraps. */
+.k-stat-card > .k-card {
+  height: 100%;
+}
+
 .k-stat-card-interactive {
   cursor: pointer;
   background: transparent;
@@ -17,8 +22,11 @@
 /* Lay the icon / value+label / trailing out in a row. The flex must sit on
    .k-card-body (the element that directly contains them); Card wraps its
    children in .k-card-body, so targeting .k-card alone has no effect. */
+/* Wraps when the value's longest word doesn't fit beside the rest: a number
+   moves to a line of its own rather than spill out or split. */
 .k-stat-card-default .k-card-body {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
 }
@@ -55,9 +63,10 @@
   background-color: var(--k-danger-color);
 }
 
+/* No min-width: 0, which would let it shrink under its value, not wrap. */
 .k-stat-card-content {
   flex: 1;
-  min-width: 0;
+  max-width: 100%;
 }
 
 .k-stat-card-default .k-stat-card-value {

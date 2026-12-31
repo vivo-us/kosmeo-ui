@@ -3,12 +3,13 @@
 import { faChevronDown, faChevronUp } from "@fortawesome/free-solid-svg-icons";
 import type { FocusEvent, KeyboardEvent, ReactNode, RefObject } from "react";
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import useFloatingPosition from "../../../hooks/useFloatingPosition.js";
 import type { PropsWithSize, PropsWithVariant } from "../../types.js";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import useOutsideClick from "../../../hooks/useOutsideClick.js";
 import IconButton from "../../buttons/iconButton/index.js";
 import Button from "../../buttons/button/index.js";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import "./styles.css";
 
 export interface DropdownTriggerProps extends PropsWithSize, PropsWithVariant {
@@ -29,16 +30,66 @@ interface DropdownPanelProps extends DropdownTriggerProps {
   triggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
+const supportsPopover = () =>
+  typeof HTMLElement !== "undefined" && "showPopover" in HTMLElement.prototype;
+
 /**
  * A button and the panel it opens, for Dropdown and the filter menus. Not
  * exported: an app's menu is a Dropdown, whose rows the library draws.
  */
 const DropdownPanel = (props: DropdownPanelProps) => {
   const { align = "left", renderCaret = true, isOpen, onOpenChange } = props;
-  const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const ownTriggerRef = useRef<HTMLButtonElement>(null);
   const triggerRef = props.triggerRef ?? ownTriggerRef;
   const leavingByTab = useRef(false);
+
+  const {
+    anchorRef: containerRef,
+    position,
+    update,
+  } = useFloatingPosition({
+    isOpen: isOpen && supportsPopover(),
+    floatingRef: menuRef,
+    offset: 4,
+    align,
+    flip: true,
+    clampViewport: true,
+  });
+
+  const close = useRef(() => {});
+  close.current = () => onOpenChange(false);
+
+  // Not in the markup: jsdom hides a popover but can't show it, which would
+  // hide every menu from an app's tests.
+  useLayoutEffect(() => {
+    if (supportsPopover()) menuRef.current?.setAttribute("popover", "manual");
+  }, []);
+
+  // A popover is drawn over the whole page, so a table or Modal that scrolls
+  // can't clip it, yet stays in place in the DOM for Tab, Escape and a focus
+  // trap. Without support, the menu is positioned by its stylesheet alone.
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const container = containerRef.current;
+    if (!isOpen || !menu || !container || !supportsPopover()) return;
+    // As wide as the trigger at least, and set before update() measures it.
+    menu.style.minWidth = `${container.offsetWidth}px`;
+    menu.showPopover();
+    update();
+    // Nothing clips the menu, so it would outlast a trigger scrolled away.
+    let wasVisible = false;
+    const observer = new IntersectionObserver((entries) => {
+      const { isIntersecting } = entries[entries.length - 1];
+      if (wasVisible && !isIntersecting) close.current();
+      wasVisible = isIntersecting;
+    });
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      menu.hidePopover();
+    };
+  }, [isOpen, containerRef, update]);
 
   useOutsideClick([containerRef], () => onOpenChange(false), isOpen);
 
@@ -100,7 +151,13 @@ const DropdownPanel = (props: DropdownPanelProps) => {
       ) : (
         <Button {...trigger}>{label}</Button>
       )}
-      <div className={`k-dropdown-menu ${align} ${isOpen ? "open" : ""}`}>
+      <div
+        ref={menuRef}
+        className={`k-dropdown-menu ${align} ${isOpen ? "open" : ""}`}
+        style={
+          position ? { top: position.top, left: position.left } : undefined
+        }
+      >
         {props.children}
       </div>
     </div>

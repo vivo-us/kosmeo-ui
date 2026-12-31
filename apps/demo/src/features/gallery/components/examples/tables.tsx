@@ -1,10 +1,11 @@
-import { faPen, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faEllipsis, faPen, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { toast } from "react-toastify";
 import { useState } from "react";
 import {
   Badge,
   Checkbox,
   DataTable,
+  Dropdown,
   IconButton,
   RowActions,
   Table,
@@ -25,7 +26,7 @@ const INVOICES: Invoice[] = [
   { id: "INV-2038", customer: "Hooli Systems", amount: 95, status: "paid" },
 ];
 
-const columns: TableColumn<Invoice>[] = [
+const dataColumns: TableColumn<Invoice>[] = [
   { title: "Invoice", dataKey: "id", width: "15%" },
   { title: "Customer", dataKey: "customer" },
   {
@@ -48,6 +49,10 @@ const columns: TableColumn<Invoice>[] = [
       </Badge>
     ),
   },
+];
+
+const columns: TableColumn<Invoice>[] = [
+  ...dataColumns,
   {
     title: "Actions",
     align: "right",
@@ -68,6 +73,40 @@ const columns: TableColumn<Invoice>[] = [
           variant="light"
           aria-label="Delete"
           onClick={() => toast(`Delete ${inv.id}`)}
+        />
+      </RowActions>
+    ),
+  },
+];
+
+const menuColumns: TableColumn<Invoice>[] = [
+  ...dataColumns,
+  {
+    title: "Actions",
+    align: "right",
+    width: "6rem",
+    disableRowClick: true,
+    cellElement: (inv) => (
+      <RowActions align="end">
+        <Dropdown
+          icon={faEllipsis}
+          aria-label={`Actions for ${inv.id}`}
+          size="sm"
+          variant="light"
+          align="right"
+          items={[
+            {
+              label: "Edit",
+              icon: faPen,
+              onClick: () => toast(`Edit ${inv.id}`),
+            },
+            {
+              label: "Delete",
+              icon: faTrash,
+              variant: "danger",
+              onClick: () => toast(`Delete ${inv.id}`),
+            },
+          ]}
         />
       </RowActions>
     ),
@@ -99,9 +138,9 @@ export const Tables = () => {
         bordered
         hover
       />
-      <h3>DataTable with a leading checkbox column</h3>
+      <h3>DataTable with a leading checkbox column and row menus</h3>
       <DataTable
-        columns={columns}
+        columns={menuColumns}
         rows={INVOICES.map((data, index) => ({ index, data }))}
         rowKey={(inv) => inv.id}
         leadingColumn={{
