@@ -1,8 +1,12 @@
 import MultiSelect from "../../../../components/inputs/multiSelect/index.js";
+import PhoneInput from "../../../../components/inputs/phoneInput/index.js";
+import SearchList from "../../../../components/inputs/searchList/index.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Button from "../../../../components/buttons/button/index.js";
+import Select from "../../../../components/inputs/select/index.js";
 import Modal from "../../../../components/overlays/modal/index.js";
 import { act, render, screen } from "@testing-library/react";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { userEvent } from "@testing-library/user-event";
 
 // The backdrop has no role by design.
@@ -99,6 +103,71 @@ describe("Modal", () => {
 
       expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
       expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("stays open on the Escape that closes SearchList's message", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      render(
+        <Modal show onClose={onClose}>
+          <SearchList<{ name: string }>
+            label="Event"
+            labelKey="name"
+            searchKey="name"
+            queryFn={() =>
+              ({ data: undefined, isLoading: false }) as UseQueryResult<
+                { name: string }[],
+                Error
+              >
+            }
+            onSelect={() => {}}
+          />
+        </Modal>
+      );
+      await user.click(screen.getByRole("combobox", { name: "Event" }));
+
+      await user.keyboard("{Escape}");
+
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("stays open on the Escape that closes PhoneInput's countries", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      render(
+        <Modal show onClose={onClose}>
+          <PhoneInput label="Phone" value="" onChange={() => {}} />
+        </Modal>
+      );
+      await user.click(screen.getByRole("button", { name: /change country$/ }));
+
+      await user.keyboard("{Escape}");
+
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    // jsdom has no customizable picker, whose options take focus, so the
+    // press is dispatched where the browser would send it.
+    it.each([
+      ["stays open on the Escape that closes Select's picker", "option", 0],
+      ["closes on Escape while Select's picker is closed", "combobox", 1],
+    ])("%s", (_case, role, closes) => {
+      const onClose = vi.fn();
+      render(
+        <Modal show onClose={onClose}>
+          <Select label="Event" options={[{ value: "a", label: "Created" }]} />
+        </Modal>
+      );
+
+      act(() => {
+        screen
+          .getByRole(role)
+          .dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+          );
+      });
+
+      expect(onClose).toHaveBeenCalledTimes(closes);
     });
 
     it("closes on Escape while the list is closed", async () => {

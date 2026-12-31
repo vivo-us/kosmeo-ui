@@ -151,8 +151,8 @@ const SearchList = <T,>(props: SearchListProps<T>) => {
   const showList = isOpen && !!dropdownPos;
   const hasOptions = options.length > 0;
 
-  const handleKeyDown = useListKeyboard({
-    isOpen: isOpen && hasOptions,
+  const handleListKeyDown = useListKeyboard({
+    isOpen,
     length: options.length,
     highlightedIndex,
     setHighlightedIndex,
@@ -161,6 +161,11 @@ const SearchList = <T,>(props: SearchListProps<T>) => {
     },
     onClose: () => setIsOpen(false),
   });
+
+  // With only a status message open, Escape closes it and Enter still submits.
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (hasOptions || e.key === "Escape") handleListKeyDown(e);
+  };
 
   const handleInputFocus = () => {
     if (inputValue.length >= 3) {

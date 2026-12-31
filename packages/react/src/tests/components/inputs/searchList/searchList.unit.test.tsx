@@ -211,6 +211,32 @@ describe("SearchList", () => {
     expect(input).not.toHaveAttribute("aria-activedescendant");
   });
 
+  it("closes its status message on Escape", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { input } = setup();
+    await user.click(input);
+
+    await user.keyboard("{Escape}");
+
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("leaves Enter to the form while only its status message is open", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Harness onSelect={() => {}} />
+      </form>
+    );
+    await user.click(screen.getByRole("combobox", { name: "City" }));
+
+    await user.keyboard("{Enter}");
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   it("closes on Escape", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { input } = setup();

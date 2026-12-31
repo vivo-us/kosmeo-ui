@@ -313,6 +313,17 @@ describe("PhoneInput", () => {
       expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
 
+    it("closes on Escape and puts focus back on the country button", async () => {
+      const user = userEvent.setup();
+      render(<Harness />);
+      await user.click(countryButton());
+
+      await user.keyboard("{Escape}");
+
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      expect(countryButton()).toHaveFocus();
+    });
+
     it("closes on a click outside", async () => {
       const user = userEvent.setup();
       render(<Harness />);
