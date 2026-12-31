@@ -20,6 +20,16 @@ describe("Input", () => {
     );
   });
 
+  // The class that keeps the text clear of the chevron.
+  it("marks a dropdown field", () => {
+    render(<Input label="Name" dropDown />);
+
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveClass(
+      "k-input k-input-md k-input-dropdown",
+      { exact: true }
+    );
+  });
+
   it("marks required fields", () => {
     render(<Input label="Name" required />);
 

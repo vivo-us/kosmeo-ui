@@ -69,6 +69,22 @@
   padding-right: 2.25rem;
 }
 
+.k-input-dropdown {
+  text-overflow: ellipsis;
+}
+
+.k-input-dropdown.k-input-sm {
+  padding-right: 2.5rem;
+}
+
+.k-input-dropdown.k-input-md {
+  padding-right: 2.75rem;
+}
+
+.k-input-dropdown.k-input-lg {
+  padding-right: 3rem;
+}
+
 .k-input-clear-button {
   position: absolute;
   right: 0.5rem;
